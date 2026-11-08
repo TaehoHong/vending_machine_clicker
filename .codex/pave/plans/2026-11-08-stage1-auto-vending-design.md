@@ -13,7 +13,7 @@
 - [x] 로컬 안내·Notion에 1스테이지 채택본을 반영하고 검토 시안과 구분한다.
 - [ ] Penpot 메인·연결 사용처·04 비교 보드 동기화. 새 탭·재연결·직접 편집을 시도했으나 suspended/비활성 페이지 오류·브라우저 시간 초과로 저장 확인 대기. 대상·사유는 design/README.md에 기록했다.
 - [x] Godot 4.7 import·parse, facilities_test.gd·customer_animation_test.gd, 실제 설치·구매·강화 화면을 검수한다.
-- [ ] 실제 diff·공백 검사 후 로컬 main에 커밋/머지한다. push·PR은 만들지 않는다.
+- [x] 실제 diff·공백 검사 후 로컬 main에 반영했다. 구현 514836a, 통합 bed101c. 최신 main의 통계·시작 메뉴 안내를 보존하며 문서 충돌을 해소했고 시설 원화·씬의 작업 브랜치와 main 일치를 확인했다. push·PR은 만들지 않았다.
 
 ## 검증 근거
 
@@ -21,3 +21,5 @@
 - import 통과. facilities_test·customer_animation_test는 각각 /private/tmp/stage1-auto-facilities.log·stage1-auto-customers.log로 로그를 분리해 완료 문구와 exit 0을 확인했다. 기본 user:// 로그 저장이 sandbox에서 차단된 초기 실행은 실패로 구분한다.
 - 실제 Metal 렌더의 .godot/test_artifacts/stage1-auto/{play,customer,purchase,upgrade}.png에서 8개 음료·균등 배율·기존 높이와 발밑·모달 표시를 확인했다. 진행·생산·손님 동작 코드는 변경하지 않았다.
 - Knowledge Delta: 사용자 확정 외형은 PRODUCT·Notion에, 공유 원화와 균등 배율 소유자는 코드 안내에 반영했다. Penpot 동기화는 미완료로 남긴다.
+
+- 최종 Godot parse 통과. main 통합 후 시설·손님 회귀는 stage1-auto-main-facilities.log·stage1-auto-main-customers.log에서 완료 문구와 exit 0을 다시 확인했다.
