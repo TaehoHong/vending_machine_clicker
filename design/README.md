@@ -4,7 +4,7 @@
 
 시작 화면은 2026-11-08 채택한 [글자 메뉴](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&board-id=cebe859c-7117-8010-8008-e9a22bd83b6c)를 따른다. 제목과 메뉴는 공유 글자 스타일의 네이티브 Text이며 메뉴 배경·테두리·설명·저장 요약·장식 문구는 표시하지 않는다. 이어하기·새 게임은 각각 한 줄, 설정·종료는 같은 아랫줄에 둔다. 기존 [저장 없음](https://design.penpot.app/#/view?file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&frame-id=51ff814c-57a3-802e-8008-d25b0cb9e685), [이어하기 가능](https://design.penpot.app/#/view?file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&frame-id=51ff814c-57a3-802e-8008-d25b0de45e40), [백업 실패](https://design.penpot.app/#/view?file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&frame-id=51ff814c-57a3-802e-8008-d25b0f1115f4) 원본에 고정 배치와 포커스·비활성·재시도를 반영했다. 게임은 기존 `src/features/main_menu/main_menu.gd`와 `main_menu_design.tscn`에 적용하며 연결·검증은 [코드 안내](../docs/07-codebase-guide.md)를 따른다. 메뉴는 내보내기와 새 보기에서 확인했다. 자판기 공통 본체의 이전 원화 표시 문제는 아래 원화 표시 대기 항목을 계속 따른다.
 
-자동 자판기 외형은 [04 · 자동 자판기 시안 · 5종 비교](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=cebe859c-7117-8010-8008-e9a2930b4d75&board-id=c8bc558b-a83e-8050-8008-e9a392a99d97)에서 검토한다. 비교 보드·개별 확대 보드는 편집 가능한 네이티브 텍스트·도형과 교체 가능한 PNG로 구성한다. 채택 전 제안이며 [레퍼런스·생성 자료](auto-vending-concepts/README.md)를 함께 확인한다.
+1스테이지 자동 자판기는 화이트·시안 디자인의 2단×4열을 채택한다. 편집 원본은 02의 [자동 자판기 메인](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&board-id=a4035161-685a-8060-8008-d637682be43a)이며 게임의 설치·구매·강화는 기존 공유 PNG를 사용한다. [04 · 시안 비교](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=cebe859c-7117-8010-8008-e9a2930b4d75&board-id=c8bc558b-a83e-8050-8008-e9a392a99d97)의 나머지 네 디자인은 검토용이다. [레퍼런스·생성 자료](auto-vending-concepts/README.md)를 함께 확인한다.
 
 화면에는 조작·비용·효과·오류 복구에 필요한 안내만 남긴다. 캔버스의 퀘스트·시설 메모는 편집·시연 주의사항으로 제한하고, 상세 기획과 작업 이력을 중복 기재하지 않는다.
 
@@ -87,6 +87,8 @@ Penpot의 이전 부분 시안이 존재함을 확인하여 새 화면을 중복
 ## 미동기화·검수 대기
 
 통계 디자인은 같은 Penpot 연결을 사용하는 동시 작업과 충돌하여 사용자 지시로 다른 작업 완료 후 이어간다. 요약·상품 초안과 공통 원본은 작성했으나 재화·활동, 필터 동작, 메뉴 진입·복귀, 실제 빈 기록 상태와 최종 저장·새 보기 검수는 미완료다. 01의 ‘통계 / 기록 없음’ 보드는 아직 요약 복사본이므로 완성된 빈 상태로 사용하지 않는다. 원본 링크는 위 통계 안내를 따른다.
+
+1스테이지 자동 자판기: 화이트·시안 2단×4열은 게임의 공유 PNG와 설치·구매·강화 화면에 반영하고 실제 GPU 렌더와 시설·손님 회귀를 검증했다. 같은 외형의 Penpot 동기화는 대기다. 대상은 02의 자동 자판기 메인 `a4035161-685a-8060-8008-d637682be43a`, 시설 구매·강화 원본과 01의 설치 사용처다. 새 편집 탭·Connect here·직접 이미지 채우기 편집을 시도했지만 연결 도구의 suspended/비활성 페이지 오류와 브라우저 응답 시간 초과로 교체·저장을 확인하지 못했다. 04의 새 네 시안 PNG 업로드는 확인했으나 비교·개별 확대 보드 교체도 미완료다. 해당 보드의 이전 그림을 새 시안 또는 채택 원화로 간주하지 않는다. 현재 채택 PNG와 새 검토 시안은 [자료 안내](auto-vending-concepts/README.md)에서 구분한다.
 
 구형 에셋 잔여 항목: 원본 없는 QuestPanel 라이브러리 메타데이터가 남아 있다. 편집 API에 컴포넌트 삭제 기능이 없고 UI에서도 원본 없는 항목을 펼치지 못해 삭제를 확인하지 못했다. 실제 구형 보드·에셋 원본은 삭제했으며 이 메타데이터를 현재 디자인 원본으로 사용하지 않는다.
 
