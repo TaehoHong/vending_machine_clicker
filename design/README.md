@@ -1,6 +1,6 @@
 # 디자인 원본
 
-디자인 SSOT는 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650), 기획 SSOT는 [Notion](https://app.notion.com/p/3fcb6b9ead24800aa7bce8a1e1b045de)이다. 편집·검수는 [DESIGN.md](../DESIGN.md)를 따른다.
+디자인 SSOT는 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650), 기획 SSOT는 [Notion](https://app.notion.com/p/3fcb6b9ead24800aa7bce8a1e1b045de)이다. 편집·검수는 [DESIGN.md](../DESIGN.md), 마진·폰트·팔레트의 수치 요약은 [공통 UI 규격](../DESIGN.md#공통-ui-규격)을 따른다.
 
 공통 UI 기준은 00의 [여백·정렬](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=490e660f-738c-80e7-8008-d0f0d410a6b5&board-id=46b2c0b1-c644-804e-8008-e9ce19a48f55), [글꼴·크기·행간](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=490e660f-738c-80e7-8008-d0f0d410a6b5&board-id=46b2c0b1-c644-804e-8008-e9ce4e7557d8), [색상 팔레트·역할](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=490e660f-738c-80e7-8008-d0f0d410a6b5&board-id=438228d3-7709-80fa-8008-d11fbc46be89)에 둔다. Atlassian·Carbon·Material·W3C 원문 링크와 프로젝트 적용 수치, 정렬 도식·역할별 글자 견본·색상 대비를 함께 확인한다. 간격은 공유 규격, 글자는 연결된 타입 스타일, 색상은 기존 공유 팔레트를 사용한다. 통계 세 탭·필터·빈 기록·안내창의 여백과 내부 픽셀 프레임도 이 기준으로 맞췄으며 게임 적용은 별도다.
 
