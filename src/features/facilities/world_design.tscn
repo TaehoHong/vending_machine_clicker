@@ -30,9 +30,9 @@ clip_contents = true
 
 [node name="Shape2" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 764
+offset_left = 790.7
 offset_top = 458
-offset_right = 956
+offset_right = 929.3
 offset_bottom = 471
 mouse_filter = 2
 metadata/penpot_name = "접지 / 자동 자판기"
@@ -53,12 +53,12 @@ metadata/penpot_id = "50762640-c848-806c-8008-d8c7bb93c607"
 
 [node name="Shape4" type="TextureRect" parent="Shape3"]
 layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 216
-offset_bottom = 302.4
+offset_left = -1.65806
+offset_top = -10.02406
+offset_right = 217.86183
+offset_bottom = 308.09019
 mouse_filter = 2
-metadata/penpot_name = "Artwork / 자동 자판기 / 고해상도 1060×1484"
+metadata/penpot_name = "Artwork / 자동 자판기 / 화이트·시안 2×4"
 metadata/penpot_id = "50762640-c848-806c-8008-d8c7bb93c608"
 texture = ExtResource("r1")
 expand_mode = 1

@@ -188,10 +188,10 @@ theme_override_styles/panel = SubResource("s3")
 
 [node name="Shape15" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 241
-offset_top = 194
-offset_right = 401
-offset_bottom = 418
+offset_left = 239.77181
+offset_top = 186.57477
+offset_right = 402.37914
+offset_bottom = 422.21495
 mouse_filter = 2
 metadata/penpot_name = "Decoration / 12"
 texture = ExtResource("r5")

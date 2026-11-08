@@ -378,10 +378,10 @@ modulate = Color(1, 1, 1, 0.55)
 
 [node name="Shape28" type="TextureRect" parent="Shape27"]
 layout_mode = 0
-offset_left = 4
-offset_top = -2
-offset_right = 131
-offset_bottom = 176
+offset_left = 2.95253
+offset_top = -7.9004
+offset_right = 132.16728
+offset_bottom = 179.34938
 mouse_filter = 2
 metadata/penpot_name = "Preview / Auto"
 metadata/penpot_id = "ab3ae66f-886e-80f5-8008-dbae482dc83c"

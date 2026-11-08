@@ -64,6 +64,8 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | 외부 의존성 연결 | app의 세션 주입·save_requested 연결; tests/support/game_fixture | UI는 파일 저장소를 직접 생성/호출하지 않음 |
 | 테스트 대역 | tests/features의 Session 하위 클래스 | 랜덤 결과만 통제하고 실제 진행 계산을 mock하지 않음 |
 
+자동 자판기 외형의 공유 소유자는 `assets/penpot/5009c98b-0fb2-816e-8008-d6373b0d4679.png`다. 1스테이지의 화이트·시안 2단×4열 원화이며 `facilities/world_design.tscn`, `purchase_design.tscn`, `auto_upgrade_design.tscn`이 같은 파일을 사용한다. 세 씬은 원화의 투명 여백을 포함한 균등 배율과 기존 보이는 높이·발밑 기준을 맞춘다. 교체 시 원화의 실제 알파 경계와 설치 접지 그림자를 함께 대조하며 UI별 그림 복사본을 만들지 않는다. 시설·손님 회귀와 실제 설치·구매·강화 렌더로 검증하고 Penpot 동기화 상태는 디자인 안내를 따른다.
+
 ## 검증 맵
 
 | 영역 | 명령의 스크립트 경로 | 기대 관찰 |
