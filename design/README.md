@@ -2,7 +2,7 @@
 
 디자인 SSOT는 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650), 기획 SSOT는 [Notion](https://app.notion.com/p/3fcb6b9ead24800aa7bce8a1e1b045de)이다. 편집·검수는 [DESIGN.md](../DESIGN.md)를 따른다.
 
-시작 화면은 [이어하기 중심 정리 시안](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&board-id=cebe859c-7117-8010-8008-e9a22bd83b6c)에서 검토한다. 배경·자판기 원화를 유지하고 이어하기의 설명·저장 요약과 장식 문구를 덜어낸 제안이다. 제목과 메뉴는 편집 가능한 Text이며 기존 픽셀 버튼과 공유 글자 스타일을 재사용한다. 네 메뉴는 같은 버튼 영역·글자 크기·안쪽 여백을 사용하고, 공통 세로 레이아웃에서 행 간격을 편집한다. 전체 배치는 채택 전이며 게임 적용은 별도 검수한다. 메뉴 저장은 새 보기 탭과 내보낸 원본에서 확인했다. 자판기는 현재 게임 원화와 기존 마스크를 연결했으나, 교체 후 새 보기의 최종 원화 표시 확인은 브라우저 연결 시간 초과로 대기다.
+시작 화면은 [글자 메뉴 시안](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&board-id=cebe859c-7117-8010-8008-e9a22bd83b6c)에서 검토한다. 배경·자판기 원화를 유지하고 메뉴 배경·테두리, 이어하기 설명·저장 요약과 장식 문구를 덜어낸 제안이다. 제목과 메뉴는 공유 글자 스타일을 재사용한 편집 가능한 Text다. 이어하기·새 게임은 각각 한 줄, 설정·종료는 같은 아랫줄에 두며, 공통 세로 레이아웃과 마지막 가로 행에서 정렬·여백을 편집한다. 글자만 남긴 메뉴와 배치는 내보낸 원본에서 확인했다. 전체 배치는 채택 전이며 게임 적용은 별도 검수한다. 자판기는 현재 게임 원화와 기존 마스크를 연결했으나, 교체 후 새 보기의 최종 원화 표시 확인은 브라우저 연결 시간 초과로 대기다.
 
 자동 자판기 외형은 [04 · 자동 자판기 시안 · 5종 비교](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=cebe859c-7117-8010-8008-e9a2930b4d75&board-id=c8bc558b-a83e-8050-8008-e9a392a99d97)에서 검토한다. 비교 보드·개별 확대 보드는 편집 가능한 네이티브 텍스트·도형과 교체 가능한 PNG로 구성한다. 채택 전 제안이며 [레퍼런스·생성 자료](auto-vending-concepts/README.md)를 함께 확인한다.
 
