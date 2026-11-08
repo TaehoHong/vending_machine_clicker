@@ -54,17 +54,33 @@ func run_checks() -> void:
 	check(music.playing and music.get_playback_position() < 1.0, "BGM wraps at the loop end")
 	check(menu.view.load_button.disabled, "Load disabled without saved game")
 	check(
-		menu.view.new_game_button.get_global_rect().position.y
-		< menu.view.load_button.get_global_rect().position.y,
-		"Without a save, New Game appears above Continue"
+		menu.view.load_button.get_global_rect().position.y
+		< menu.view.new_game_button.get_global_rect().position.y,
+		"Continue keeps its first row when no save is available"
 	)
 	var start_button: Button = menu.view.new_game_button
 	check(start_button.has_focus(), "New Game starts with keyboard focus")
+	check(
+		start_button.text == "새 게임" and menu.view.load_button.text == "이어하기",
+		"Text menu actions expose their visible names on native buttons"
+	)
+	check(menu.view.load_button.tooltip_text.is_empty(), "Continue has no helper tooltip")
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.pressed = true
+	Input.parse_input_event(tab)
+	await process_frame
+	check(root.gui_get_focus_owner().text == "설정", "Tab reaches Settings after New Game")
+	Input.parse_input_event(tab)
+	await process_frame
+	check(root.gui_get_focus_owner().text == "종료", "Tab reaches Quit after Settings")
+	start_button.grab_focus()
 	var menu_box: Control = DESIGN.shape(menu.view.get_node("Design"), "MenuBox")
 	menu.view._open_settings()
 	check(not menu_box.visible, "Title settings show the world without the title menu")
 	menu.view.settings.go_back()
 	check(menu_box.visible, "Leaving title settings restores the menu")
+	check(start_button.has_focus(), "Leaving title settings restores keyboard focus")
 	var start_bounds: Rect2 = start_button.get_global_rect()
 	var move := InputEventMouseMotion.new()
 	move.position = start_bounds.get_center()
@@ -96,6 +112,7 @@ func run_checks() -> void:
 	menu.free()
 	menu = make_menu()
 	check(not menu.view.load_button.disabled, "Load enabled with valid save")
+	check(menu.view.load_button.has_focus(), "Continue starts with keyboard focus for a save")
 	check(
 		menu.view.load_button.get_global_rect().position.y
 		< menu.view.new_game_button.get_global_rect().position.y,
@@ -122,16 +139,17 @@ func run_checks() -> void:
 	menu = make_menu()
 	var failing_store := BackupFailureStore.new(test_path)
 	menu.store = failing_store
-	var saved_summary: String = menu.view.save_summary.text
 	menu.view.new_game_button.pressed.emit()
 	check(not menu.starting_game, "Backup failure leaves the current save and menu intact")
-	check(menu.view.save_summary.text == saved_summary, "Backup error preserves the save summary")
+	check(
+		saved.load(test_path) == OK and saved.get_value("progress", "money") == 1000000735,
+		"Failed backup preserves the current saved progress"
+	)
 	check(
 		menu.view.menu_status.text == "백업 실패" and menu.view.menu_status.visible,
 		"Backup failure has a separate visible status"
 	)
-	var retry_label: Label = DESIGN.shape(menu.view.new_game_button.get_parent(), "Label")
-	check(retry_label.text == "다시 시도", "Failed backup offers the original retry action")
+	check(menu.view.new_game_button.text == "다시 시도", "Failed backup offers the retry action")
 	menu.view._open_settings()
 	check(not menu.view.menu_status.visible, "Title settings hide the prior backup warning")
 	menu.view.settings.go_back()

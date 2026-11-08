@@ -23,7 +23,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | 영역 | 경로·진입점 | 책임·호출 방향 | 관련 검증 | Evidence paths |
 | --- | --- | --- | --- | --- |
 | 실행·연결 | src/app/main.tscn, main.gd `_ready`, `_start_game`, `_save_game` | 메뉴·Play·세션·저장 생성/연결, 백업·저장 결과 처리, 앱 수명의 BackgroundMusic 한 개를 Music 버스에서 연속 재생 | menu_test.gd | project.godot, src/app/ |
-| 메뉴 | src/features/main_menu/main_menu.tscn, main_menu.gd `update_save_status` | 저장 가능 상태 표시, 시작/종료 signal | menu_test.gd | src/features/main_menu/, src/app/main.gd |
+| 메뉴 | src/features/main_menu/main_menu.tscn, main_menu.gd `_text_action`, `update_save_status` | 고정 3행 글자 메뉴, 저장 유무에 따른 비활성·초기/복귀 포커스, 시작/종료 signal·백업 재시도 | menu_test.gd | src/features/main_menu/, src/app/main.gd |
 | 실제 진행 | src/game/game_session.gd, progress_state.gd | 구매·수색·해금·퀘스트·피버 상태 변경; UI/I/O 없음 | gameplay, purchase_price, search, search_fever, punch_fever | src/game/, src/features/play/play.gd |
 | 계산·상품 규칙 | src/game/economy/economy_rules.gd, progression/drink_rules.gd, search/search_rules.gd | 세션 상태를 읽는 가격·보너스·상품·클릭·기간 계산 | purchase_price, expanded_skills, search_fever | src/game/, src/data/drink_catalog.gd |
 | Play 표현 | src/features/play/play.tscn, play.gd `_on_shop_button_pressed`, `_finish_action`, `_process` | 입력 차단·세션 호출·화면 갱신·저장 요청·연출 | gameplay, purchase_area, coin_effect, drink_dispense | src/features/play/, src/app/main.gd |
@@ -57,7 +57,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | 금액 표기 | `amount_format.format_amount`, `format_gold`; Play `_refresh_ui`, `_show_wallet_tooltip` | 표기 축약은 실제 잔액·가격 계산에 적용하지 않으며 원본 툴팁에 정수 전체를 표시 |
 | 공유 외형 | `play_theme.tres`의 Button·PixelHudButton·PrimaryButton·SecondaryButton·PixelIconButton·ActionButton·PricePlate·InfoPanel·InfoTitle·InfoBody·MenuPanel·MenuBody·MenuCaption; `drink_screen._panel`, `_label` | 기존 StyleBox·상태를 재사용, 화면별 새 테마 복제 금지. InfoPanel은 크림색 정보 카드, InfoTitle은 짙은 Cafe24, InfoBody는 외곽선 없는 Noto Sans KR 400 본문. 재화 HUD는 기존 PLAY_PANEL 유지. MenuPanel은 기존 pause_panel을 시설·설정·일시정지가 공유하며 MenuBody/MenuCaption은 밝은 Noto18/16·외곽선0이다. |
 | 자판기·진열 외형 | `assets/penpot/da05d154-084a-817e-8008-d2e39ae48a00.png`; `play/vending_machine.tscn`, `main_menu/main_menu_design.tscn`, `drinks/drink_design.tscn` | 세 씬은 같은 1024×1536 본체 PNG를 공유한다. 기존 빨간 덮개는 같은 이미지의 `Rect2(770, 960, 80, 140)`을 AtlasTexture/StyleBoxTexture로 참조하며 원화 크기·구역 변경 시 함께 확인한다. 기존 선반 접지 그림자는 알파 0.50을 사용한다. 음료·그림자 좌표와 잠금·선택 표시는 기존 소유자를 유지한다. vending_display·drink_screen·drink_unlock_screen·menu 회귀와 실제 기본/확대 렌더를 대조한다 |
-| 공통 버튼 입력·피드백 | `shared/ui/pixel_button.gd`; MainMenu·Play·DrinkScreen·PauseMenu | 기본 Button이 입력·문구·포커스를 소유한다. 원본 상태는 네이티브 Frame의 색·선·숨김을 유지하고 다른 상태는 같은 family SVG로 90/60/100ms 전환한다. 설정의 선택은 keyboard focus와 별도로 유지하며 클릭 영역은 고정한다 |
+| 공통 버튼 입력·피드백 | `shared/ui/pixel_button.gd`; MainMenu·Play·DrinkScreen·PauseMenu | 기본 Button이 입력·문구·포커스를 소유한다. 픽셀 프레임은 네이티브 상태와 같은 family SVG로 90/60/100ms 전환한다. MainMenu의 `_text_action`은 `design_view.action`의 빈 스타일 Button에 원본 Label 문구를 연결하고 공유 accent/secondary 색으로 호버·포커스·누름을 구분한다. 설정의 선택은 keyboard focus와 별도로 유지하며 클릭 영역은 고정한다 |
 | 플레이 HUD 정렬·배율 | Play `_position_coin_slot`, `_layout_quests`; `play_design.tscn`, `quests/hud_design.tscn` | 퀘스트는 304×44 한 줄 HUD로 우상단 여백 16px에 배치하며 수색·구매·피버를 차단하지 않는다. 정사각 조작 HUD는 공유 `56x56_normal.svg`·PixelButton 상태를 재사용한다. Design 밖으로 옮긴 능력·메뉴 버튼도 원본 size를 유지하고 scale로 자식 아트·상태 프레임·입력 영역을 함께 확대한다. 투명 여백을 제외한 게임 영역 가장자리·버튼 간격은 16px다 |
 | 시설 구매·강화 | `facilities_screen._purchase`, `_show_page`, `go_back`; `facility_world` | 미보유는 빈캔 10/15개 한 번 결제로 설치, 보유는 ‘업그레이드’ 텍스트 버튼으로 강화창 진입. 강화 비용은 Gold이며 이전 unlocked 저장은 추가 차감 없이 owned로 정규화한다. `_refresh_upgrade`가 현재/다음 값·단계·다음 비용·부족/최대·수집량 조건과 왼쪽 성능을 갱신한다. 강화에서 구매창으로 복귀하며 별도 관리·보상 카드는 없다. 설치 본체는 입력을 연결하지 않는다. 골드는 짧은 연출 뒤 자동 수령, 빈캔은 별도 클릭 수령한다 |
 | 시설 골드 자동 수령 | `facility_world._start_gold_effect`, `_finish_gold_effect`; `game_session.collect_facility_gold(amount)` → `facility_rules.collect_gold` | 생산 금액은 기존 pending gold에 저장한다. 각 연출은 자신의 금액만 수령하며 기본 인자 생략은 진입 복구의 전체 수령이다. 표현 대기열은 저장하지 않고 중간 종료 후 다음 Play 진입에서 미수령액을 한 번 복구한다. 기존 골드 아이콘과 Preferences 모션 감소를 재사용한다 |
@@ -69,7 +69,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | 영역 | 명령의 스크립트 경로 | 기대 관찰 |
 | --- | --- | --- |
 | 구매·저장·가격 | tests/features/gameplay_test.gd, purchase_price_test.gd | 연속 구매별 단일 차감·잔액 부족 무차감·획득 즉시 저장·가격·이전 구매 횟수 |
-| 메뉴·백업·저장 오류 | tests/features/menu_test.gd | A 프레임을 통과하는 실제 클릭·초기 포커스·고정 클릭 영역, 새 게임 백업·로드·ESC·수동 저장·실패 시 종료 차단·10억 초과 기존 pending 골드의 진입 복구와 즉시 저장 |
+| 메뉴·백업·저장 오류 | tests/features/menu_test.gd | 글자 메뉴 실제 클릭·고정 순서·탭 순회·초기/설정 복귀 포커스·고정 클릭 영역·이어하기 툴팁 없음, 새 게임 백업·로드·ESC·수동 저장·실패 시 종료 차단·10억 초과 기존 pending 골드의 진입 복구와 즉시 저장 |
 | 순차 퀘스트 HUD | tests/features/quest_screen_test.gd | 중앙 카드 제거·현재 목표 하나만 노출·뒤 목표 조기 수령 차단·실제 받기 클릭 후 다음 목표 전환·모두 수령 후 숨김·중복/로드 재지급 방지·이전 독립 수령 저장 호환·시설 1회 집계·소비 후 진행 유지·배경 수색/구매/피버 지속·ESC 일시정지·4개 해상도의 배율·골드 낙하/흡입/정리·연출 중 수색 |
 | 음료·해금·표시 | tests/features/drink_screen_test.gd, drink_unlock_screen_test.gd, vending_display_test.gd | 클릭 선택·선택 음료의 상세 그림 전환·무반응 hover·독립 해금·콜라10/에너지15 비용·정확한 차감·강화 완료 후 해금 진열 유지·resize |
 | 수색·연출·피버 | tests/features/search_test.gd, coin_effect_test.gd, search_fever_test.gd, punch_fever_test.gd | 정확한 지급·꽝·이펙트·pause·개수별 누적·순차 전환·펀치 종료 1초 구매 지연 |

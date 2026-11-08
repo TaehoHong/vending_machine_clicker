@@ -100,56 +100,6 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/Cafe24PROUP.ttf" id="r50"]
 
-[ext_resource type="Texture2D" path="res://assets/penpot/43c06e4f55c4b69d659b.svg" id="r51"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/c13cc8fef3ae248785e4.svg" id="r52"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/8cb94f4c3ef596c164a5.svg" id="r53"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/d190e6a908c4fd392fe3.svg" id="r54"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/dc79c854289cc4de8346.svg" id="r55"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/40407890d03a80e209e1.svg" id="r56"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/cbcfd40b32fa2e191832.svg" id="r57"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/8a681777b528d54f8b41.svg" id="r58"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/1c3da42ad1a66791994b.svg" id="r59"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/a9b81da318133c40a051.svg" id="r60"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/bc9e81a935a125a98372.svg" id="r61"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/fb932ec8ff55fe3000da.svg" id="r62"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/930c7d2aff02be57b8dc.svg" id="r63"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/770aded8f284227374c4.svg" id="r64"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/5ee4167710634edc814c.svg" id="r65"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/3d98a62a8d6193fa0cce.svg" id="r66"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/becaa3eb1ee0aafee90a.svg" id="r67"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/b26608d645ecc0d05670.svg" id="r68"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/65f1f0236c28a64fbfca.svg" id="r69"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/0cd9ce2d706ddd58d931.svg" id="r70"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/c339d8e4ab5876163142.svg" id="r71"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/ef675c975e36a57a2b8e.svg" id="r72"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/746667bcdaa52d564ab4.svg" id="r73"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/23a9945311ab0e4483d0.svg" id="r74"]
-
-[ext_resource type="Texture2D" path="res://assets/penpot/b3496c5c893410cea881.svg" id="r75"]
-
 [sub_resource type="AtlasTexture" id="vending_paint_surface"]
 atlas = ExtResource("r2")
 region = Rect2(770, 960, 80, 140)
@@ -1751,12 +1701,6 @@ corner_radius_top_right = 0
 corner_radius_bottom_right = 0
 corner_radius_bottom_left = 0
 
-[sub_resource type="StyleBoxFlat" id="s228"]
-bg_color = Color(0.972549, 0.8117647, 0.4823529, 1)
-corner_radius_top_left = 0
-corner_radius_top_right = 0
-corner_radius_bottom_right = 0
-corner_radius_bottom_left = 0
 
 [node name="Design" type="Panel"]
 layout_mode = 0
@@ -6304,657 +6248,149 @@ expand_mode = 1
 stretch_mode = 0
 texture_filter = 1
 
-[node name="Shape408" type="Label" parent="."]
+[node name="MenuBox" type="Control" parent="."]
 layout_mode = 0
 offset_left = 64
-offset_top = 46
-offset_right = 514
-offset_bottom = 70
-mouse_filter = 2
-metadata/penpot_name = "Main / Brand / 夜の路地 / BACKSTREET"
-metadata/penpot_id = "51ff814c-57a3-802e-8008-d25b0cca5315"
-theme_override_fonts/font = ExtResource("r49")
-theme_override_font_sizes/font_size = 12
-theme_override_constants/outline_size = 1
-text = "夜の路地 / BACKSTREET"
-theme_override_colors/font_color = Color(0.972549, 0.8117647, 0.4823529, 1)
-horizontal_alignment = 0
-vertical_alignment = 0
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
-
-[node name="Shape409" type="Control" parent="."]
-layout_mode = 0
-offset_left = 58.0
-offset_top = 113.0
-offset_right = 584.0
-offset_bottom = 596.0
+offset_top = 164
+offset_right = 592
+offset_bottom = 532
 mouse_filter = 2
 metadata/penpot_name = "MenuBox"
-metadata/penpot_id = "51ff814c-57a3-802e-8008-d25b0d3577d5"
 
-[node name="Shape410" type="Panel" parent="Shape409"]
+[node name="Title" type="Label" parent="MenuBox"]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 0.0
-offset_right = 52.0
-offset_bottom = 4.0
-mouse_filter = 2
-metadata/penpot_name = "MenuBox / Accent"
-metadata/penpot_id = "51ff814c-57a3-802e-8008-d25b0cd2d1b3"
-theme_override_styles/panel = SubResource("s228")
-
-[node name="Shape411" type="Label" parent="Shape409"]
-layout_mode = 0
-offset_left = 6.0
-offset_top = 30.0
-offset_right = 526.0
-offset_bottom = 160.0
+offset_left = 8
+offset_top = 0
+offset_right = 528
+offset_bottom = 130
 mouse_filter = 2
 metadata/penpot_name = "MenuBox / TitleLabel / BACKSTREET · CLICKER"
-metadata/penpot_id = "51ff814c-57a3-802e-8008-d25b0cd85fc9"
 theme_override_fonts/font = ExtResource("r50")
 theme_override_font_sizes/font_size = 30
-theme_override_constants/outline_size = 2
 text = "BACKSTREET\nCLICKER"
-theme_override_colors/font_color = Color(1.0, 0.9490196, 0.8509804, 1)
-horizontal_alignment = 0
-vertical_alignment = 0
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
 
-[node name="Shape412" type="Label" parent="Shape409"]
+[node name="Menu" type="Control" parent="MenuBox"]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 150.0
-offset_right = 468.0
-offset_bottom = 180.0
+offset_left = 0
+offset_top = 124
+offset_right = 236
+offset_bottom = 368
 mouse_filter = 2
-metadata/penpot_name = "MenuBox / Subtitle / 골목의 작은 동전으로, 나만의 자판기를."
-metadata/penpot_id = "51ff814c-57a3-802e-8008-d25b0ce16e43"
-theme_override_fonts/font = ExtResource("r49")
-theme_override_font_sizes/font_size = 18
-theme_override_constants/outline_size = 1
-text = "골목의 작은 동전으로, 나만의 자판기를."
-theme_override_colors/font_color = Color(0.7960784, 0.8666667, 0.8862745, 1)
-horizontal_alignment = 0
-vertical_alignment = 0
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
+metadata/penpot_name = "Menu / 글자 메뉴 · 두 줄과 보조 행"
 
-[node name="Shape413" type="Label" parent="Shape409"]
+[node name="Continue" type="Control" parent="MenuBox/Menu"]
 layout_mode = 0
-offset_left = 6.0
-offset_top = 369.0
-offset_right = 490.0
-offset_bottom = 399.0
+offset_left = 0
+offset_top = 0
+offset_right = 236
+offset_bottom = 76
 mouse_filter = 2
-metadata/penpot_name = "MenuBox / SaveSummary / 저장된 게임이 없습니다."
-metadata/penpot_id = "51ff814c-57a3-802e-8008-d25b0d08ffce"
-theme_override_fonts/font = ExtResource("r49")
-theme_override_font_sizes/font_size = 16
-theme_override_constants/outline_size = 0
-text = "저장된 게임이 없습니다."
-theme_override_colors/font_color = Color(0.7960784, 0.8666667, 0.8862745, 1)
-horizontal_alignment = 0
-vertical_alignment = 0
+metadata/penpot_name = "이어하기 / text"
+
+[node name="NewGame" type="Control" parent="MenuBox/Menu"]
+layout_mode = 0
+offset_left = 0
+offset_top = 84
+offset_right = 236
+offset_bottom = 160
+mouse_filter = 2
+metadata/penpot_name = "새 게임 / text"
+
+[node name="Footer" type="Control" parent="MenuBox/Menu"]
+layout_mode = 0
+offset_left = 0
+offset_top = 168
+offset_right = 236
+offset_bottom = 244
+mouse_filter = 2
+metadata/penpot_name = "Menu / 설정·종료"
+
+[node name="Settings" type="Control" parent="MenuBox/Menu/Footer"]
+layout_mode = 0
+offset_left = 0
+offset_top = 0
+offset_right = 112
+offset_bottom = 76
+mouse_filter = 2
+metadata/penpot_name = "설정 / text"
+
+[node name="Quit" type="Control" parent="MenuBox/Menu/Footer"]
+layout_mode = 0
+offset_left = 124
+offset_top = 0
+offset_right = 236
+offset_bottom = 76
+mouse_filter = 2
+metadata/penpot_name = "종료 / text"
+
+[node name="Label" type="Label" parent="MenuBox/Menu/Continue"]
+layout_mode = 0
+offset_left = 14
+offset_top = 12
+offset_right = 222
+offset_bottom = 64
+mouse_filter = 2
+metadata/penpot_name = "Label"
+theme_override_fonts/font = ExtResource("r50")
+theme_override_font_sizes/font_size = 24
+text = "이어하기"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="MenuBox/Menu/NewGame"]
+layout_mode = 0
+offset_left = 14
+offset_top = 12
+offset_right = 222
+offset_bottom = 64
+mouse_filter = 2
+metadata/penpot_name = "Label"
+theme_override_fonts/font = ExtResource("r50")
+theme_override_font_sizes/font_size = 24
+text = "새 게임"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="MenuBox/Menu/Footer/Settings"]
+layout_mode = 0
+offset_left = 14
+offset_top = 12
+offset_right = 98
+offset_bottom = 64
+mouse_filter = 2
+metadata/penpot_name = "Label"
+theme_override_fonts/font = ExtResource("r50")
+theme_override_font_sizes/font_size = 24
+text = "설정"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="MenuBox/Menu/Footer/Quit"]
+layout_mode = 0
+offset_left = 14
+offset_top = 12
+offset_right = 98
+offset_bottom = 64
+mouse_filter = 2
+metadata/penpot_name = "Label"
+theme_override_fonts/font = ExtResource("r50")
+theme_override_font_sizes/font_size = 24
+text = "종료"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="BackupStatus" type="Label" parent="."]
-visible = false
 layout_mode = 0
-offset_left = 320.0
-offset_top = 420.0
-offset_right = 804.0
-offset_bottom = 448.0
+offset_left = 320
+offset_top = 420
+offset_right = 804
+offset_bottom = 448
 mouse_filter = 2
 metadata/penpot_name = "MenuBox / Status / 기존 저장을 백업하지 못했습니다. 다시 시도해주세요."
-metadata/penpot_id = "51ff814c-57a3-802e-8008-d25b0f827a75"
+visible = false
 theme_type_variation = &"AccentLabel"
 theme_override_fonts/font = ExtResource("r49")
 theme_override_font_sizes/font_size = 15
 theme_override_constants/outline_size = 1
 text = "백업 실패"
 tooltip_text = "기존 저장을 백업하지 못했습니다. 다시 시도해주세요."
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
-
-[node name="Shape414" type="Control" parent="Shape409"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 207.0
-offset_right = 236.0
-offset_bottom = 283.0
-mouse_filter = 2
-metadata/penpot_name = "새 게임 / normal"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ac83"
-
-[node name="Shape415" type="Control" parent="Shape409/Shape414"]
-layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 236
-offset_bottom = 76
-mouse_filter = 2
-metadata/penpot_name = "Frame"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ac84"
-metadata/penpot_frame_family = "224x64"
-metadata/penpot_frame_state = "normal"
-
-[node name="Shape416" type="TextureRect" parent="Shape409/Shape414/Shape415"]
-layout_mode = 0
-offset_left = 8
-offset_top = 12
-offset_right = 228
-offset_bottom = 68
-mouse_filter = 2
-metadata/penpot_name = "base"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ac85"
-visible = false
-texture = ExtResource("r51")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape417" type="TextureRect" parent="Shape409/Shape414/Shape415"]
-layout_mode = 0
-offset_left = 8
-offset_top = 8
-offset_right = 228
-offset_bottom = 64
-mouse_filter = 2
-metadata/penpot_name = "surface"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ac86"
-texture = ExtResource("r52")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape418" type="TextureRect" parent="Shape409/Shape414/Shape415"]
-layout_mode = 0
-offset_left = 12
-offset_top = 12
-offset_right = 224
-offset_bottom = 21
-mouse_filter = 2
-metadata/penpot_name = "highlight"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ec11"
-visible = false
-texture = ExtResource("r53")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape419" type="TextureRect" parent="Shape409/Shape414/Shape415"]
-layout_mode = 0
-offset_left = 12
-offset_top = 49
-offset_right = 224
-offset_bottom = 61
-mouse_filter = 2
-metadata/penpot_name = "bevel"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ec12"
-visible = false
-texture = ExtResource("r54")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape420" type="Control" parent="Shape409/Shape414"]
-layout_mode = 0
-offset_left = 22
-offset_top = 20
-offset_right = 54
-offset_bottom = 52
-mouse_filter = 2
-metadata/penpot_name = "Icon"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ec13"
-
-[node name="Shape421" type="TextureRect" parent="Shape409/Shape414/Shape420"]
-layout_mode = 0
-offset_left = 8
-offset_top = 3
-offset_right = 26
-offset_bottom = 27
-mouse_filter = 2
-metadata/penpot_name = "벡터 면"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ec14"
-texture = ExtResource("r55")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape422" type="TextureRect" parent="Shape409/Shape414/Shape420"]
-layout_mode = 0
-offset_left = 10
-offset_top = 7
-offset_right = 12
-offset_bottom = 23
-mouse_filter = 2
-metadata/penpot_name = "픽셀 면"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ec15"
-texture = ExtResource("r56")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape423" type="Label" parent="Shape409/Shape414"]
-layout_mode = 0
-offset_left = 66
-offset_top = 12
-offset_right = 224
-offset_bottom = 64
-mouse_filter = 2
-metadata/penpot_name = "Label"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1449ec16"
-theme_override_fonts/font = ExtResource("r50")
-theme_override_font_sizes/font_size = 24
-theme_override_constants/outline_size = 2
-text = "새 게임"
-theme_override_colors/font_color = Color(1.0, 0.9490196, 0.8509804, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
-
-[node name="Shape424" type="Control" parent="Shape409"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 287.0
-offset_right = 236.0
-offset_bottom = 363.0
-mouse_filter = 2
-metadata/penpot_name = "이어하기 / disabled"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1478db70"
-
-[node name="Shape425" type="Control" parent="Shape409/Shape424"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 236.0
-offset_bottom = 76.0
-mouse_filter = 2
-metadata/penpot_name = "이어하기 / disabled / 연결 프레임"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c145952e9"
-metadata/penpot_frame_family = "224x64"
-metadata/penpot_frame_state = "disabled"
-
-[node name="Shape426" type="TextureRect" parent="Shape409/Shape424/Shape425"]
-layout_mode = 0
-offset_left = 8
-offset_top = 12
-offset_right = 228
-offset_bottom = 68
-mouse_filter = 2
-metadata/penpot_name = "base"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c145952ea"
-visible = false
-texture = ExtResource("r57")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape427" type="TextureRect" parent="Shape409/Shape424/Shape425"]
-layout_mode = 0
-offset_left = 8
-offset_top = 8
-offset_right = 228
-offset_bottom = 64
-mouse_filter = 2
-metadata/penpot_name = "surface"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c145952eb"
-texture = ExtResource("r58")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape428" type="TextureRect" parent="Shape409/Shape424/Shape425"]
-layout_mode = 0
-offset_left = 12
-offset_top = 12
-offset_right = 224
-offset_bottom = 21
-mouse_filter = 2
-metadata/penpot_name = "highlight"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c145952ec"
-visible = false
-texture = ExtResource("r59")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape429" type="TextureRect" parent="Shape409/Shape424/Shape425"]
-layout_mode = 0
-offset_left = 12
-offset_top = 49
-offset_right = 224
-offset_bottom = 61
-mouse_filter = 2
-metadata/penpot_name = "bevel"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c145952ed"
-visible = false
-texture = ExtResource("r60")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape430" type="Label" parent="Shape409/Shape424"]
-layout_mode = 0
-offset_left = 14.0
-offset_top = 12.0
-offset_right = 222.0
-offset_bottom = 64.0
-mouse_filter = 2
-metadata/penpot_name = "이어하기 / disabled / 문구"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c14625012"
-theme_override_fonts/font = ExtResource("r50")
-theme_override_font_sizes/font_size = 24
-theme_override_constants/outline_size = 2
-text = "이어하기"
-theme_override_colors/font_color = Color(0.7960784, 0.8666667, 0.8862745, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
-
-[node name="Shape431" type="Control" parent="Shape409"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 407.0
-offset_right = 236.0
-offset_bottom = 483.0
-mouse_filter = 2
-metadata/penpot_name = "설정 / normal"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c1481a5d1"
-
-[node name="Shape432" type="Control" parent="Shape409/Shape431"]
-layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 236
-offset_bottom = 76
-mouse_filter = 2
-metadata/penpot_name = "Frame"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda1870"
-metadata/penpot_frame_family = "224x64"
-metadata/penpot_frame_state = "normal"
-
-[node name="Shape433" type="TextureRect" parent="Shape409/Shape431/Shape432"]
-layout_mode = 0
-offset_left = 8
-offset_top = 12
-offset_right = 228
-offset_bottom = 68
-mouse_filter = 2
-metadata/penpot_name = "base"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda1871"
-visible = false
-texture = ExtResource("r61")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape434" type="TextureRect" parent="Shape409/Shape431/Shape432"]
-layout_mode = 0
-offset_left = 8
-offset_top = 8
-offset_right = 228
-offset_bottom = 64
-mouse_filter = 2
-metadata/penpot_name = "surface"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda63ba"
-texture = ExtResource("r62")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape435" type="TextureRect" parent="Shape409/Shape431/Shape432"]
-layout_mode = 0
-offset_left = 12
-offset_top = 12
-offset_right = 224
-offset_bottom = 21
-mouse_filter = 2
-metadata/penpot_name = "highlight"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda63bb"
-visible = false
-texture = ExtResource("r63")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape436" type="TextureRect" parent="Shape409/Shape431/Shape432"]
-layout_mode = 0
-offset_left = 12
-offset_top = 49
-offset_right = 224
-offset_bottom = 61
-mouse_filter = 2
-metadata/penpot_name = "bevel"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda63bc"
-visible = false
-texture = ExtResource("r64")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape437" type="Control" parent="Shape409/Shape431"]
-layout_mode = 0
-offset_left = 22
-offset_top = 20
-offset_right = 54
-offset_bottom = 52
-mouse_filter = 2
-metadata/penpot_name = "Icon"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda63bd"
-
-[node name="Shape438" type="TextureRect" parent="Shape409/Shape431/Shape437"]
-layout_mode = 0
-offset_left = 4
-offset_top = 2
-offset_right = 28
-offset_bottom = 30
-mouse_filter = 2
-metadata/penpot_name = "벡터 면"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda63be"
-texture = ExtResource("r65")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape439" type="TextureRect" parent="Shape409/Shape431/Shape437"]
-layout_mode = 0
-offset_left = 10
-offset_top = 11
-offset_right = 22
-offset_bottom = 21
-mouse_filter = 2
-metadata/penpot_name = "벡터 면"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda63bf"
-texture = ExtResource("r66")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape440" type="TextureRect" parent="Shape409/Shape431/Shape437"]
-layout_mode = 0
-offset_left = 13
-offset_top = 13
-offset_right = 19
-offset_bottom = 19
-mouse_filter = 2
-metadata/penpot_name = "픽셀 면"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda63c0"
-texture = ExtResource("r67")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape441" type="Label" parent="Shape409/Shape431"]
-layout_mode = 0
-offset_left = 66
-offset_top = 12
-offset_right = 224
-offset_bottom = 64
-mouse_filter = 2
-metadata/penpot_name = "Label"
-metadata/penpot_id = "eb1d83d1-2566-809d-8008-d459fcda63c1"
-theme_override_fonts/font = ExtResource("r50")
-theme_override_font_sizes/font_size = 24
-theme_override_constants/outline_size = 2
-text = "설정"
-theme_override_colors/font_color = Color(1.0, 0.9490196, 0.8509804, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
-
-[node name="Shape442" type="Control" parent="Shape409"]
-layout_mode = 0
-offset_left = 248.0
-offset_top = 407.0
-offset_right = 484.0
-offset_bottom = 483.0
-mouse_filter = 2
-metadata/penpot_name = "종료 / normal"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc259"
-
-[node name="Shape443" type="Control" parent="Shape409/Shape442"]
-layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 236
-offset_bottom = 76
-mouse_filter = 2
-metadata/penpot_name = "Frame"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc25a"
-metadata/penpot_frame_family = "224x64"
-metadata/penpot_frame_state = "normal"
-
-[node name="Shape444" type="TextureRect" parent="Shape409/Shape442/Shape443"]
-layout_mode = 0
-offset_left = 8
-offset_top = 12
-offset_right = 228
-offset_bottom = 68
-mouse_filter = 2
-metadata/penpot_name = "base"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc25b"
-visible = false
-texture = ExtResource("r68")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape445" type="TextureRect" parent="Shape409/Shape442/Shape443"]
-layout_mode = 0
-offset_left = 8
-offset_top = 8
-offset_right = 228
-offset_bottom = 64
-mouse_filter = 2
-metadata/penpot_name = "surface"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc25c"
-texture = ExtResource("r69")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape446" type="TextureRect" parent="Shape409/Shape442/Shape443"]
-layout_mode = 0
-offset_left = 12
-offset_top = 12
-offset_right = 224
-offset_bottom = 21
-mouse_filter = 2
-metadata/penpot_name = "highlight"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc25d"
-visible = false
-texture = ExtResource("r70")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape447" type="TextureRect" parent="Shape409/Shape442/Shape443"]
-layout_mode = 0
-offset_left = 12
-offset_top = 49
-offset_right = 224
-offset_bottom = 61
-mouse_filter = 2
-metadata/penpot_name = "bevel"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc25e"
-visible = false
-texture = ExtResource("r71")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape448" type="Control" parent="Shape409/Shape442"]
-layout_mode = 0
-offset_left = 22
-offset_top = 20
-offset_right = 54
-offset_bottom = 52
-mouse_filter = 2
-metadata/penpot_name = "Icon"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc25f"
-
-[node name="Shape449" type="TextureRect" parent="Shape409/Shape442/Shape448"]
-layout_mode = 0
-offset_left = 6
-offset_top = 2
-offset_right = 26
-offset_bottom = 30
-mouse_filter = 2
-metadata/penpot_name = "벡터 면"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc260"
-texture = ExtResource("r72")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape450" type="TextureRect" parent="Shape409/Shape442/Shape448"]
-layout_mode = 0
-offset_left = 12
-offset_top = 6
-offset_right = 22
-offset_bottom = 28
-mouse_filter = 2
-metadata/penpot_name = "픽셀 면"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc261"
-texture = ExtResource("r73")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape451" type="TextureRect" parent="Shape409/Shape442/Shape448"]
-layout_mode = 0
-offset_left = 18
-offset_top = 16
-offset_right = 20
-offset_bottom = 19
-mouse_filter = 2
-metadata/penpot_name = "픽셀 면"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc262"
-texture = ExtResource("r74")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape452" type="TextureRect" parent="Shape409/Shape442/Shape448"]
-layout_mode = 0
-offset_left = 2
-offset_top = 8
-offset_right = 20
-offset_bottom = 20
-mouse_filter = 2
-metadata/penpot_name = "벡터 면"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc263"
-texture = ExtResource("r75")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="Shape453" type="Label" parent="Shape409/Shape442"]
-layout_mode = 0
-offset_left = 66
-offset_top = 12
-offset_right = 224
-offset_bottom = 64
-mouse_filter = 2
-metadata/penpot_name = "Label"
-metadata/penpot_id = "5c99363e-0205-8089-8008-d26c148fc264"
-theme_override_fonts/font = ExtResource("r50")
-theme_override_font_sizes/font_size = 24
-theme_override_constants/outline_size = 2
-text = "종료"
-theme_override_colors/font_color = Color(1.0, 0.9490196, 0.8509804, 1)
-horizontal_alignment = 0
-vertical_alignment = 1
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
-
-[node name="Shape454" type="Label" parent="."]
-layout_mode = 0
-offset_left = 64
-offset_top = 622
-offset_right = 564
-offset_bottom = 644
-mouse_filter = 2
-metadata/penpot_name = "Main / Footer / 拾う。飲む。育てる。"
-metadata/penpot_id = "51ff814c-57a3-802e-8008-d25b0d2a4d9e"
-theme_override_fonts/font = ExtResource("r49")
-theme_override_font_sizes/font_size = 12
-theme_override_constants/outline_size = 1
-text = "拾う。飲む。育てる。"
-theme_override_colors/font_color = Color(0.7960784, 0.8666667, 0.8862745, 1)
-horizontal_alignment = 0
-vertical_alignment = 0
-theme_override_colors/font_outline_color = Color(0.101960784, 0.207843137, 0.278431373, 1)
