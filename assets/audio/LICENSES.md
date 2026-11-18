@@ -45,3 +45,11 @@ user. It contains no external recordings or sample-library material.
 - Original 16-bit stereo PCM is unchanged; Godot import disables looping,
   normalization, trimming and compression. The player uses 80% linear gain
   before Effects/Master settings, as requested by the user.
+
+## Stage one reward sounds
+
+`vending_draw.wav`, its reduced-motion cut `vending_insert.wav`,
+`facility_gold.wav`, `can_drop.wav`, and `can_pickup.wav` use original
+synthesized percussion and tones from the approved animation previews.
+`quest_gold_cascade.wav` mixes synthesized percussion and a short excerpt of
+the project's Mixkit Coins handling recording (1939), credited above.

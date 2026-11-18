@@ -89,6 +89,8 @@ func run_checks() -> void:
 	game._on_shop_button_pressed()
 	check(game.session.money < paid_before, "The current quest permits purchases")
 	await FIXTURE.wait_for_purchase_effects(game)
+	if game.ability_receipt_tween.is_running():
+		await game.ability_receipt_tween.finished
 	var final_reward_balance: int = game.session.money + 100
 	for resolution: Vector2i in [
 		Vector2i(1152, 648), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1440, 900),
@@ -121,7 +123,12 @@ func run_checks() -> void:
 	game._refresh_ui()
 	check(game.session.quest_status("can").progress == 5,
 		"Spending cans does not reduce lifetime quest progress")
+	var preferences := root.get_node("Preferences")
+	var reduced_before: bool = preferences.values.reduce_motion
+	preferences.values.reduce_motion = true
 	await tap(hud.actions["can"].get_global_rect().get_center())
+	_check_reduced_reward_effect(game)
+	preferences.values.reduce_motion = reduced_before
 	check(game.session.money == final_reward_balance and game.session.can_quest_reward_claimed,
 		"The second quest pays its own reward")
 	check(not hud.visible and hud.current_id.is_empty(),
@@ -152,6 +159,7 @@ func run_checks() -> void:
 	var legacy_path: String = FIXTURE.store_for(legacy_game).path
 	legacy_game.free()
 	DirAccess.remove_absolute(legacy_path)
+	await create_timer(0.15).timeout
 	print("Sequential quest HUD checks: %d failures" % failures)
 	quit(1 if failures else 0)
 
@@ -165,23 +173,43 @@ func _check_reward_effect(game: Control) -> void:
 	await tap(game.earn_button.get_global_rect().get_center())
 	check(game.session.click_stack > clicks, "The Gold animation permits search input")
 	check(effect.particles.size() >= 24, "The reward produces a large burst of Gold")
-	effect._process(1.3)
-	check(effect.particles.all(func(p: Dictionary) -> bool: return p.node.position.y > 480),
-		"The burst lands on the floor before being absorbed")
-	effect._process(0.9)
-	check(effect.particles.any(func(p: Dictionary) -> bool: return p.node.position.y < 400),
-		"Floor coins move back towards the upper wallet")
-	effect._process(0.4)
+	effect.elapsed = 0.0
+	effect._process(0.20)
+	var amount: Label = effect.get_node_or_null("RewardAmount")
+	check(amount != null and amount.visible and amount.text == "+5,000" and amount.position.x > 750,
+		"The claimed amount appears below the upper-right quest row")
+	effect._process(0.92)
+	check(effect.particles.all(func(p: Dictionary) -> bool:
+		return p.node.position.y > 450 and p.node.position.x > 700
+	), "Coins land along the right side of the floor")
+	effect._process(0.38)
+	check(effect.particles.any(func(p: Dictionary) -> bool: return p.node.position.y < 400)
+		and effect.particles.any(func(p: Dictionary) -> bool: return p.node.position.y > 450),
+		"Coins start moving towards the wallet at staggered times")
+	effect._process(0.77)
+	var icon := DESIGN.shape(game.get_node("Design"), "Icon / 골드 / 원본 연결")
 	var wallet: Vector2 = (
 		effect.get_global_transform().affine_inverse()
-		* game.money_label.get_global_rect().get_center()
+		* icon.get_global_rect().get_center()
 	)
 	check(effect.particles.all(func(p: Dictionary) -> bool:
-		return (p.node.position + p.node.size * 0.5).distance_to(wallet) < 160
+		return (p.node.position + p.node.size * 0.5).distance_to(wallet) < 1.0
 	), "Coins converge on the actual Gold HUD before disappearing")
-	effect._process(0.2)
+	effect._process(0.26)
 	await process_frame
 	check(not is_instance_valid(effect), "Reward particles are removed after absorption")
+
+
+func _check_reduced_reward_effect(game: Control) -> void:
+	var effect: Control = game.get_node("QuestRewardFX")
+	effect.elapsed = 0.0
+	effect._process(0.32)
+	check(effect.particles.size() < 24 and effect.particles.all(func(p: Dictionary) -> bool:
+		return p.node.position.y < 80.0 and p.node.position.x < 900.0
+	), "Reduced motion moves a few coins directly across the HUD")
+	var amount: Label = effect.get_node("RewardAmount")
+	check(amount.visible and amount.text == "+100",
+		"The amount stays readable after the shorter coin animation")
 
 
 func tap(point: Vector2) -> void:

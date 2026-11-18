@@ -114,5 +114,6 @@ func run_checks() -> void:
 	await capture("completed")
 	DirAccess.remove_absolute(FIXTURE.store_for(game).path)
 	game.free()
+	await create_timer(0.15).timeout
 	print("Ability and can checks: %d failures" % failures)
 	quit(1 if failures else 0)

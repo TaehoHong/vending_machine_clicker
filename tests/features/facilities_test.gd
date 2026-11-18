@@ -128,14 +128,14 @@ func run_checks() -> void:
 	await create_timer(0.05).timeout
 	assert(drop.position == drop_start, "Can motion follows the gameplay pause")
 	game.pause_menu.set_open(false)
-	await create_timer(0.85).timeout
-	assert(drop.position.x < drop_start.x, "The can rolls sideways after falling")
+	await create_timer(1.15).timeout
+	assert(drop.position.x > drop_start.x, "The can rolls to the right after falling")
 	assert(is_equal_approx(drop.rotation, -PI * 0.5), "The can settles without an extra turn")
 	assert(drop.scale == Vector2(2, 2), "착지한 빈캔은 그림과 클릭 영역을 두 배로 표시해야 합니다.")
 	var floor_y: float = game.facility_world.customer_flow.reward_origin().y
 	var art_size := preload("res://src/shared/ui/icons/can_icon.svg").get_size()
 	art_size *= 39.0 / art_size.y
-	for time: float in [0.28, 0.48, 0.54, 0.60, 0.66, 0.72, 0.78, 0.84]:
+	for time: float in [0.58, 0.71, 0.84, 0.97, 1.10]:
 		game.facility_world._set_can_drop_pose(time, drop, drop_start, floor_y)
 		var center: Vector2 = drop.position + drop.pivot_offset
 		var bottom := -INF
@@ -144,7 +144,10 @@ func run_checks() -> void:
 		]:
 			var point := center + (corner * art_size * drop.scale * 0.5).rotated(drop.rotation)
 			bottom = maxf(bottom, point.y)
-		assert(is_equal_approx(bottom, floor_y), "The rocking can keeps its art on the floor")
+		if time == 0.71:
+			assert(bottom < floor_y - 10.0, "The can bounces visibly off the floor")
+		else:
+			assert(is_equal_approx(bottom, floor_y), "The can lands without sinking into the floor")
 	game._open_facilities()
 	await tap(drop)
 	assert(game.session.cans == 0 and RULES.state(game.session).drops.size() == 1,
@@ -153,6 +156,8 @@ func run_checks() -> void:
 	await process_frame
 	await tap(drop, Vector2(0.15, 0.5))
 	assert(game.session.cans == 2 and game.session.drinks == 0)
+	var pickup: Label = game.facility_world.get_node_or_null("FacilityCanReceipt/Amount")
+	assert(pickup != null and pickup.text == "+2", "The pickup displays the actual number collected")
 	assert(game.session.collect_facility_item(1) == 0)
 	assert(game.session.cans == 2)
 	var can_preferences: Node = root.get_node("Preferences")
@@ -178,11 +183,13 @@ func run_checks() -> void:
 	assert(game.session.money == 2000 and RULES.state(game.session).gold == 40)
 	var gold_effect: Control = game.facility_world.get_node("FacilityGoldEffect")
 	await create_timer(0.8).timeout
-	assert(game.session.money == 2000, "골드는 짧은 튐이 끝나도 읽을 시간 동안 남아야 합니다.")
-	assert(is_instance_valid(gold_effect) and gold_effect.modulate.a == 1.0,
-		"대기 중인 골드와 금액은 선명하게 표시해야 합니다.")
+	assert(game.session.money == 2000 and not gold_effect.visible,
+		"예정된 지급 전에 잔액이나 골드 획득 표시가 올라가지 않아야 합니다.")
 	await create_timer(1.4).timeout
 	assert(game.session.money == 2040, "생산 골드는 클릭 없이 연출 후 자동 수령해야 합니다.")
+	var gold_amount: Label = gold_effect.get_node_or_null("Amount")
+	assert(gold_effect.visible and gold_effect.modulate.a == 1.0 and gold_amount != null
+		and gold_amount.text == "+20", "골드 지급과 함께 실제 금액을 표시해야 합니다.")
 	assert(receipts == [Vector2i(2020, 20), Vector2i(2040, 0)],
 		"각 연출은 뒤 생산분을 먼저 수령하지 않고 자신의 금액만 지급해야 합니다.")
 	var saved := ConfigFile.new()
@@ -191,6 +198,9 @@ func run_checks() -> void:
 	assert(saved.get_value("progress", "money") == 2040)
 	assert(saved.get_value("progress", "facilities").alley.gold == 0)
 	game.facility_world.advance(10.0)
+	game.facility_world._finish_gold_effect(gold_effect)
+	assert(game.session.money == 2040 and RULES.state(game.session).gold == 20,
+		"Repeating an earlier receipt cannot collect a later production")
 	assert(saved.load(save_path) == OK)
 	assert(saved.get_value("progress", "money") == 2040)
 	assert(saved.get_value("progress", "facilities").alley.gold == 20)

@@ -6,6 +6,15 @@ const COIN = preload("res://src/features/play/effects/search_coin.gd")
 const AMOUNTS = preload("res://src/shared/formatting/amount_format.gd")
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
 const CAN = preload("res://src/shared/ui/icons/can_icon.svg")
+const HALO = preload("res://src/features/play/effects/reward_halo.svg")
+const GOLD_SOUND = preload("res://assets/audio/facility_gold.wav")
+const LANDING_SOUND = preload("res://assets/audio/can_drop.wav")
+const PICKUP_SOUND = preload("res://assets/audio/can_pickup.wav")
+const GOLD_DEPOSIT_SECONDS: float = 2.0
+const CAN_FALL_SECONDS: float = 0.58
+const CAN_BOUNCE_END: float = 0.84
+const CAN_SETTLE_SECONDS: float = 1.10
+
 var session: RefCounted
 var customer_flow: Node2D
 var drops: Dictionary = {}
@@ -31,55 +40,132 @@ func advance(delta: float) -> void:
 
 
 func _start_gold_effect(amount: int) -> void:
-	var coin := Control.new()
-	coin.name = "FacilityGoldEffect"
-	coin.position = customer_flow.reward_origin()
-	var origin: Vector2 = coin.position
-	coin.z_index = 20
-	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(coin)
+	var machine := DESIGN.shape(self, "시설 / 자동 자판기 / 설치 · 02 인스턴스")
+	var origin := machine.position + machine.size * Vector2(0.5, 0.57)
+	var receipt := _effect(&"FacilityGoldEffect", origin)
+	receipt.hide()
+	_gold_effects[receipt] = amount
+	_burst(origin, get_theme_color("font_color", "AccentLabel"), 6, 62.0, 0.26)
+	var deposit := receipt.create_tween()
+	deposit.tween_interval(GOLD_DEPOSIT_SECONDS)
+	deposit.tween_callback(_finish_gold_effect.bind(receipt))
+
+
+func _finish_gold_effect(receipt: Control) -> void:
+	if not _gold_effects.has(receipt):
+		return
+	var requested_amount: int = _gold_effects[receipt]
+	_gold_effects.erase(receipt)
+	var amount: int = session.collect_facility_gold(requested_amount)
+	if amount <= 0:
+		receipt.queue_free()
+		return
+	var label := _add_amount(receipt, amount, &"AccentLabel", 30, Vector2(13, 0))
+	var coin: Control = COIN.new()
 	var counts: Array[int] = COIN.breakdown(amount)
-	var index: int = 0
 	for tier in range(counts.size()):
-		# Old saves can contain very large pending amounts; only visual particles are bounded.
-		for _piece in range(mini(counts[tier], 8)):
-			var particle: Control = COIN.new()
-			particle.tier = tier
-			particle.size = Vector2(26, 26)
-			particle.position = Vector2((index % 5) * 12 - 24, (index / 5) * -8)
-			particle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			coin.add_child(particle)
-			index += 1
-	var amount_label := Label.new()
-	amount_label.text = "+" + AMOUNTS.format_amount(amount)
-	amount_label.theme_type_variation = &"AccentLabel"
-	amount_label.position = Vector2(-32, -34)
-	amount_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coin.add_child(amount_label)
-	_gold_effects[coin] = amount
-	var motion := coin.create_tween()
-	if get_node("/root/Preferences").values.reduce_motion:
-		motion.tween_interval(1.7)
-	else:
-		motion.tween_property(coin, "position:y", origin.y - 36.0, 0.22).set_trans(
+		if counts[tier] > 0:
+			coin.tier = tier
+	coin.size = Vector2(24, 24)
+	coin.position = Vector2(label.position.x - 26, -12)
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	receipt.add_child(coin)
+	receipt.show()
+	_animate_receipt(receipt, 22.0, 0.84, 0.34)
+	_burst(receipt.position, label.get_theme_color("font_color"), 10, 100.0, 0.39)
+	_play_effect_sound(GOLD_SOUND)
+	changed.emit()
+
+
+func _collect_can(id: int, item: Button) -> void:
+	var amount: int = session.collect_facility_item(id)
+	if amount <= 0:
+		return
+	var point := item.position + item.pivot_offset
+	var receipt := _effect(&"FacilityCanReceipt", point + Vector2(6, -29))
+	var label := _add_amount(receipt, amount, &"SecondaryLabel", 23, Vector2.ZERO)
+	_animate_receipt(receipt, 20.0, 0.40, 0.23)
+	_burst(point, label.get_theme_color("font_color"), 14, 172.0, 0.43)
+	_play_effect_sound(PICKUP_SOUND)
+	changed.emit()
+
+
+func _effect(node_name: StringName, origin: Vector2) -> Control:
+	var effect := Control.new()
+	effect.name = node_name
+	effect.position = origin
+	effect.z_index = 20
+	effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(effect)
+	return effect
+
+
+func _add_amount(
+	receipt: Control, amount: int, variant: StringName, font_size: int, offset: Vector2
+) -> Label:
+	var label := Label.new()
+	label.name = "Amount"
+	label.text = "+" + AMOUNTS.format_amount(amount)
+	label.theme_type_variation = variant
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_constant_override("outline_size", 4)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	receipt.add_child(label)
+	label.size = label.get_minimum_size()
+	label.position = offset - label.size * 0.5
+	return label
+
+
+func _animate_receipt(receipt: Control, rise: float, hold: float, fade: float) -> void:
+	if not get_node("/root/Preferences").values.reduce_motion:
+		var motion := receipt.create_tween().set_parallel(true)
+		receipt.scale = Vector2.ONE * 1.14
+		motion.tween_property(receipt, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_QUAD)
+		motion.tween_property(receipt, "position:y", receipt.position.y - rise, 0.31).set_trans(
 			Tween.TRANS_QUAD
 		).set_ease(Tween.EASE_OUT)
-		motion.tween_property(coin, "position:y", origin.y, 0.28).set_trans(
-			Tween.TRANS_QUAD
-		).set_ease(Tween.EASE_IN)
-		motion.tween_interval(1.2)
-	motion.tween_property(coin, "modulate:a", 0.0, 0.3)
-	motion.tween_callback(_finish_gold_effect.bind(coin))
+	var lifetime := receipt.create_tween()
+	lifetime.tween_interval(hold)
+	lifetime.tween_property(receipt, "modulate:a", 0.0, fade)
+	lifetime.tween_callback(receipt.queue_free)
 
 
-func _finish_gold_effect(coin: Control) -> void:
-	if not _gold_effects.has(coin):
+func _burst(origin: Vector2, color: Color, count: int, speed: float, duration: float) -> void:
+	if get_node("/root/Preferences").values.reduce_motion:
 		return
-	var amount: int = _gold_effects[coin]
-	_gold_effects.erase(coin)
-	coin.queue_free()
-	if session.collect_facility_gold(amount) > 0:
-		changed.emit()
+	var effect := _effect(&"FacilitySparks", origin)
+	var motion := effect.create_tween()
+	effect.draw.connect(_draw_burst.bind(effect, motion, color, count, speed, duration))
+	motion.tween_method(func(_time: float) -> void: effect.queue_redraw(), 0.0, duration, duration)
+	motion.tween_callback(effect.queue_free)
+
+
+func _draw_burst(
+	effect: Control, motion: Tween, color: Color, count: int, speed: float, duration: float
+) -> void:
+	var elapsed := motion.get_total_elapsed_time()
+	var alpha := 1.0 - smoothstep(0.0, duration, elapsed)
+	var size := Vector2(64, 38)
+	color.a = alpha
+	effect.draw_texture_rect(HALO, Rect2(-size * 0.5, size), false, color)
+	for index in range(count):
+		var angle := lerpf(-PI, 0.0, float(index) / (count - 1))
+		var velocity := speed * (0.45 + float(index * 11 % 17) / 17.0)
+		var point := Vector2.from_angle(angle) * (6.0 + velocity * elapsed)
+		point.y += 150.0 * elapsed * elapsed
+		var tint := color.lerp(Color.WHITE, float(index % 3) * 0.22)
+		tint.a = alpha
+		var fragment_size := Vector2.ONE * (2.0 + index % 3)
+		effect.draw_rect(Rect2(point.snapped(Vector2(2, 2)), fragment_size), tint)
+
+
+func _play_effect_sound(stream: AudioStream) -> void:
+	var sound := AudioStreamPlayer.new()
+	sound.stream = stream
+	sound.bus = &"Effects"
+	add_child(sound)
+	sound.finished.connect(sound.queue_free)
+	sound.play()
 
 
 func refresh() -> void:
@@ -101,7 +187,7 @@ func refresh() -> void:
 		live.append(id)
 		if not drops.has(id):
 			var item := Button.new()
-			item.position = Vector2(908 + (id % 3) * 10, 404)
+			item.position.x = 859 + (id % 3) * 10
 			item.size = Vector2(28, 44)
 			item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			item.set_meta("born_at", _can_elapsed)
@@ -109,11 +195,7 @@ func refresh() -> void:
 				item.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 			add_child(item)
 			item.draw.connect(_draw_can.bind(item))
-			item.pressed.connect(
-				func() -> void:
-					if session.collect_facility_item(id) > 0:
-						changed.emit()
-			)
+			item.pressed.connect(_collect_can.bind(id, item))
 			_animate_can_drop(item)
 			drops[id] = item
 		var item: Button = drops[id]
@@ -138,7 +220,7 @@ func _draw_can(item: Button) -> void:
 		feedback_scale = 0.94 if item.is_pressed() else (1.08 if highlighted else 1.0)
 	var art_size := _can_art_size()
 	# 부유는 그림에만 적용하여 클릭 영역을 고정한다.
-	var idle_time := _can_elapsed - float(item.get_meta("born_at")) - 0.84
+	var idle_time := _can_elapsed - float(item.get_meta("born_at")) - CAN_SETTLE_SECONDS
 	var float_offset := Vector2.ZERO
 	if landed and not reduced:
 		var lift := 2.0 * (1.0 - cos(idle_time * TAU / 2.4))
@@ -169,42 +251,54 @@ func _animate_can_drop(item: Button) -> void:
 	item.pivot_offset = item.size * 0.5
 	var floor_y: float = customer_flow.reward_origin().y
 	var start := item.position
-	start.y = floor_y - 85.5 - item.pivot_offset.y
+	start.y = floor_y - 59.0 - item.pivot_offset.y
 	if get_node("/root/Preferences").values.reduce_motion:
-		_set_can_drop_pose(0.84, item, start, floor_y)
+		_set_can_drop_pose(CAN_SETTLE_SECONDS, item, start, floor_y)
 		return
 	var fall: Tween = item.create_tween()
 	_set_can_drop_pose(0.0, item, start, floor_y)
-	fall.tween_method(_set_can_drop_pose.bind(item, start, floor_y), 0.0, 0.84, 0.84)
+	var pose := _set_can_drop_pose.bind(item, start, floor_y)
+	fall.tween_method(pose, 0.0, CAN_FALL_SECONDS, CAN_FALL_SECONDS)
+	fall.tween_callback(_on_can_land.bind(Vector2(start.x + item.pivot_offset.x + 31.0, floor_y)))
+	fall.tween_method(
+		pose, CAN_FALL_SECONDS, CAN_SETTLE_SECONDS, CAN_SETTLE_SECONDS - CAN_FALL_SECONDS
+	)
+
+
+func _on_can_land(point: Vector2) -> void:
+	var dust := get_theme_color("font_color", "AccentLabel").darkened(0.26)
+	_burst(point, dust, 8, 90.0, 0.24)
+	_play_effect_sound(LANDING_SOUND)
 
 
 func _set_can_drop_pose(time: float, item: Button, start: Vector2, floor_y: float) -> void:
-	var x := 0.0
+	var x: float
 	var angle: float
-	var lift := 0.0
-	if time < 0.28:
-		angle = -18.0 * time / 0.28
-	elif time < 0.48:
-		var q := (time - 0.28) / 0.20
-		x = -24.0 * q
-		angle = lerpf(-18.0, -105.0, q)
-		lift = 18.0 * sin(PI * q)
+	var lift: float = 0.0
+	if time < CAN_FALL_SECONDS:
+		var t := time / CAN_FALL_SECONDS
+		x = 31.0 * t
+		angle = lerpf(12.0, -72.0, t)
+		lift = 38.0 * sin(t * PI)
+	elif time < CAN_BOUNCE_END:
+		var t := inverse_lerp(CAN_FALL_SECONDS, CAN_BOUNCE_END, time)
+		x = lerpf(31.0, 44.0, t)
+		angle = lerpf(-72.0, -100.0, t)
+		lift = 18.0 * sin(t * PI)
 	else:
-		var phase := mini(int((time - 0.48) / 0.12), 2)
-		var q := clampf((time - 0.48 - phase * 0.12) / 0.12, 0.0, 1.0)
-		q = 1.0 - pow(1.0 - q, 2)
-		x = lerpf([-24.0, -36.0, -42.0][phase], [-36.0, -42.0, -44.0][phase], q)
-		angle = lerpf([-105.0, -82.0, -94.0][phase], [-82.0, -94.0, -90.0][phase], q)
+		var t := smoothstep(CAN_BOUNCE_END, CAN_SETTLE_SECONDS, time)
+		x = lerpf(44.0, 51.0, t)
+		angle = lerpf(-100.0, -90.0, t)
 	item.rotation = deg_to_rad(angle)
-	var settle := clampf((time - 0.72) / 0.12, 0.0, 1.0)
+	var settle := smoothstep(CAN_BOUNCE_END, CAN_SETTLE_SECONDS, time)
 	item.scale = Vector2.ONE * lerpf(1.0, 2.0, settle)
-	item.set_meta("landed", time >= 0.84)
+	item.set_meta("landed", time >= CAN_SETTLE_SECONDS)
 	# 버튼 여백 대신 실제 아이콘의 회전된 외곽으로 바닥 높이를 맞춘다.
 	var art_size := _can_art_size() * item.scale
 	var half_extent := (
 		absf(cos(item.rotation)) * art_size.y + absf(sin(item.rotation)) * art_size.x
 	) * 0.5
-	var center_y := floor_y - half_extent - lift
-	if time < 0.28:
-		center_y = lerpf(start.y + item.pivot_offset.y, center_y, pow(time / 0.28, 2))
-	item.position = Vector2(start.x + x, center_y - item.pivot_offset.y)
+	var center_y := floor_y - half_extent
+	if time < CAN_FALL_SECONDS:
+		center_y = lerpf(start.y + item.pivot_offset.y, center_y, pow(time / CAN_FALL_SECONDS, 2))
+	item.position = Vector2(start.x + x, center_y - lift - item.pivot_offset.y)

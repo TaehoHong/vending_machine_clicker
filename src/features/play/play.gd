@@ -501,13 +501,16 @@ func _claim_quest(quest_id: String) -> void:
 	var quest: Dictionary = session.quest_status(quest_id)
 	if not session.claim_quest(quest_id):
 		return
+	var claim_button: Button = $QuestHud.actions[quest_id]
+	var origin := claim_button.get_global_rect().get_center()
 	_finish_action("")
 	var effect := preload("res://src/features/quests/reward_fx.gd").new()
 	effect.name = "QuestRewardFX"
 	effect.z_index = 110
 	add_child(effect)
+	var wallet_icon := DESIGN.shape($Design, "Icon / 골드 / 원본 연결")
 	effect.start(
-		Vector2(576, 48.8), money_label, quest.reward,
+		origin, wallet_icon, quest.reward,
 		get_node("/root/Preferences").values.reduce_motion
 	)
 
