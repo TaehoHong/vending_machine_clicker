@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주차장 라멘 자판기 시안</title>
+<style>
+  @font-face { font-family: Play; src: url("../../assets/fonts/Cafe24PROUP.ttf"); }
+  @font-face { font-family: Noto; src: url("../../assets/fonts/NotoSansKR.ttf"); }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: clamp(14px, 3vw, 40px); background: #191e2b; color: #fff2d6; font: 16px/1.5 Noto, sans-serif; }
+  main { max-width: 1152px; margin: auto; }
+  header, .options, fieldset { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  header { justify-content: space-between; padding-bottom: 14px; }
+  h1, h2, p, figure { margin: 0; }
+  h1, h2 { font: 26px/1.3 Play, sans-serif; }
+  fieldset { margin: 0; padding: 0; border: 0; gap: 2px; }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  label { position: relative; }
+  input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  label span { display: inline-block; border: 1px solid #566071; padding: 6px 11px; color: #d9d8d2; cursor: pointer; font-size: 14px; }
+  input:checked + span { background: #ffe9bf; border-color: #ffe9bf; color: #2c2932; }
+  input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
+  #scene { display: block; width: 100%; height: auto; background: #343749; font-family: Play, sans-serif; }
+  #scene image { image-rendering: pixelated; }
+  .caption { margin: 8px 0 28px; font-size: 13px; color: #dad8d0; }
+  #catalog { padding: clamp(16px, 3vw, 32px); background: #f5ead2; color: #302624; }
+  #catalog h2 { border-bottom: 3px solid #943f30; padding-bottom: 12px; }
+  #items { display: grid; grid-template-columns: repeat(4, 1fr); }
+  figure { margin-top: 16px; text-align: center; padding: 9px 3px 13px; border-bottom: 1px solid #cdbc9e; }
+  figure img { width: 130px; height: 95px; max-width: 100%; object-fit: contain; object-position: center bottom; }
+  figcaption { margin-top: 5px; font: 17px/1.4 Play, sans-serif; }
+  @media (max-width: 590px) { #items { grid-template-columns: repeat(2, 1fr); } .options { gap: 7px; } }
+</style>
+<main>
+  <header>
+    <h1>주차장 라멘 자판기 시안</h1>
+    <div class="options">
+      <fieldset><legend>본체 선택</legend>
+        <label><input type="radio" name="cabinet" value="terracotta" checked><span>A · 적갈색</span></label>
+        <label><input type="radio" name="cabinet" value="jade"><span>B · 민트색</span></label>
+      </fieldset>
+      <fieldset><legend>진열 상태</legend>
+        <label><input type="radio" name="stock" value="2"><span>첫 진열 2종</span></label>
+        <label><input type="radio" name="stock" value="12" checked><span>전체 12종</span></label>
+      </fieldset>
+    </div>
+  </header>
+  <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 648" role="img" aria-labelledby="scene-title">
+    <title id="scene-title">주차장 플레이 화면 시안</title>
+    <image href="parking.png" width="1152" height="648" preserveAspectRatio="xMidYMid slice"/>
+    <path d="M452 515 H690 L725 524 H700 V528 H502 V525 H461 Z" fill="#212332" opacity=".48"/>
+    <g id="vending"></g>
+    <g aria-label="골드 예시">
+      <rect x="16" y="16" width="144" height="44" fill="#132433"/>
+      <image href="../../src/shared/ui/icons/coin_gold.svg" x="26" y="23" width="30" height="30"/>
+      <text x="65" y="46" fill="#fff3db" font-size="22">320</text>
+    </g>
+    <g aria-label="현재 반복 의뢰">
+      <rect x="832" y="16" width="304" height="44" fill="#fff2d9"/>
+      <image href="../../src/shared/ui/icons/coin_gold.svg" x="840" y="25" width="26" height="26"/>
+      <text x="872" y="43" fill="#162430" font-size="16">자판기 밑 잔돈</text>
+      <text x="1052" y="43" text-anchor="end" fill="#162430" font-size="16">2/5</text>
+    </g>
+    <g aria-label="하단 HUD 배치"><g id="ability"></g><g id="pause"></g></g>
+  </svg>
+  <p class="caption">플레이 화면 기준 1152 × 648. 골드·의뢰 진행도는 배치 예시입니다.</p>
+  <section id="catalog" aria-labelledby="menu-title">
+    <h2 id="menu-title">주차장 자판기 메뉴 12종</h2>
+    <div id="items"></div>
+  </section>
+</main>
+<script>
+  const menu = [
+    ["shoyu", "쇼유 라멘"], ["shio", "시오 라멘"], ["miso", "미소 라멘"], ["tonkotsu", "돈코츠 라멘"],
+    ["ajitama", "반숙달걀 쇼유"], ["chashu", "차슈멘"], ["butter-corn", "버터콘 미소"], ["negi", "산더미 파 라멘"],
+    ["black-garlic", "흑마늘 돈코츠"], ["tantan", "매운 탄탄멘"], ["tsukemen", "해산물 츠케멘"], ["midnight", "심야 특선 라멘"]
+  ];
+  // 원화 좌표 기준으로 버튼 중앙과 선반 바닥을 맞춘다.
+  const bodies = {
+    terracotta: { width: 1086, height: 1448, centers: [248, 390, 532, 675], floors: [491, 674, 864] },
+    jade: { width: 1083, height: 1452, centers: [430, 572, 710, 851], floors: [363, 558, 758] }
+  };
+  const icons = "../../src/shared/ui/icons/hud_buttons/";
+  function button(group, x, icon) {
+    document.querySelector(group).innerHTML =
+      '<image href="' + icons + 'frames/56x56_normal.svg" x="' + x + '" y="582.4" width="54.4" height="54.4"/>' +
+      '<image href="' + icon + '" x="' + (x + 15) + '" y="597" width="24" height="24"/>';
+  }
+  button("#ability", 11.2, "menu/shoyu.png");
+  button("#pause", 1086.4, icons + "icons/pause.svg");
+  function draw() {
+    const key = document.querySelector('input[name="cabinet"]:checked').value;
+    const limit = Number(document.querySelector('input[name="stock"]:checked').value);
+    const model = bodies[key];
+    const slots = menu.slice(0, limit).map(([file], i) => {
+      const center = model.centers[i % 4];
+      const floor = model.floors[Math.floor(i / 4)];
+      return '<image href="menu/' + file + '.png" x="' + (center - 66) + '" y="' + (floor - 125) + '" width="132" height="125" preserveAspectRatio="xMidYMax meet"/>';
+    });
+    document.querySelector("#vending").innerHTML =
+      '<svg x="438" y="151" width="276" height="370" viewBox="0 0 ' + model.width + ' ' + model.height + '">' +
+      '<image href="' + key + '.png" width="' + model.width + '" height="' + model.height + '"/>' + slots.join("") + '</svg>';
+    document.querySelector("#scene-title").textContent = (key === "jade" ? "민트색" : "적갈색") + " 주차장 자판기, 라멘 " + limit + "종 진열";
+  }
+  document.querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener("change", draw));
+  document.querySelector("#items").innerHTML = menu.map(([file, name]) =>
+    '<figure><img src="menu/' + file + '.png" alt=""><figcaption>' + name + '</figcaption></figure>'
+  ).join("");
+  draw();
+</script>
+</html>
