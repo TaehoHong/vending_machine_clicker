@@ -7,12 +7,16 @@ const SESSION = preload("res://src/game/game_session.gd")
 const AMOUNTS = preload("res://src/shared/formatting/amount_format.gd")
 const DRINK_DATA = preload("res://src/data/drink_catalog.gd").DATA
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
+const COIN_INSERT_FX = preload("res://src/features/play/effects/coin_insert_fx.gd")
+const DRINK_DISPENSE_FX = preload("res://src/features/play/effects/drink_dispense_fx.gd")
+const PURCHASE_COMPLETION: float = 2.34
 const FEVER_COIN_SCALE: float = 2.5
 
 var session: SESSION = SESSION.new()
 var last_save_error: Error = OK
 
 var _purchase_effects: Dictionary = {}
+var _last_purchase_receipt: DRINK_DISPENSE_FX
 var display_products: Dictionary[int, Control] = {}
 var display_shadows: Dictionary[int, Control] = {}
 var facilities_screen: Control
@@ -554,14 +558,27 @@ func _position_coin_slot() -> void:
 	$MenuButton.scale = Vector2.ONE * factor
 	_layout_quests()
 	for entry: Dictionary in _purchase_effects.values():
-		_position_purchase_effect(entry.coin, entry.drink)
+		entry.coin.position = origin
+		entry.coin.scale = Vector2.ONE * factor
+	_update_purchase_machine()
 
 
-func _position_purchase_effect(coin: Control, drink: Control) -> void:
+func _update_purchase_machine() -> void:
+	if session.punch_fever_remaining > 0:
+		return
+	var pose := Vector3(1.0, 1.0, 0.0)
+	if not _purchase_effects.is_empty():
+		var coin: COIN_INSERT_FX = _purchase_effects[_purchase_effects.keys().back()].coin
+		pose = coin.recoil()
+		coin.show_shelf = true
+		coin.queue_redraw()
 	var machine: Control = $VendingMachine
-	coin.set("target", coin_insertion_target())
-	drink.set("outlet", machine.position + Vector2(146, 338) * machine.scale)
-	drink.set("destination", ability_receipt_position())
+	var relative_scale := Vector2(pose.x, pose.y)
+	var feet := Vector2(137.6, 398.0)
+	var foot_offset := feet - (relative_scale * feet).rotated(pose.z)
+	machine.position = machine_home + foot_offset * $Design.scale
+	machine.scale = relative_scale * $Design.scale
+	machine.rotation = pose.z
 
 
 func ability_receipt_position() -> Vector2:
@@ -572,18 +589,22 @@ func ability_receipt_position() -> Vector2:
 	)
 
 
-func _show_acquired_ability() -> void:
+func _show_acquired_ability(reduced: bool = false) -> void:
 	var button: Button = $Navigation/AbilityButton
 	if is_instance_valid(ability_receipt_tween):
 		ability_receipt_tween.kill()
-	button.modulate = Color(1.5, 1.5, 1.5)
+	_apply_ability_pulse(1.0, button, reduced)
 	ability_receipt_tween = button.create_tween()
-	ability_receipt_tween.tween_property(button, "modulate", Color.WHITE, 0.35)
+	ability_receipt_tween.tween_method(_apply_ability_pulse.bind(button, reduced), 1.0, 0.0, 0.35)
 
 
-func coin_insertion_target() -> Vector2:
-	var machine: Control = $VendingMachine
-	return machine.position + Vector2(247, 188.4) * machine.scale
+func _apply_ability_pulse(weight: float, button: Button, reduced: bool) -> void:
+	button.modulate = Color.WHITE.lerp(Color(1.5, 1.5, 1.5), weight)
+	var bounce := sin(PI * pow(weight, 2.0)) * 0.24 if not reduced else 0.0
+	# 기존 프레임과 아이콘만 움직여 버튼의 입력 영역을 고정한다.
+	for visual: Control in button.get_children():
+		visual.pivot_offset = button.size * 0.5 - visual.position
+		visual.scale = Vector2.ONE * (1.0 + bounce)
 
 
 func _on_shop_button_pressed() -> void:
@@ -602,32 +623,93 @@ func _on_shop_button_pressed() -> void:
 	if session.money < price:
 		ability_toast.call("present_shortage", price, price - session.money)
 		return
+	var prior_bonus: int = session.coin_bonus()
 	if not session.purchase():
 		return
 	# 차감과 획득을 함께 즉시 저장해 애니메이션 중 종료해도 음료를 잃지 않는다.
 	_finish_action("")
-	_start_purchase_effect(session.purchase_count, session.last_drink)
+	var bonus := _purchase_bonus_label(session.last_drink, session.coin_bonus() - prior_bonus)
+	_start_purchase_effect(session.purchase_count, session.last_drink, bonus)
 
 
-func _start_purchase_effect(purchase_id: int, drink_index: int) -> void:
-	var coin: Control = preload("res://src/features/play/effects/coin_insert_fx.gd").new()
-	var drink: Control = preload("res://src/features/play/effects/drink_dispense_fx.gd").new()
+func _purchase_bonus_label(drink_index: int, coin_bonus: int) -> String:
+	if coin_bonus > 0:
+		return "발견 골드 +%d" % coin_bonus
+	if drink_index in [0, 1, 6, 9, 14]:
+		return ""
+	var enhancements: int = session.enhancement_count(drink_index)
+	if session.drink_count(drink_index) > enhancements:
+		return ""
+	if drink_index == 7:
+		return "주차장 해금"
+	var data: Dictionary = DRINK_DATA[drink_index]
+	return "%s 강화 %d/%d" % [data.name, enhancements, data.max_enhancements]
+
+
+func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -> void:
+	var coin := COIN_INSERT_FX.new()
+	var drink := DRINK_DISPENSE_FX.new()
 	for effect: Control in [coin, drink]:
 		effect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(effect)
-		move_child(effect, info_overlay.get_index())
-	_position_purchase_effect(coin, drink)
-	coin.call("advance", 0.0)
-	var animation: Tween = create_tween()
+		move_child(effect, ability_toast.get_index())
+	var reduced: bool = get_node("/root/Preferences").values.reduce_motion
+	var data: Dictionary = DRINK_DATA[drink_index]
+	var design: Control = $Design
+	var machine_offset := (machine_home - design.position) / design.scale
+	coin.position = design.position
+	coin.scale = design.scale
+	coin.target = machine_offset + Vector2(247.0, 181.0)
+	coin.machine = $VendingMachine
+	coin.reduced = reduced
+	coin.tint = Color(data.color)
+	coin.winner = data.display_slot
+	for index in DRINK_DATA.size():
+		if session.drink_unlocked(index):
+			var slot: int = DRINK_DATA[index].display_slot
+			coin.slots.append(slot)
+			coin.shelves[slot] = display_shadows[slot].get_rect().get_center()
+	coin.slots.sort()
+	drink.outlet = machine_offset + Vector2(136.0, 333.0)
+	drink.destination = (ability_receipt_position() - design.position) / design.scale
+	drink.reduced = reduced
+	drink.configure(load(data.asset), coin.tint, bonus)
+	drink.fit(design)
+	resized.connect(drink.fit.bind(design))
+	for entry: Dictionary in _purchase_effects.values():
+		entry.coin.show_shelf = false
+		entry.coin.queue_redraw()
+	var arrival := DRINK_DISPENSE_FX.REDUCED_ARRIVAL if reduced else DRINK_DISPENSE_FX.ARRIVAL
+	var animation := create_tween()
 	_purchase_effects[purchase_id] = {"coin": coin, "drink": drink, "animation": animation}
-	animation.tween_method(Callable(coin, "advance"), 0.0, 1.02, 1.02)
-	animation.tween_callback(coin.hide)
-	animation.tween_callback(
-		func() -> void:
-			drink.call("begin", load(DRINK_DATA[drink_index].asset))
-	)
-	animation.tween_method(Callable(drink, "advance"), 0.0, 1.32, 1.32)
+	_advance_purchase_effect(0.0, purchase_id)
+	var audio: AudioStreamPlayer = $VendingInsert if reduced else $VendingDraw
+	audio.play()
+	animation.tween_method(_advance_purchase_effect.bind(purchase_id), 0.0, arrival, arrival)
+	animation.tween_callback(_show_purchase_receipt.bind(drink))
+	# 모션 감소에서도 피버가 시작되는 시간은 동일하다.
+	animation.tween_interval(PURCHASE_COMPLETION - arrival)
 	animation.tween_callback(_finish_purchase_effect.bind(purchase_id))
+
+
+func _advance_purchase_effect(elapsed: float, purchase_id: int) -> void:
+	var entry: Dictionary = _purchase_effects[purchase_id]
+	entry.coin.advance(elapsed)
+	entry.drink.advance(elapsed)
+	if _purchase_effects.keys().back() == purchase_id:
+		_update_purchase_machine()
+
+
+func _show_purchase_receipt(drink: DRINK_DISPENSE_FX) -> void:
+	if is_instance_valid(_last_purchase_receipt):
+		_last_purchase_receipt.clear_bonus()
+	_last_purchase_receipt = drink
+	_show_acquired_ability(drink.reduced)
+	var arrival := drink.elapsed
+	var tail := DRINK_DISPENSE_FX.RECEIPT_TAIL
+	var animation := drink.create_tween()
+	animation.tween_method(drink.advance, arrival, arrival + tail, tail)
+	animation.tween_callback(drink.queue_free)
 
 
 func _finish_purchase_effect(purchase_id: int) -> void:
@@ -635,12 +717,10 @@ func _finish_purchase_effect(purchase_id: int) -> void:
 		return
 	var entry: Dictionary = _purchase_effects[purchase_id]
 	entry.coin.hide()
-	entry.drink.hide()
 	entry.coin.queue_free()
-	entry.drink.queue_free()
 	_purchase_effects.erase(purchase_id)
-	if session.finish_purchase(purchase_id):
-		_show_acquired_ability()
+	_update_purchase_machine()
+	session.finish_purchase(purchase_id)
 	_process(0)
 	_refresh_ui()
 

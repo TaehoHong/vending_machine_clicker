@@ -80,6 +80,7 @@ func run_checks() -> void:
 	assert(loaded.price_label.text == "10.0K")
 	loaded.free()
 	game.free()
+	await create_timer(0.15).timeout
 	DirAccess.remove_absolute("res://.godot/price-test.cfg")
 	print(
 		"2 percent compounding, atomic charge/save, insufficient funds, "

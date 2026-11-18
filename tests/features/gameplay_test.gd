@@ -145,5 +145,6 @@ func run_checks() -> void:
 	game._position_coin_slot()
 	check(game.shop_button.position != old_slot_position, "Coin slot follows background resizing")
 	game.free()
+	await create_timer(0.15).timeout
 	print("Gameplay checks: %d failures" % failures)
 	quit(1 if failures else 0)

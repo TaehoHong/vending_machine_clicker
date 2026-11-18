@@ -10,7 +10,7 @@ class PreviewGame:
 	var empty: bool = true
 
 	func _roll_drink() -> int:
-		var sequence: Array[int] = [6, 14, 0]
+		var sequence: Array[int] = [6, 14, 1, 0]
 		var selected: int = sequence[next_result]
 		next_result += 1
 		return selected
@@ -34,8 +34,12 @@ func capture(name: String) -> void:
 
 
 func run_checks() -> void:
+	var preferences := root.get_node("Preferences")
+	var original_reduce_motion: bool = preferences.values.reduce_motion
+	preferences.values.reduce_motion = false
 	var game = FIXTURE.create_game(root, PreviewGame.new())
 	game.session.money = 307
+	game.session.unlocked_drinks.assign([6, 14])
 	game._on_shop_button_pressed()
 	var first: Dictionary = game._purchase_effects[1]
 	first.animation.pause()
@@ -46,15 +50,15 @@ func run_checks() -> void:
 	assert(first.coin.visible and second.coin.visible)
 	assert(first.coin != second.coin, "Each click immediately creates its own coin")
 	assert(first.coin.coin_position != second.coin.coin_position)
-	first.animation.custom_step(0.15)
-	second.animation.custom_step(0.15)
+	first.animation.custom_step(0.04)
+	second.animation.custom_step(0.04)
 	assert(first.coin.opacity > 0 and second.coin.opacity > 0)
 	await capture("overlapping-coins")
 	game._on_shop_button_pressed()
 	var third: Dictionary = game._purchase_effects[3]
 	third.animation.pause()
 	assert(game.session.money == 0 and game.session.drinks == 3 and game.session.cans == 3)
-	assert(game.session.pending_purchases == {1: 6, 2: 14, 3: 0})
+	assert(game.session.pending_purchases == {1: 6, 2: 14, 3: 1})
 	assert(game.session.current_draw_price() == 107)
 	game._on_shop_button_pressed()
 	assert(game._purchase_effects.size() == 3, "Insufficient funds creates no effect")
@@ -75,22 +79,36 @@ func run_checks() -> void:
 	FIXTURE.store_for(game).load_into(restored)
 	assert(restored.drinks == 3 and restored.cans == 3 and restored.money == 0)
 	assert(restored.pending_purchases.is_empty() and restored.current_draw_price() == 107)
+	var cabinet: Control = game.get_node("VendingMachine")
+	var feet := Vector2(137.6, 398.0)
+	var feet_before := cabinet.get_global_transform() * feet
+	var purchase_area: Rect2 = game.shop_button.get_global_rect()
+	third.animation.custom_step(0.45)
+	assert(third.coin.lamp_slot in [0, 1, 13, 14], "The reel uses unlocked shelf slots")
+	third.animation.custom_step(0.64)
+	assert(third.coin.lamp_slot == 1, "The reel stops at green tea's actual shelf slot")
+	assert(absf(cabinet.rotation) > 0.02, "The cabinet recoils as the bottle launches")
+	assert((cabinet.get_global_transform() * feet).is_equal_approx(feet_before))
+	assert(game.shop_button.get_global_rect() == purchase_area)
 	first.animation.custom_step(1.1)
 	second.animation.custom_step(1.1)
 	assert(first.drink.visible and second.drink.visible)
 	assert(game.session.pending_purchases.size() == 3, "Both drinks precede first completion")
 	assert(first.drink.art.texture.resource_path == game.session.DRINK_DATA[6].asset)
 	assert(second.drink.art.texture.resource_path == game.session.DRINK_DATA[14].asset)
-	assert(absf(first.drink.art.rotation - PI * 0.5) < 0.07)
+	assert(first.drink.center.y < first.drink.outlet.y - 30, "The bottle springs out of the tray")
+	assert(first.drink.get_node("Bonus").text.is_empty(), "Queued fever shows no numeric gain")
+	assert(third.drink.get_node("Bonus").text == "발견 골드 +3")
 	await capture("overlapping-drinks")
-	var before: Vector2 = first.drink.destination
+	var before: Vector2 = first.drink.get_transform() * first.drink.destination
 	game.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	game.size = Vector2(1280, 720)
+	game.size = Vector2(1360, 720)
 	await process_frame
 	game._position_coin_slot()
-	assert(first.drink.destination != before)
+	assert(first.drink.get_transform() * first.drink.destination != before)
 	for entry: Dictionary in game._purchase_effects.values():
-		assert(entry.drink.destination == game.ability_receipt_position())
+		var target: Vector2 = entry.drink.get_transform() * entry.drink.destination
+		assert(target.is_equal_approx(game.ability_receipt_position()))
 	first.animation.play()
 	second.animation.play()
 	game.pause_menu.set_open(true)
@@ -140,9 +158,64 @@ func run_checks() -> void:
 	assert(session.queued_punch_fevers == 1 and session.punch_fever_remaining == 0)
 	check_fever_batches()
 	game.free()
+	preferences.values.reduce_motion = true
+	check_reduced_fever_finish()
+	check_reduced_receipts()
+	preferences.values.reduce_motion = original_reduce_motion
 	await create_timer(0.15).timeout
-	print("Overlapping coins/drinks, independent results, input, saves, toast, pause/resize passed.")
+	print("Overlapping purchases, reel, recoil, receipts, input, save and pause/resize passed.")
 	quit()
+
+
+func check_reduced_receipts() -> void:
+	var session := PreviewGame.new()
+	session.next_result = 2
+	session.green_tea_count = 9
+	session.money = 202
+	var game := FIXTURE.create_game(root, session)
+	var cabinet: Control = game.get_node("VendingMachine")
+	var baseline := cabinet.get_global_transform()
+	game._on_shop_button_pressed()
+	var tea: Dictionary = game._purchase_effects[1]
+	tea.animation.pause()
+	tea.animation.custom_step(0.25)
+	assert(tea.drink.art.visible and is_zero_approx(tea.drink.art.rotation))
+	assert(cabinet.get_global_transform().is_equal_approx(baseline))
+	assert(tea.coin.lamp_slot == 1 and tea.coin.coin_position == tea.coin.target)
+	game._on_shop_button_pressed()
+	var water: Dictionary = game._purchase_effects[2]
+	water.animation.pause()
+	tea.animation.custom_step(0.5)
+	var tea_label: Label = tea.drink.get_node("Bonus")
+	assert(tea_label.visible and tea_label.text == "발견 골드 +3")
+	assert(session.green_tea_count == 10 and session.enhancement_complete(1))
+	water.animation.custom_step(1.0)
+	var water_label: Label = water.drink.get_node("Bonus")
+	assert(water_label.visible and water_label.text == "발견 골드 +1")
+	assert(not tea_label.visible, "A newer receipt leaves one legible bonus near the button")
+	assert(session.pending_purchases == {1: 1, 2: 0}, "The receipt precedes purchase completion")
+	tea.animation.custom_step(2.0)
+	water.animation.custom_step(2.0)
+	assert(not session.inserting_coin and session.money == 0)
+	game.free()
+
+
+func check_reduced_fever_finish() -> void:
+	var session := PreviewGame.new()
+	session.money = 100
+	session.unlocked_drinks.append(6)
+	var game := FIXTURE.create_game(root, session)
+	game._on_shop_button_pressed()
+	var purchase: Dictionary = game._purchase_effects[1]
+	purchase.animation.pause()
+	purchase.animation.custom_step(0.75)
+	assert(game.ability_receipt_tween.is_valid(), "Reduced motion shows the early ability pulse")
+	assert(session.inserting_coin and session.search_fever_remaining == 0)
+	purchase.animation.custom_step(1.58)
+	assert(session.inserting_coin and session.search_fever_remaining == 0)
+	purchase.animation.custom_step(0.02)
+	assert(not session.inserting_coin and session.search_fever_remaining == 10)
+	game.free()
 
 
 func check_fever_batches() -> void:

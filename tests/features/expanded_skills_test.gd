@@ -106,12 +106,14 @@ func run_checks() -> void:
 	game.get_node("InfoOverlay/Card/Catalog").scroll_vertical = 2000
 	await capture("ability_bottom")
 	game._on_info_close_pressed()
-	var dispense: Control = preload("res://src/features/play/effects/drink_dispense_fx.gd").new()
+	var dispense := preload("res://src/features/play/effects/drink_dispense_fx.gd").new()
 	game.add_child(dispense)
 	for i in range(3, 15):
-		dispense.call("begin", load(game.session.DRINK_DATA[i].asset))
+		var data: Dictionary = game.session.DRINK_DATA[i]
+		var texture: Texture2D = load(data.asset)
+		dispense.configure(texture, Color(data.color), "")
 		check(
-			dispense.art.texture != null,
+			texture != null and dispense.art.texture == texture,
 			"Every drink has its own dispensing illustration"
 		)
 	dispense.queue_free()

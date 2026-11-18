@@ -32,6 +32,8 @@
 [ext_resource type="AudioStream" path="res://assets/audio/mixkit_soft_quick_punch_2151.wav" id="punch_hit"]
 
 [ext_resource type="AudioStream" path="res://assets/audio/mixkit_losing_bleeps_2026.wav" id="miss_result"]
+[ext_resource type="AudioStream" path="res://assets/audio/vending_draw.wav" id="vending_draw"]
+[ext_resource type="AudioStream" path="res://assets/audio/vending_insert.wav" id="vending_insert"]
 
 [node name="Game" type="Control" unique_id=1636176972]
 layout_mode = 3
@@ -61,6 +63,16 @@ bus = &"Effects"
 [node name="MissResult" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("miss_result")
 volume_db = -1.938200260161128
+max_polyphony = 8
+bus = &"Effects"
+
+[node name="VendingDraw" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("vending_draw")
+max_polyphony = 8
+bus = &"Effects"
+
+[node name="VendingInsert" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("vending_insert")
 max_polyphony = 8
 bus = &"Effects"
 

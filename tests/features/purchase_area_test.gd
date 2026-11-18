@@ -103,5 +103,6 @@ func run_checks() -> void:
 	game.ability_toast.animation.custom_step(2.0)
 	assert(not game.ability_toast.visible, "Ability receipt never queues an acquisition toast")
 	game.free()
+	await create_timer(0.15).timeout
 	print("Upper cabinet click coverage, tray exclusion and unnumbered coin checks passed.")
 	quit()
