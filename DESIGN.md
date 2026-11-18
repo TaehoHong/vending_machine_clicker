@@ -2,7 +2,7 @@
 
 디자인 SSOT는 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650), 기획 SSOT는 Notion이다. 원본 링크는 [design/README.md](design/README.md)에서 찾는다.
 
-스테이지 2 주차장 시안은 같은 배경에서 적갈색 개방형 배출구와 민트색 덮개형 배출구를 비교한다. 쇼유·시오 두 그릇을 진열한 초기 상태와 12종 전체 진열을 바꿔 볼 수 있다. [시안과 편집 원본 반영 상태](design/README.md#스테이지-2-주차장-시안)를 따른다.
+스테이지 2 주차장 라멘 자판기는 적갈색 본체에 넓은 배출구가 열린 A안을 채택했다. [채택 원화](design/stage-two-parking/terracotta.png)와 [첫 진열·전체 진열 및 편집 원본 반영 상태](design/README.md#스테이지-2-주차장-시안)를 따른다.
 
 ## 공통 UI 규격
 
