@@ -101,10 +101,8 @@ func _process(delta: float) -> void:
 	var blocked: bool = (
 		result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
 	)
-	search_hint.set(
-		"blocked",
-		blocked or session.search_fever_remaining > 0 or session.punch_fever_remaining > 0
-	)
+	search_hint.set("blocked", blocked or session.punch_fever_remaining > 0)
+	search_hint.set("fever_active", session.search_fever_remaining > 0)
 	var search_was_active: bool = session.search_fever_remaining > 0
 	var punch_was_active: bool = session.punch_fever_remaining > 0
 	var purchase_was_delayed: bool = session.punch_purchase_delay > 0
@@ -199,9 +197,11 @@ func _on_earn_button_pressed() -> void:
 		or info_overlay.visible or is_instance_valid(facilities_screen)
 	):
 		return
-	search_hint.call("notify_search_click")
 	$SearchClick.play()
 	var earned: int = session.search()
+	var point := _search_feedback_point()
+	var progress := float(session.click_stack) / session.clicks_required() if earned < 0 else 1.0
+	search_hint.call("notify_search_click", get_global_transform() * point, progress, earned > 0)
 	if earned < 0:
 		_refresh_ui()
 		return
@@ -210,23 +210,35 @@ func _on_earn_button_pressed() -> void:
 		_show_empty_search()
 	else:
 		$SearchCoin.play()
-		_show_coin_reward(earned)
+		_show_coin_reward(earned, point)
 	_finish_action("")
 
 
-func _show_coin_reward(amount: int) -> void:
+func _search_feedback_point() -> Vector2:
+	var point := get_local_mouse_position()
+	if not earn_button.get_rect().has_point(point):
+		point = earn_button.get_rect().get_center()
+	var x := clampf(
+		point.x,
+		search_glow.position.x + search_glow.size.x * 0.23,
+		search_glow.position.x + search_glow.size.x * 0.77
+	)
+	return Vector2(x, search_glow.position.y)
+
+
+func _show_coin_reward(amount: int, search_point: Vector2 = Vector2.INF) -> void:
 	_clear_search_popups("empty_search_popups")
-	_show_search_coin(amount)
+	_show_search_coin(amount, search_point)
 	var popup := Label.new()
 	popup.name = "CoinRewardPopup"
 	popup.text = "+%d" % amount
 	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	popup.add_theme_font_override("font", preload("res://assets/fonts/Cafe24PROUP.ttf"))
 	popup.add_theme_font_size_override("font_size", 28)
-	popup.add_theme_color_override("font_color", Color("f2bd62"))
+	popup.add_theme_color_override("font_color", get_theme_color("font_color", "AccentLabel"))
 	popup.add_theme_color_override("font_outline_color", Color(0.03, 0.04, 0.06, 0.95))
 	popup.add_theme_constant_override("outline_size", 6)
-	_animate_search_popup(popup, "coin_reward_popups")
+	_animate_search_popup(popup, "coin_reward_popups", search_point)
 
 
 func _show_empty_search() -> void:
@@ -241,7 +253,7 @@ func _show_empty_search() -> void:
 	_animate_search_popup(popup, "empty_search_popups")
 
 
-func _show_search_coin(amount: int) -> void:
+func _show_search_coin(amount: int, search_point: Vector2 = Vector2.INF) -> void:
 	if session.search_fever_remaining <= 0 and session.punch_fever_remaining <= 0:
 		_clear_search_popups("search_coin_effects")
 	punch_coin_phase = randf()
@@ -252,11 +264,11 @@ func _show_search_coin(amount: int) -> void:
 	var index: int = 0
 	for tier in range(counts.size() - 1, -1, -1):
 		for _i in range(counts[tier]):
-			_spawn_search_coin(tier, index, total)
+			_spawn_search_coin(tier, index, total, search_point)
 			index += 1
 
 
-func _spawn_search_coin(tier: int, index: int, total: int) -> void:
+func _spawn_search_coin(tier: int, index: int, total: int, search_point: Vector2) -> void:
 	var coin: Control = preload("res://src/features/play/effects/search_coin.gd").new()
 	coin.set("tier", tier)
 	coin.name = "FoundCoin"
@@ -277,15 +289,28 @@ func _spawn_search_coin(tier: int, index: int, total: int) -> void:
 	)
 	if session.punch_fever_remaining > 0:
 		start = _punch_coin_origin(index, total) - coin.size * 0.5
+	elif session.search_fever_remaining <= 0:
+		var origin := _search_feedback_point() if search_point == Vector2.INF else search_point
+		var offset := lerpf(-23.0, 23.0, lane) if total > 1 else 0.0
+		start = origin + Vector2(offset - 8, -4) * search_hint.scale.x - coin.size * 0.5
 	coin.position = start
 	if session.punch_fever_remaining > 0:
 		_animate_punch_coin(coin, start)
+		return
+	if get_node("/root/Preferences").values.reduce_motion:
+		if session.search_fever_remaining > 0:
+			coin.scale = Vector2.ONE * FEVER_COIN_SCALE
+		coin.position.y -= 44.0 * search_hint.scale.x
+		var fade := coin.create_tween()
+		fade.tween_interval(0.88)
+		fade.tween_property(coin, "modulate:a", 0.0, 0.32)
+		fade.tween_callback(coin.queue_free)
 		return
 	if session.search_fever_remaining > 0:
 		_animate_fever_coin(coin, start, index, total)
 		return
 	var direction := -1.0 if index % 2 == 0 else 1.0
-	var distance := randf_range(45, 90)
+	var distance := 38.0 if total == 1 else randf_range(34.0, 66.0)
 	var motion := coin.create_tween()
 	motion.tween_method(
 		_set_search_coin_pose.bind(coin, start, direction, distance), 0.0, 1.20, 1.20
@@ -296,39 +321,11 @@ func _spawn_search_coin(tier: int, index: int, total: int) -> void:
 func _set_search_coin_pose(
 	time: float, coin: Control, start: Vector2, direction: float, distance: float
 ) -> void:
-	var x: float
-	var y: float
-	var angle: float
-	if time < 0.12:
-		var q := 1.0 - pow(1.0 - time / 0.12, 2)
-		x = 8.0 * q
-		y = -22.0 * q
-		angle = deg_to_rad(100.0 * q)
-	elif time < 0.30:
-		var q := (time - 0.12) / 0.18
-		x = lerpf(8.0, 22.0, q)
-		y = -22.0 + 44.0 * q * q
-		angle = deg_to_rad(lerpf(100.0, 180.0, q))
-	else:
-		y = 22.0
-		if time < 0.48:
-			var q := (time - 0.30) / 0.18
-			x = lerpf(22.0, 46.0, q)
-			y -= 22.0 * sin(PI * q)
-		elif time < 0.60:
-			var q := (time - 0.48) / 0.12
-			x = lerpf(46.0, 58.0, q)
-			y -= 6.0 * sin(PI * q)
-		else:
-			var q := clampf((time - 0.60) / 0.28, 0.0, 1.0)
-			x = lerpf(58.0, 90.0, 1.0 - pow(1.0 - q, 2))
-		# 굴림 회전은 실제 좌우 이동 거리와 코인 반지름을 따른다.
-		angle = PI + (x - 22.0) * distance / 90.0 / (coin.size.x * 0.5)
-		if time >= 0.88 and time < 1.04:
-			var q := (time - 0.88) / 0.16
-			angle += deg_to_rad(sin(TAU * q) * 8.0 * (1.0 - q))
-	coin.position = start + Vector2(direction * x * distance / 90.0, y)
-	coin.rotation = direction * angle
+	var flight := clampf(time / 0.67, 0.0, 1.0)
+	var hop := pow(maxf(0.0, sin(PI * flight)), 0.76)
+	var offset := Vector2(direction * distance * flight, 8 * flight - 70 * hop)
+	coin.position = start + offset * search_hint.scale.x
+	coin.scale.x = 0.34 + 0.66 * absf(cos(TAU * flight))
 	coin.modulate.a = 1.0 - clampf((time - 1.08) / 0.12, 0.0, 1.0)
 
 
@@ -405,7 +402,9 @@ func _clear_search_popups(popup_group: String) -> void:
 		popup.queue_free()
 
 
-func _animate_search_popup(popup: Control, popup_group: String) -> void:
+func _animate_search_popup(
+	popup: Control, popup_group: String, search_point: Vector2 = Vector2.INF
+) -> void:
 	popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(popup)
 	# 획득 창 뒤에 배치하고 클릭을 가리지 않는다.
@@ -413,13 +412,27 @@ func _animate_search_popup(popup: Control, popup_group: String) -> void:
 	popup.add_to_group(popup_group)
 	popup.size = popup.get_minimum_size()
 	popup.pivot_offset = popup.size * 0.5
-	var origin: Vector2 = get_local_mouse_position()
+	var close_to_seam := search_point != Vector2.INF and session.search_fever_remaining <= 0
+	var origin := get_local_mouse_position()
 	if session.punch_fever_remaining > 0:
 		origin = last_punch_point
 	elif not earn_button.get_rect().has_point(origin):
-		origin = earn_button.position + earn_button.size * 0.5
-	popup.position = origin + Vector2(randf_range(-36, 36), -randf_range(28, 48)) - popup.size * 0.5
+		origin = earn_button.get_rect().get_center()
+	if close_to_seam:
+		popup.position = search_point + Vector2(30, -37) * search_hint.scale.x - popup.size * 0.5
+	else:
+		var offset := Vector2(randf_range(-36, 36), -randf_range(28, 48))
+		popup.position = origin + offset - popup.size * 0.5
 	popup.position.x = clampf(popup.position.x, 8, maxf(8, size.x - popup.size.x - 8))
+	var fade := popup.create_tween()
+	fade.tween_interval(0.3)
+	fade.tween_property(popup, "modulate:a", 0.0, 0.65)
+	fade.tween_callback(popup.queue_free)
+	if get_node("/root/Preferences").values.reduce_motion:
+		return
+	if close_to_seam:
+		_animate_found_amount(popup)
+		return
 	popup.scale = Vector2(0.55, 0.55)
 	var start: Vector2 = popup.position
 	var drift: float = randf_range(-24, 24)
@@ -436,7 +449,6 @@ func _animate_search_popup(popup: Control, popup_group: String) -> void:
 		. set_trans(Tween.TRANS_SINE)
 		. set_ease(Tween.EASE_OUT)
 	)
-	motion.tween_callback(popup.queue_free)
 	var bounce := popup.create_tween()
 	(
 		bounce
@@ -445,9 +457,15 @@ func _animate_search_popup(popup: Control, popup_group: String) -> void:
 		. set_ease(Tween.EASE_OUT)
 	)
 	bounce.tween_property(popup, "scale", Vector2.ONE, 0.12)
-	var fade := popup.create_tween()
-	fade.tween_interval(0.3)
-	fade.tween_property(popup, "modulate:a", 0.0, 0.65)
+
+
+func _animate_found_amount(popup: Control) -> void:
+	var motion := popup.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var rise := 28.0 * search_hint.scale.x
+	motion.tween_property(popup, "position:y", popup.position.y - rise, 0.16)
+	motion.parallel().tween_property(popup, "scale", Vector2.ONE * 1.32, 0.10)
+	motion.tween_property(popup, "scale", Vector2.ONE, 0.14)
+	motion.parallel().tween_property(popup, "position:y", popup.position.y - 1.5 * rise, 0.67)
 
 
 func _setup_search_area() -> void:

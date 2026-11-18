@@ -55,6 +55,9 @@ func run_checks() -> void:
 	for amount in cases:
 		assert(COIN.breakdown(amount) == cases[amount], "Incorrect coin breakdown for %d" % amount)
 	var game = FIXTURE.create_game(root, RewardGame.new())
+	var preferences := root.get_node("Preferences")
+	var original_reduce_motion: bool = preferences.values.reduce_motion
+	preferences.values.reduce_motion = false
 	game.session.click_stack = game.session.clicks_required() - 1
 	game.earn_button.pressed.emit()
 	assert(game.session.money == 245, "All Gold including the remainder must be granted")
@@ -64,7 +67,17 @@ func run_checks() -> void:
 	assert(counts == [4, 2, 0, 0], "245 Gold must spawn four bronze and two silver coins")
 	for coin in get_nodes_in_group("search_coin_effects"):
 		assert(coin.scale == Vector2.ONE, "Normal search coin size must stay unchanged")
-	await create_timer(0.92).timeout
+	var found: Control = get_first_node_in_group("search_coin_effects")
+	var coin_start_y: float = found.position.y
+	await create_timer(0.23).timeout
+	assert(found.position.y <= coin_start_y - game.search_glow.size.x * 0.17,
+		"Successful searches pop the coin well above the machine seam")
+	game.pause_menu.set_open(true)
+	var paused_coin_position := found.position
+	await create_timer(0.10).timeout
+	assert(found.position == paused_coin_position, "Pause freezes an airborne search coin")
+	game.pause_menu.set_open(false)
+	await create_timer(0.69).timeout
 	var settled := get_nodes_in_group("search_coin_effects")
 	assert(settled.size() == 6, "Normal coins must remain visible after the roll")
 	var rest: Vector2 = settled[0].position
@@ -102,6 +115,19 @@ func run_checks() -> void:
 	game._show_empty_search()
 	assert(get_nodes_in_group("search_coin_effects").is_empty())
 	assert(get_nodes_in_group("empty_search_popups").size() == 1)
+	game.session.search_fever_remaining = 0.0
+	preferences.values.reduce_motion = true
+	game.session.click_stack = game.session.clicks_required() - 1
+	game.earn_button.pressed.emit()
+	var still_coin: Control = get_first_node_in_group("search_coin_effects")
+	var still_amount: Control = get_first_node_in_group("coin_reward_popups")
+	var still_coin_position := still_coin.position
+	var still_amount_position := still_amount.position
+	await create_timer(0.23).timeout
+	preferences.values.reduce_motion = original_reduce_motion
+	assert(still_coin.position == still_coin_position, "Reduced-motion coin stays in place")
+	assert(still_amount.position == still_amount_position, "Reduced-motion amount stays in place")
 	game.free()
+	await create_timer(0.15).timeout
 	print("Coin denomination, exact payout and miss cleanup checks passed.")
 	quit()

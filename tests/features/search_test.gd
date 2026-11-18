@@ -34,6 +34,10 @@ func capture(name: String) -> void:
 
 func run_checks() -> void:
 	var game = FIXTURE.create_game(root, SearchGame.new())
+	var preferences := root.get_node("Preferences")
+	var original_reduce_motion: bool = preferences.values.reduce_motion
+	preferences.values.reduce_motion = false
+	var hand: Control = game.search_hint.get_node("Design")
 	var click_audio: AudioStreamPlayer = game.get_node("SearchClick")
 	var coin_audio: AudioStreamPlayer = game.get_node("SearchCoin")
 	var miss_audio: AudioStreamPlayer = game.get_node("MissResult")
@@ -63,7 +67,12 @@ func run_checks() -> void:
 		"Search region does not intercept coin slot"
 	)
 	await capture("dark")
-	for i in range(8):
+	game.earn_button.pressed.emit()
+	var first_swipe: float = hand.rotation
+	game.earn_button.pressed.emit()
+	check(first_swipe * hand.rotation < 0.0, "Accepted search taps alternate swipe direction")
+	await capture("swipe")
+	for i in range(6):
 		game.earn_button.pressed.emit()
 	await process_frame
 	check(click_audio.playing and click_audio.max_polyphony > 1,
@@ -186,6 +195,7 @@ func run_checks() -> void:
 	check(
 		game.earn_button.position != old_position, "Invisible region follows background on resize"
 	)
+	preferences.values.reduce_motion = original_reduce_motion
 	game.free()
 	await create_timer(0.15).timeout
 	print("Search checks: %d failures" % failures)
