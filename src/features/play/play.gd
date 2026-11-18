@@ -684,7 +684,7 @@ func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -
 	_purchase_effects[purchase_id] = {"coin": coin, "drink": drink, "animation": animation}
 	_advance_purchase_effect(0.0, purchase_id)
 	var audio: AudioStreamPlayer = $VendingInsert if reduced else $VendingDraw
-	audio.play()
+	audio.play.call_deferred()
 	animation.tween_method(_advance_purchase_effect.bind(purchase_id), 0.0, arrival, arrival)
 	animation.tween_callback(_show_purchase_receipt.bind(drink))
 	# 모션 감소에서도 피버가 시작되는 시간은 동일하다.

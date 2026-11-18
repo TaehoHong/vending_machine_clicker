@@ -165,7 +165,7 @@ func _play_effect_sound(stream: AudioStream) -> void:
 	sound.bus = &"Effects"
 	add_child(sound)
 	sound.finished.connect(sound.queue_free)
-	sound.play()
+	sound.play.call_deferred()
 
 
 func refresh() -> void:
