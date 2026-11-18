@@ -14,6 +14,8 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 
 수색 성공음은 같은 씬의 `SearchCoin`이 `assets/audio/mixkit_coins_handling_1939.wav`를 Effects 버스로 단발 재생한다. `_on_earn_button_pressed`의 양수 결과 분기에서만 호출하고 펀치와 공유하는 `_show_coin_reward`에는 연결하지 않는다. `search_test.gd`는 진행/꽝/공유 연출의 무재생·성공 재생·차단/펀치 무재생을 확인한다.
 
+일반 수색의 손과 먼지는 `effects/search_hint.gd`, 실제 보상의 동전·금액과 피버별 분기는 Play가 소유한다. `effects/coin_insert_fx.gd`는 진열등과 본체 반동을, `effects/drink_dispense_fx.gd`는 배출구 착지와 능력 버튼까지의 빛을 그린다. Play가 구매별 완료와 버튼 반응을 연결하며 효과음은 Effects 버스에서 재생한다. 퀘스트의 `reward_fx.gd`는 실제 받기 버튼 위치와 지갑 아이콘을 입력으로 받는다.
+
 펀치 타격음은 `play.tscn`의 `PunchHit`이 `assets/audio/mixkit_soft_quick_punch_2151.wav`를 Effects 버스로 단발 재생한다. `_on_punch_button_pressed`의 피버/모달/pause 차단 검사 뒤에만 호출하므로 꽝도 재생하고 일반 구매·수색은 재생하지 않는다. 기존 SearchClick과 동일한 최대 8중첩·기본 게인을 사용한다. `punch_fever_test.gd`가 실제 자판기 영역 타격·꽝 재생과 비피버/차단 무재생을 보호한다. 원본 24비트 WAV는 Godot 호환 16비트 PCM으로 변환하며 출처는 audio/LICENSES.md를 따른다.
 
 꽝 효과음은 `play.tscn`의 `MissResult`가 `assets/audio/mixkit_losing_bleeps_2026.wav`를 Effects 버스에서 80% 선형 게인으로 단발 재생한다. Play 수색/펀치 입력의 `earned == 0` 분기에만 연결하고 `_show_empty_search`는 시각 표현만 소유한다. 기존 search_test/punch_fever_test가 진행/성공/공유 그림 호출 무재생·각 피버의 꽝 재생·차단 무재생을 보호한다. 원본 PCM은 수정하지 않고 반복·정규화·트림·압축을 끈다.
@@ -107,6 +109,6 @@ Steam Cloud·모바일 인증·번역 리소스·릴리스 export·CI는 아직 
 | [검증 안내](05-quality-rules.md) | 명령·실행 결과·한계 | 새 기능 승인 | tests/ |
 | [자료 안내](../design/README.md) | Penpot 연결·채택 원본 위치 | 런타임 코드 원본 | DESIGN.md, design/README.md |
 
-시설 빈캔 연출은 기존 facility_world._animate_can_drop이 소유하며 customer_flow.reward_origin의 바닥 높이에 맞춰 낙하·튐·수평 굴림·회전을 표현한다. _set_can_drop_pose는 정착할 때 그림·입력 영역을 2배로 확대하고 실제 아트 경계로 접지를 맞춘다. Button은 입력·포커스를 유지하고 draw signal의 _draw_can이 공통 can_icon.svg·AccentLabel 색으로 호버·누름 반응과 간헐적 반짝임을 그린다. 착지 후 부유와 호버는 고정 입력 영역 안에서 그림만 움직인다. advance의 기존 표현 시계를 사용하므로 일시정지에 멈추고 모션 감소는 같은 2배 착지 상태와 밝기만 표시한다. 골드는 _start_gold_effect에서 기존 search_coin 아트를 사용해 상승·하강 뒤 선명한 대기와 마지막 페이드를 표시하며 모션 감소도 같은 읽기 시간을 준다. _gold_effects의 생산분별 부분 지급·중복 방지 계약은 유지한다. facilities_test는 확대된 가장자리의 실제 클릭 수령·접지·모달 차단·회전·모션 감소·일시정지와 골드의 대기 중 선명도·중첩 지급·저장 복구를 함께 검증한다. 앱을 생성하는 마지막 회귀는 기존 menu_test처럼 BGM 믹서 해제 대기 후 종료한다.
+시설 빈캔 연출은 기존 facility_world._animate_can_drop이 소유하며 customer_flow.reward_origin의 바닥 높이에 맞춰 낙하·튐·수평 굴림·회전을 표현한다. _set_can_drop_pose는 정착할 때 그림·입력 영역을 2배로 확대하고 실제 아트 경계로 접지를 맞춘다. Button은 입력·포커스를 유지하고 draw signal의 _draw_can이 공통 can_icon.svg·AccentLabel 색으로 호버·누름 반응과 간헐적 반짝임을 그린다. 착지 후 부유와 호버는 고정 입력 영역 안에서 그림만 움직인다. advance의 기존 표현 시계를 사용하므로 일시정지에 멈추고 모션 감소는 같은 2배 착지 상태와 밝기만 표시한다. 골드는 _start_gold_effect가 각 생산분을 추적하고, 실제 자동 수령이 성공하면 자동 자판기 옆에 해당 금액·동전과 효과음을 표시한다. 직접 빈캔 수령 성공 시 실제 수량과 수령음이, 모션 기본 설정에서는 파편도 나타난다. 생산분별 Tween은 _gold_effects에 연결한 금액만 한 번 수령한다. 종료 시 남은 미수령분은 기존 저장에서 복구한다. facilities_test는 확대된 가장자리의 실제 클릭 수령·접지·모달 차단·회전·모션 감소·일시정지와 입금 시점의 금액 표시·중첩 지급·저장 복구를 함께 검증한다. 앱을 생성하는 마지막 회귀는 기존 menu_test처럼 BGM 믹서 해제 대기 후 종료한다.
 
 재화 아트는 `src/shared/ui/icons/coin_{bronze,silver,gold,emerald}.svg`와 `can_icon.svg`가 공유한다. Penpot Currency 원본을 내보낸 벡터이며 `gold_icon.tscn`·HUD·비용·해금·퀘스트·search_coin·coin_insert_fx에서 재사용한다. 빈캔 드롭과 보유량의 hover 정보는 제거했고 골드 정확한 금액 tooltip은 Play가 유지한다.
