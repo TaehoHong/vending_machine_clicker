@@ -1,0 +1,769 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: en\n"
+
+msgid "새 게임"
+msgstr "New Game"
+
+msgid "이어하기"
+msgstr "Continue"
+
+msgid "설정"
+msgstr "Settings"
+
+msgid "종료"
+msgstr "Quit"
+
+msgid "다시 시도"
+msgstr "Retry"
+
+msgid "백업 실패"
+msgstr "Backup failed"
+
+msgid "기존 저장을 백업하지 못했습니다. 다시 시도해주세요."
+msgstr "Couldn't back up your save. Please try again."
+
+msgid "일시정지"
+msgstr "Paused"
+
+msgid "계속"
+msgstr "Continue"
+
+msgid "저장"
+msgstr "Save"
+
+msgid "끝내기"
+msgstr "Quit"
+
+msgid "끝내기를 누르면 저장 후 종료합니다."
+msgstr "Quitting saves your progress."
+
+msgid "저장했습니다."
+msgstr "Game saved."
+
+msgid "저장하지 못했습니다. 다시 시도해주세요."
+msgstr "Couldn't save. Please try again."
+
+msgid "저장하지 못해 종료하지 않았습니다. 다시 시도해주세요."
+msgstr "Couldn't save. Your game is still open. Please try again."
+
+msgid "저장 실패"
+msgstr "Save failed"
+
+msgid "소리"
+msgstr "Audio"
+
+msgid "화면"
+msgstr "Display"
+
+msgid "언어"
+msgstr "Language"
+
+msgid "전체 음량"
+msgstr "Master volume"
+
+msgid "배경음"
+msgstr "Music"
+
+msgid "효과음"
+msgstr "Effects"
+
+msgid "전체 음량이 0이면 모든 소리가 꺼져요."
+msgstr "At zero master volume, all audio is muted."
+
+msgid "←  설정으로 돌아가기"
+msgstr "←  Settings"
+
+msgid "ESC  게임으로 돌아가기"
+msgstr "ESC  Resume game"
+
+msgid "ESC  일시정지로 돌아가기"
+msgstr "ESC  Back to pause menu"
+
+msgid "ESC  타이틀로 돌아가기"
+msgstr "ESC  Back to title"
+
+msgid "ESC 닫기"
+msgstr "ESC Close"
+
+msgid "기준 해상도 · 1280 × 720"
+msgstr "Base resolution · 1280 × 720"
+
+msgid "창 모드"
+msgstr "Windowed"
+
+msgid "전체 화면"
+msgstr "Fullscreen"
+
+msgid "기본 흔들림"
+msgstr "Full motion"
+
+msgid "흔들림 줄이기 · 켬"
+msgstr "Reduced motion"
+
+msgid "동전 발견"
+msgstr "Find coins"
+
+msgid "빈 캔 수집"
+msgstr "Collect cans"
+
+msgid "빈캔 수집"
+msgstr "Collect cans"
+
+msgid "받기"
+msgstr "Claim"
+
+msgid "%s 보상 받기"
+msgstr "Claim: %s"
+
+msgid "%s 계속"
+msgstr "Continue: %s"
+
+msgid "해금용 빈캔 받기"
+msgstr "Spare cans"
+
+msgid "자판기 밑을 수색해 오른 보상을 확인하세요"
+msgstr "Search again for more gold"
+
+msgid "자동 자판기의 첫 매출을 기다리세요"
+msgstr "Wait for your first sale"
+
+msgid "바닥의 빈캔을 주우세요"
+msgstr "Pick up a can from the ground"
+
+msgid "시설 창에서 원하는 항목을 강화하세요"
+msgstr "Upgrade a facility"
+
+msgid "쓰레기통의 첫 자동 수집을 기다리세요"
+msgstr "Wait for the bin to collect"
+
+msgid "피버가 끝나기 전에 바닥 수색을 마치세요"
+msgstr "Finish a search during Fever"
+
+msgid "피버가 끝나기 전에 자판기를 두드리세요"
+msgstr "Hit the machine during Fever"
+
+msgid "첫 골목 완료"
+msgstr "Alley complete"
+
+msgid "주차장 해금"
+msgstr "Parking lot unlocked"
+
+msgid "황금 음료수를 찾았습니다."
+msgstr "You found the golden drink."
+
+msgid "골목에서 계속"
+msgstr "Stay in the alley"
+
+msgid "자판기 전면 · 음료 구매"
+msgstr "Vending machine · Buy a drink"
+
+msgid "자판기 밑 수색"
+msgstr "Search below"
+
+msgid "자판기 두드리기"
+msgstr "Hit the machine"
+
+msgid "음료와 능력"
+msgstr "Drinks & Abilities"
+
+msgid "능력 요약"
+msgstr "Abilities"
+
+msgid "현재 적용된 능력"
+msgstr "Active abilities"
+
+msgid "빈캔 %d"
+msgstr "Cans: %d"
+
+msgid "%d개로 해금"
+msgstr "Unlock: %d"
+
+msgid "빈캔이 %d개 부족합니다"
+msgstr "Need %d more cans"
+
+msgid "획득 %d개 · 강화 %d/%d"
+msgstr "Collected %d · Level %d/%d"
+
+msgid "획득 %d개 · 강화 %d/%d\n능력 유지 · 추첨 제외"
+msgstr "Collected %d · Level %d/%d\nAbility stays active. No longer drawn."
+
+msgid "미해금"
+msgstr "Locked"
+
+msgid "MAX · 최대 강화"
+msgstr "MAX · Fully upgraded"
+
+msgid "해금 후 자판기에서 등장"
+msgstr "Unlock to add it to the machine."
+
+msgid "해금 완료 · 등장 대상"
+msgstr "Unlocked · Available to draw"
+
+msgid "이제 구매 결과로 등장합니다"
+msgstr "You can now draw this drink."
+
+msgid "획득한 음료의 능력이 적용됩니다"
+msgstr "This drink's ability is active."
+
+msgid "최대 강화 · 추첨 제외"
+msgstr "Max level · No longer drawn"
+
+msgid "물"
+msgstr "Water"
+
+msgid "녹차"
+msgstr "Green Tea"
+
+msgid "이온음료"
+msgstr "Sports Drink"
+
+msgid "비타민 음료"
+msgstr "Vitamin Drink"
+
+msgid "사과 주스"
+msgstr "Apple Juice"
+
+msgid "오렌지 주스"
+msgstr "Orange Juice"
+
+msgid "콜라"
+msgstr "Cola"
+
+msgid "황금음료 · 오로라 골드"
+msgstr "Aurora Gold"
+
+msgid "레몬라임 소다"
+msgstr "Lemon-Lime Soda"
+
+msgid "보리차"
+msgstr "Barley Tea"
+
+msgid "진저에일"
+msgstr "Ginger Ale"
+
+msgid "레모네이드"
+msgstr "Lemonade"
+
+msgid "복숭아 주스"
+msgstr "Peach Juice"
+
+msgid "멜론 소다"
+msgstr "Melon Soda"
+
+msgid "에너지 드링크"
+msgstr "Energy Drink"
+
+msgid "수색으로 찾는 골드가 늘어납니다"
+msgstr "Find more gold with each search."
+
+msgid "큰 금액의 동전을\n찾을 확률이 올라갑니다"
+msgstr "Find high-value coins more often."
+
+msgid "더 적은 클릭으로 수색을 완료합니다"
+msgstr "Complete a search in fewer clicks."
+
+msgid "펀치 피버가 더 오래 지속됩니다"
+msgstr "Punch Fever lasts longer."
+
+msgid "획득하면 수색 피버가 시작됩니다"
+msgstr "Starts Search Fever when drawn."
+
+msgid "획득하면 주차장이 해금됩니다"
+msgstr "Unlocks the parking lot when drawn."
+
+msgid "한 번의 수색 클릭이\n두 번으로 인정될 확률이 올라갑니다"
+msgstr "Search clicks are more likely to count twice."
+
+msgid "수색 보상을 두 배로\n받을 확률이 올라갑니다"
+msgstr "Searches are more likely to pay double."
+
+msgid "수색에서 꽝이 나올 확률이 줄어듭니다"
+msgstr "Fewer searches turn up empty."
+
+msgid "수색 피버가 더 오래 지속됩니다"
+msgstr "Search Fever lasts longer."
+
+msgid "황금 음료수를 뽑을 확률이 올라갑니다"
+msgstr "Raises the chance of drawing the golden drink."
+
+msgid "획득하면 펀치 피버가 시작됩니다"
+msgstr "Starts Punch Fever when drawn."
+
+msgid "강화 1회당 확률 변화"
+msgstr "Odds per upgrade"
+
+msgid "강화당 발견 골드 +1 (최대 +10)"
+msgstr "+1 gold per level (up to +10)"
+
+msgid "강화당 발견 골드 +3 (최대 +30)"
+msgstr "+3 gold per level (up to +30)"
+
+msgid "강화당 발견 골드 +5 (최대 +50)"
+msgstr "+5 gold per level (up to +50)"
+
+msgid "3개마다 수색 클릭 −1 (6개에서 최대 −2회)"
+msgstr "Every 3 drinks: one less click per search (up to 2 less)."
+
+msgid "펀치 피버 +1초 (최대 15초)"
+msgstr "Punch Fever +1s (up to 15s)"
+
+msgid "획득 시 수색 피버 발동 · 반복 획득 가능"
+msgstr "Starts Search Fever · Can be drawn again"
+
+msgid "획득 시 주차장 해금 (최초 1회)"
+msgstr "Unlocks the parking lot on first draw."
+
+msgid "클릭 2회 인정 확률 +8%p (최대 80%)"
+msgstr "Double-click chance +8 points (up to 80%)"
+
+msgid "골드 2배 확률 +2%p (최대 20%)"
+msgstr "Double gold chance +2 points (up to 20%)"
+
+msgid "꽝 확률 −2%p (15% → 5%)"
+msgstr "Empty-search chance −2 points (15% → 5%)"
+
+msgid "수색 피버 +1초 (최대 20초)"
+msgstr "Search Fever +1s (up to 20s)"
+
+msgid "황금 등장 확률 +1%p (최대 10%)"
+msgstr "Golden drink chance +1 point (up to 10%)"
+
+msgid "획득 시 펀치 피버 발동 · 타격 보상 3배"
+msgstr "Starts Punch Fever · Hits pay triple"
+
+msgid "시설"
+msgstr "Facilities"
+
+msgid "자동 자판기"
+msgstr "Auto Vendor"
+
+msgid "쓰레기통"
+msgstr "Recycling Bin"
+
+msgid "자동 자판기 강화"
+msgstr "Auto Vendor Upgrades"
+
+msgid "쓰레기통 강화"
+msgstr "Bin Upgrades"
+
+msgid "업그레이드"
+msgstr "Upgrade"
+
+msgid "최대 강화"
+msgstr "Max level"
+
+msgid "현재 성능"
+msgstr "Current output"
+
+msgid "골드 생산량"
+msgstr "Gold per sale"
+
+msgid "생산 주기"
+msgstr "Sale interval"
+
+msgid "드롭 물품 수"
+msgstr "Cans per drop"
+
+msgid "수집 확률"
+msgstr "Collect chance"
+
+msgid "수집 개수"
+msgstr "Collect limit"
+
+msgid "자동 자판기에서 떨어진 물품 수집"
+msgstr "Collects cans dropped by the auto vendor."
+
+msgid "드롭 후 15초 동안 유지"
+msgstr "Drops last 15s."
+
+msgid "%s 강화"
+msgstr "Upgrade %s"
+
+msgid "빈캔 %d개로 구매·설치"
+msgstr "Install for %d cans"
+
+msgid "빈캔 %s개 부족"
+msgstr "Need %s more cans"
+
+msgid "빈캔 %d개 · 드롭 20%%"
+msgstr "%d cans · 20%% drop"
+
+msgid "드롭 후 %d초 동안 수령 가능"
+msgstr "Collect drops within %ds."
+
+msgid "자동 수집 %d%% · 최대 %d개"
+msgstr "Auto-collect %d%% · Limit %d"
+
+msgid "현재 자판기 드롭 · 빈캔 %d개"
+msgstr "Current drop: %d cans"
+
+msgid "수집 확률 %d%%"
+msgstr "Collect chance %d%%"
+
+msgid "최대 %d개 / 드롭"
+msgstr "Up to %d per drop"
+
+msgid "%d Gold / %d초"
+msgstr "%d gold / %ds"
+
+msgid " Gold/회"
+msgstr " gold/sale"
+
+msgid "초"
+msgstr "s"
+
+msgid "개"
+msgstr " pcs"
+
+msgid "%s 골드로 강화"
+msgstr "Upgrade for %s gold"
+
+msgid "%s Gold 부족"
+msgstr "Need %s more gold"
+
+msgid "현재 드롭 %d개 · 수집량 증가 없음"
+msgstr "Current drop: %d · No extra cans"
+
+msgid "빈캔 줍기"
+msgstr "Pick up cans"
+
+msgid "능력"
+msgstr "Abilities"
+
+msgid "메뉴"
+msgstr "Menu"
+
+msgid "닫기"
+msgstr "Close"
+
+msgid "수색 피버"
+msgstr "Search Fever"
+
+msgid "펀치 피버"
+msgstr "Punch Fever"
+
+msgid "골드 ×2"
+msgstr "Gold ×2"
+
+msgid "골드 ×3"
+msgstr "Gold ×3"
+
+msgid "%.1f초"
+msgstr "%.1fs"
+
+msgid "보유 골드"
+msgstr "Wallet"
+
+msgid "%s 골드"
+msgstr "%s gold"
+
+msgid "골드 부족"
+msgstr "Not enough gold"
+
+msgid "%d 골드가 필요해요. (%d 골드 부족)"
+msgstr "Costs %d gold. You need %d more."
+
+msgid "발견 골드 +%d"
+msgstr "Search gold +%d"
+
+msgid "%s 강화 %d/%d"
+msgstr "%s · Level %d/%d"
+
+msgid "%s 획득!"
+msgstr "Found %s!"
+
+msgid "빈캔 +1"
+msgstr "Can +1"
+
+msgid "음료수 추가"
+msgstr "Unlock drinks"
+
+msgid "해금"
+msgstr "Unlocked"
+
+msgid "잠김"
+msgstr "Locked"
+
+msgid "발견 보너스 +%d Gold"
+msgstr "Search bonus +%d gold"
+
+msgid "수색 %d회 · 더블 클릭 %.0f%%"
+msgstr "%d clicks · Double click %.0f%%"
+
+msgid "꽝 %.0f%% · 골드 2배 %.0f%%"
+msgstr "Empty %.0f%% · Double gold %.0f%%"
+
+msgid "수색 피버 %.0f초 / 펀치 %.0f초"
+msgstr "Search Fever %.0fs / Punch %.0fs"
+
+msgid "황금 %.1f%% · 주차장 %s"
+msgstr "Golden drink %.1f%% · Parking lot %s"
+
+msgid "누적 발견 골드 +%d Gold"
+msgstr "Total search bonus +%d gold"
+
+msgid "상위 골드 확률 강화 %d/5"
+msgstr "Rare coin odds · Level %d/5"
+
+msgid "현재 수색 %d회 · 비타민 최대 −2회"
+msgstr "%d clicks per search · Vitamin saves up to 2"
+
+msgid "펀치 피버 %.0f초"
+msgstr "Punch Fever %.0fs"
+
+msgid "획득 시 수색 피버 %.0f초 · 반복 등장"
+msgstr "Search Fever %.0fs · Repeatable"
+
+msgid "주차장 해금 완료 · 추첨 제외"
+msgstr "Parking lot unlocked · No longer drawn"
+
+msgid "획득 시 주차장 해금"
+msgstr "Draw to unlock the parking lot"
+
+msgid "클릭 2회 인정 확률 %.0f%%"
+msgstr "Double-click chance %.0f%%"
+
+msgid "골드 2배 확률 %.0f%%"
+msgstr "Double gold chance %.0f%%"
+
+msgid "현재 꽝 확률 %.0f%%"
+msgstr "Empty-search chance %.0f%%"
+
+msgid "수색 피버 %.0f초"
+msgstr "Search Fever %.0fs"
+
+msgid "황금 등장 확률 %.1f%%"
+msgstr "Golden drink chance %.1f%%"
+
+msgid "획득 시 펀치 피버 %.0f초 · 반복 등장"
+msgstr "Punch Fever %.0fs · Repeatable"
+
+msgid "통계"
+msgstr "Statistics"
+
+msgid "요약"
+msgstr "Overview"
+
+msgid "상품"
+msgstr "Products"
+
+msgid "재화·활동"
+msgstr "Wallet & Activity"
+
+msgid "뒤로"
+msgstr "Back"
+
+msgid "집계 기준"
+msgstr "About stats"
+
+msgid "누적 획득 골드"
+msgstr "Total gold earned"
+
+msgid "상품 구매 횟수"
+msgstr "Purchases"
+
+msgid "획득 상품 종수"
+msgstr "Products collected"
+
+msgid "플레이 시간"
+msgstr "Play time"
+
+msgid "%d종"
+msgstr "%d types"
+
+msgid "%d시간 %d분"
+msgstr "%dh %dm"
+
+msgid "%d분 %d초"
+msgstr "%dm %ds"
+
+msgid "출처별 골드"
+msgstr "Gold by source"
+
+msgid "수색"
+msgstr "Search"
+
+msgid "펀치"
+msgstr "Punch"
+
+msgid "퀘스트"
+msgstr "Quests"
+
+msgid "주요 기록"
+msgstr "Highlights"
+
+msgid "수색 성공률"
+msgstr "Search success"
+
+msgid "최고 수색 보상"
+msgstr "Best search"
+
+msgid "펀치 성공률"
+msgstr "Punch success"
+
+msgid "최고 펀치 보상"
+msgstr "Best punch"
+
+msgid "전체 스테이지"
+msgstr "All stages"
+
+msgid "첫 골목"
+msgstr "First alley"
+
+msgid "전체 분류"
+msgstr "All categories"
+
+msgid "음료"
+msgstr "Drinks"
+
+msgid "음료 자판기"
+msgstr "Drink machine"
+
+msgid "구매 횟수"
+msgstr "Purchases"
+
+msgid "지출 골드"
+msgstr "Gold spent"
+
+msgid "골드 획득"
+msgstr "Gold earned"
+
+msgid "골드 지출"
+msgstr "Gold spent"
+
+msgid "상품 구매"
+msgstr "Products bought"
+
+msgid "시설 강화"
+msgstr "Facility upgrades"
+
+msgid "빈캔"
+msgstr "Empty cans"
+
+msgid "보유"
+msgstr "On hand"
+
+msgid "누적 획득"
+msgstr "Total collected"
+
+msgid "누적 소비"
+msgstr "Total spent"
+
+msgid "시설 보상"
+msgstr "Facility rewards"
+
+msgid "골드 수령"
+msgstr "Gold collected"
+
+msgid "빈캔 직접 수령"
+msgstr "Cans picked up"
+
+msgid "빈캔 자동 수집"
+msgstr "Cans auto-collected"
+
+msgid "수색·펀치"
+msgstr "Search & Punch"
+
+msgid "수색 클릭"
+msgstr "Search clicks"
+
+msgid "수색 완료"
+msgstr "Searches completed"
+
+msgid "수색 성공"
+msgstr "Successful searches"
+
+msgid "수색 꽝"
+msgstr "Empty searches"
+
+msgid "펀치 타격"
+msgstr "Punches"
+
+msgid "펀치 성공"
+msgstr "Successful punches"
+
+msgid "펀치 꽝"
+msgstr "Empty punches"
+
+msgid "스테이지"
+msgstr "Stage"
+
+msgid "분류"
+msgstr "Category"
+
+msgid "상품 수집"
+msgstr "Collection"
+
+msgid "현재 저장에서 실제로 받은 보상과 지출을 집계합니다."
+msgstr "Records cover rewards received and resources spent in this save."
+
+msgid "이전 저장의 골드·시간·활동은 집계를 시작한 시점부터 표시합니다."
+msgstr "For older saves, gold, time and activity start when tracking began."
+
+msgid "첫 음료 구매"
+msgstr "Buy a drink"
+
+msgid "능력에서 음료 해금"
+msgstr "Abilities: unlock"
+
+msgid "빈캔 5개 모으기"
+msgstr "Collect 5 cans"
+
+msgid "동전 10번 발견하기"
+msgstr "Find 10 coins"
+
+msgid "저장하지 못했습니다.\n다시 시도해주세요."
+msgstr "Couldn't save.\nPlease try again."
+
+msgid "저장하지 못해 종료하지 않았습니다.\n다시 시도해주세요."
+msgstr "Couldn't save. Your game is still open.\nPlease try again."
+
+msgid "자동 자판기를 설치해 첫 매출을 확인하세요"
+msgstr "Install the auto vendor to make your first sale."
+
+msgid "쓰레기통을 설치해 빈캔을 자동으로 모으세요"
+msgstr "Install the recycling bin to collect cans automatically."
+
+msgid "원하는 항목을 하나 강화하세요"
+msgstr "Choose an upgrade."
+
+msgid "다음"
+msgstr "Next"
+
+msgid "%s 다음"
+msgstr "Next: %s"
+
+msgid "(저장 실패)"
+msgstr "(save failed)"
+
+msgid "%s · 발견 골드 +%d · 다시 수색"
+msgstr "%s: +%d gold · Search again"
+
+msgid "한국어 · 선택됨"
+msgstr "한국어 · Selected"
+
+msgid "English · 선택됨"
+msgstr "English · Selected"
+
+msgid "日本語 · 선택됨"
+msgstr "日本語 · Selected"
+
+msgid "简体中文 · 선택됨"
+msgstr "简体中文 · Selected"
+
+msgid "繁體中文 · 선택됨"
+msgstr "繁體中文 · Selected"
+
+msgid "창 모드 · 선택됨"
+msgstr "Windowed · On"
+
+msgid "전체 화면 · 선택됨"
+msgstr "Fullscreen · On"
+
+msgid "기본 흔들림 · 선택됨"
+msgstr "Full motion · On"
+
+msgid "흔들림 줄이기 · 켬 · 선택됨"
+msgstr "Reduced motion · On"

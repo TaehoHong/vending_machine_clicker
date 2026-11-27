@@ -23,7 +23,7 @@ func _ready() -> void:
 
 func present_shortage(price: int, missing: int) -> void:
 	_pending.append({
-		"name": "골드 부족", "description": "%d 골드가 필요해요. (%d 골드 부족)" % [price, missing],
+		"name": "골드 부족", "description": tr("%d 골드가 필요해요. (%d 골드 부족)") % [price, missing],
 	})
 	if not visible:
 		_present_next()

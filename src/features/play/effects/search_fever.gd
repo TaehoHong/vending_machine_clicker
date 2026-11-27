@@ -29,7 +29,7 @@ func update_state(seconds: float, total: float, blocked: bool) -> void:
 	hud.position = origin + Vector2(426, 8) * factor
 	hud.visible = not simultaneous
 	hud.scale = Vector2.ONE * factor
-	timer.text = "%.1f초" % maxf(0, remaining)
+	timer.text = tr("%.1f초") % maxf(0, remaining)
 	var fill: Control = preload("res://src/shared/ui/design_view.gd").shape(hud, "Progress / fill")
 	fill.size.x = 176.0 * clampf(remaining / maxf(duration, 0.01), 0, 1)
 	queue_redraw()

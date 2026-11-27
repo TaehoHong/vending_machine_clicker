@@ -13,6 +13,7 @@ const VIEWS = {
 }
 var session: RefCounted
 var canvas: Control
+var practice: Label
 var page: String = "purchase"
 var actions: Dictionary = {}
 var previous_focus: Control
@@ -42,7 +43,16 @@ func _show_page(next: String) -> void:
 	canvas = VIEWS[page].instantiate()
 	add_child(canvas)
 	_layout()
-	DESIGN.action(canvas, "Action / Close", close)
+	practice = Label.new()
+	practice.name = "PracticeHint"
+	practice.theme_type_variation = &"MenuCaption"
+	practice.position = Vector2(212, 583)
+	practice.size = Vector2(856, 28)
+	practice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	practice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(practice)
+	var close_button := DESIGN.action(canvas, "Action / Close", close)
+	close_button.grab_focus()
 	if page == "purchase":
 		for entry in [["Auto", "auto"], ["Trash", "trash"]]:
 			actions[entry[1]] = DESIGN.action(
@@ -68,6 +78,8 @@ func _process(_delta: float) -> void:
 
 func refresh() -> void:
 	var data := RULES.state(session)
+	practice.text = session.practice_hint(page)
+	practice.visible = not practice.text.is_empty()
 	_set_text("Header / Wallet", AMOUNTS.format_gold(session.money))
 	_set_text("Header / Cans", AMOUNTS.format_gold(session.cans))
 	DESIGN.fit_text(DESIGN.shape(canvas, "Header / Wallet"), 90, 24, 9)
@@ -88,34 +100,34 @@ func refresh() -> void:
 			_layout_cost(frame, currency, price)
 			actions[kind].disabled = not owned and session.cans < cost
 			actions[kind].tooltip_text = (
-				"%s 강화" % ("자동 자판기" if kind == "auto" else "쓰레기통") if owned
-				else "빈캔 %d개로 구매·설치" % cost
+				tr("%s 강화") % tr("자동 자판기" if kind == "auto" else "쓰레기통") if owned
+				else tr("빈캔 %d개로 구매·설치") % cost
 			)
 			DESIGN.shape(canvas, entry[0] + " / Content").modulate.a = 1.0 if owned else 0.55
 			var shortage: Label = DESIGN.shape(canvas, entry[0] + " / Shortage")
 			shortage.visible = not owned and session.cans < cost
-			shortage.text = "빈캔 %s개 부족" % AMOUNTS.format_amount(cost - session.cans)
+			shortage.text = tr("빈캔 %s개 부족") % AMOUNTS.format_amount(cost - session.cans)
 		_set_text("Auto / Production / Value", _production_summary())
-		_set_text("Auto / Drop / Value", "빈캔 %d개 · 드롭 20%%" % RULES.item_count(session))
-		_set_text("Auto / Lifetime / Value", "드롭 후 %d초 동안 수령 가능" % int(RULES.DROP_LIFETIME))
-		_set_text("Trash / Summary / Value", "자동 수집 %d%% · 최대 %d개" % [
+		_set_text("Auto / Drop / Value", tr("빈캔 %d개 · 드롭 20%%") % RULES.item_count(session))
+		_set_text("Auto / Lifetime / Value", tr("드롭 후 %d초 동안 수령 가능") % int(RULES.DROP_LIFETIME))
+		_set_text("Trash / Summary / Value", tr("자동 수집 %d%% · 최대 %d개") % [
 			int(round(RULES.collection_chance(session) * 100)), RULES.collection_capacity(session),
 		])
 	else:
 		_set_text("Current / Production", _production_summary())
-		_set_text("Current / Drop", (
+		_set_text("Current / Drop", tr(
 			"빈캔 %d개 · 드롭 20%%" if page == "auto_upgrade" else "현재 자판기 드롭 · 빈캔 %d개"
 		) % RULES.item_count(session))
 		_set_text(
-			"Current / Chance", "수집 확률 %d%%" % int(round(RULES.collection_chance(session) * 100))
+			"Current / Chance", tr("수집 확률 %d%%") % int(round(RULES.collection_chance(session) * 100))
 		)
-		_set_text("Current / Capacity", "최대 %d개 / 드롭" % RULES.collection_capacity(session))
+		_set_text("Current / Capacity", tr("최대 %d개 / 드롭") % RULES.collection_capacity(session))
 		for key: String in actions:
 			_refresh_upgrade(key, data)
 
 
 func _production_summary() -> String:
-	return "%d Gold / %d초" % [RULES.production(session), int(RULES.cycle(session))]
+	return tr("%d Gold / %d초") % [RULES.production(session), int(RULES.cycle(session))]
 
 
 func _refresh_upgrade(key: String, data: Dictionary) -> void:
@@ -147,7 +159,7 @@ func _refresh_upgrade(key: String, data: Dictionary) -> void:
 			values = [chance, chance + 10, "%"]
 		"capacity":
 			values = [RULES.collection_capacity(session), RULES.collection_capacity(session) + 1, "개"]
-	var unit: String = values[2]
+	var unit: String = tr(values[2])
 	current.text = str(values[0]) + (unit if maximum or key == "chance" else "")
 	next.text = str(values[1]) + unit
 	arrow.visible = not maximum
@@ -158,17 +170,17 @@ func _refresh_upgrade(key: String, data: Dictionary) -> void:
 		maximum or not data[RULES.UPGRADES[key] + "_owned"] or session.money < cost
 	)
 	button.tooltip_text = (
-		"최대 강화" if maximum else "%s 골드로 강화" % AMOUNTS.format_amount(cost)
+		"최대 강화" if maximum else tr("%s 골드로 강화") % AMOUNTS.format_amount(cost)
 	)
 	var shortage: Label = DESIGN.shape(canvas, prefix + "Shortage")
 	shortage.visible = not maximum and session.money < cost
-	shortage.text = "%s Gold 부족" % AMOUNTS.format_amount(cost - session.money)
+	shortage.text = tr("%s Gold 부족") % AMOUNTS.format_amount(cost - session.money)
 	if key == "capacity":
 		var hint: Label = DESIGN.shape(canvas, prefix + "Hint")
 		hint.visible = (
 			not maximum and RULES.collection_capacity(session) >= RULES.item_count(session)
 		)
-		hint.text = "현재 드롭 %d개 · 수집량 증가 없음" % RULES.item_count(session)
+		hint.text = tr("현재 드롭 %d개 · 수집량 증가 없음") % RULES.item_count(session)
 
 
 func _text_width(label: Label) -> float:

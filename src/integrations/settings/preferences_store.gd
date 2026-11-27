@@ -10,6 +10,8 @@ var path: String = "user://settings.cfg"
 
 
 func _ready() -> void:
+	var pixel_font := preload("res://assets/fonts/Cafe24PROUP.ttf")
+	pixel_font.fallbacks = [preload("res://assets/fonts/noto_sans_kr_regular.tres")]
 	var config := ConfigFile.new()
 	if config.load(path) == OK:
 		for key: String in values:

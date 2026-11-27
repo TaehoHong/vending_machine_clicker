@@ -11,6 +11,7 @@ const PLAY_PANEL = preload("res://src/shared/ui/themes/quest_style.tres")
 var canvas: Control
 var balance: Label
 var close_button: Button
+var detail_close_button: Button
 var summary_button: Button
 var detail_panel: Panel
 var summary_panel: Panel
@@ -75,7 +76,10 @@ func _ready() -> void:
 				product.position = child.position
 				product.size = child.size
 				product.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-				product.focus_mode = Control.FOCUS_NONE
+				product.theme_type_variation = &"ActionButton"
+				for state in ["normal", "hover", "pressed", "disabled"]:
+					product.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+				product.accessibility_name = DATA[i].name
 				product.pressed.connect(select_drink.bind(i))
 				machine.add_child(product)
 				products[i] = product
@@ -123,7 +127,7 @@ func _ready() -> void:
 	var dismiss_art: Control = preload("res://src/features/drinks/detail_close.tscn").instantiate()
 	dismiss_art.position = Vector2(330, 4)
 	detail_panel.add_child(dismiss_art)
-	DESIGN.action(dismiss_art, "음료 상세 닫기 / normal", dismiss_details)
+	detail_close_button = DESIGN.action(dismiss_art, "음료 상세 닫기 / normal", dismiss_details)
 	for i in ORDER:
 		var artwork: Control = preload("res://src/features/drinks/unlock_button.tscn").instantiate()
 		artwork.position = Vector2(98, 348)
@@ -197,6 +201,8 @@ func reset_selection() -> void:
 	_refresh_selection()
 
 func dismiss_details() -> void:
+	if selected_index >= 0 and detail_close_button.has_focus():
+		products[selected_index].grab_focus()
 	selected_index = -1
 	_refresh_selection()
 
@@ -227,7 +233,7 @@ func update_state(
 	counts = collected.duplicate()
 	cumulative_effects = effects.duplicate()
 	applied_counts = enhancements.duplicate()
-	balance.text = "빈캔 %d" % cans
+	balance.text = tr("빈캔 %d") % cans
 	summary_label.text = summary
 	_refresh_selection()
 
@@ -236,8 +242,6 @@ func _refresh_selection() -> void:
 	if guide != null:
 		guide.visible = not has_selected_drink
 	for i in products:
-		for state in ["normal", "hover", "pressed", "focus"]:
-			products[i].add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		var acquired: bool = i < 2 or unlocked_indices.has(i)
 		product_artwork[i].modulate.a = (
 			1.0 if acquired or selected_index == i else locked_opacity[i]
@@ -251,21 +255,24 @@ func _refresh_selection() -> void:
 			DESIGN.shape(badge, "State / 선택").visible = selected_index == i
 	for i in buttons:
 		var acquired: bool = unlocked_indices.has(i)
+		if acquired and buttons[i].has_focus():
+			products[i].grab_focus()
 		buttons[i].get_parent().visible = selected_index == i and not acquired
 		buttons[i].disabled = acquired or current_cans < DATA[i].cost
 		var label: Label = DESIGN.shape(buttons[i].get_parent(), "Label")
-		label.text = "%d개로 해금" % DATA[i].cost
+		label.text = tr("%d개로 해금") % DATA[i].cost
 		buttons[i].get_parent().modulate.a = 0.55 if buttons[i].disabled else 1.0
 	detail_panel.visible = selected_index >= 0
+	_link_focus_order()
 	if selected_index < 0: return
 	var data: Dictionary = DATA[selected_index]
 	var acquired: bool = selected_index < 2 or unlocked_indices.has(selected_index)
-	detail_title.text = data.name
+	detail_title.text = tr(data.name)
 	detail_art.texture = load(data.asset)
-	detail_title.add_theme_font_size_override("font_size",20 if data.name.length() > 10 else 24)
+	DESIGN.fit_text(detail_title, 246, 24, 16)
 	detail_count.text = "미해금"
 	if acquired:
-		detail_count.text = "획득 %d개 · 강화 %d/%d" % [
+		detail_count.text = tr("획득 %d개 · 강화 %d/%d") % [
 			int(counts.get(selected_index, 0)), int(applied_counts.get(selected_index, 0)),
 			int(data.max_enhancements),
 		]
@@ -274,7 +281,7 @@ func _refresh_selection() -> void:
 	var probability_rows: PackedStringArray = (
 		str(data.effect).split("\n") if data.has("effect_heading") else PackedStringArray()
 	)
-	detail_rules.text = str(data.get("effect_heading", data.effect)).replace(" · ", "\n")
+	detail_rules.text = tr(data.get("effect_heading", data.effect)).replace(" · ", "\n")
 	detail_rules.size.y = 26 if data.has("effect_heading") else 130
 	detail_rules.add_theme_font_size_override("font_size", 16 if data.has("effect_heading") else 18)
 	for index in detail_rule_rows.size():
@@ -288,7 +295,7 @@ func _refresh_selection() -> void:
 	else:
 		detail_status.size.y = 26
 		detail_status.text = (
-			"빈캔이 %d개 부족합니다" % (int(data.cost) - current_cans)
+			tr("빈캔이 %d개 부족합니다") % (int(data.cost) - current_cans)
 			if current_cans < int(data.cost) else "해금 후 자판기에서 등장"
 		)
 	if (
@@ -298,17 +305,35 @@ func _refresh_selection() -> void:
 		detail_count.text = "MAX · 최대 강화"
 		detail_effect.text = ""
 		detail_rules.text = str(cumulative_effects.get(selected_index, "")).replace(
-			"\n최대 강화 · 추첨 제외", ""
+			"\n" + tr("최대 강화 · 추첨 제외"), ""
 		)
 		for label in detail_rule_rows:
 			label.hide()
-		detail_status.text = "획득 %d개 · 강화 %d/%d\n능력 유지 · 추첨 제외" % [
+		detail_status.text = tr("획득 %d개 · 강화 %d/%d\n능력 유지 · 추첨 제외") % [
 			int(counts.get(selected_index, 0)), int(applied_counts.get(selected_index, 0)),
 			int(data.max_enhancements),
 		]
 	elif selected_index == recently_unlocked_index:
 		detail_count.text = "해금 완료 · 등장 대상"
 		detail_status.text = "이제 구매 결과로 등장합니다"
+
+func _link_focus_order() -> void:
+	var slots: Array[Button] = []
+	slots.resize(DATA.size())
+	for i: int in products:
+		slots[DATA[i].display_slot] = products[i]
+	var order: Array[Button] = []
+	for product: Button in slots:
+		order.append(product)
+		if selected_index >= 0 and product == products[selected_index]:
+			if buttons.has(selected_index) and not buttons[selected_index].disabled:
+				order.append(buttons[selected_index])
+			order.append(detail_close_button)
+	order.append(summary_button)
+	order.append(close_button)
+	for i in order.size():
+		order[i].focus_previous = order[i].get_path_to(order[i - 1])
+		order[i].focus_next = order[i].get_path_to(order[(i + 1) % order.size()])
 
 func get_unlock_button(index: int) -> Button:
 	return buttons[index]

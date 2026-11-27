@@ -1,0 +1,769 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_TW\n"
+
+msgid "새 게임"
+msgstr "新遊戲"
+
+msgid "이어하기"
+msgstr "繼續遊戲"
+
+msgid "설정"
+msgstr "設定"
+
+msgid "종료"
+msgstr "離開"
+
+msgid "다시 시도"
+msgstr "重試"
+
+msgid "백업 실패"
+msgstr "備份失敗"
+
+msgid "기존 저장을 백업하지 못했습니다. 다시 시도해주세요."
+msgstr "存檔備份失敗，請重試。"
+
+msgid "일시정지"
+msgstr "暫停"
+
+msgid "계속"
+msgstr "繼續"
+
+msgid "저장"
+msgstr "儲存"
+
+msgid "끝내기"
+msgstr "離開"
+
+msgid "끝내기를 누르면 저장 후 종료합니다."
+msgstr "離開時會自動儲存進度。"
+
+msgid "저장했습니다."
+msgstr "已儲存。"
+
+msgid "저장하지 못했습니다. 다시 시도해주세요."
+msgstr "儲存失敗，請重試。"
+
+msgid "저장하지 못해 종료하지 않았습니다. 다시 시도해주세요."
+msgstr "儲存失敗，遊戲仍在執行。請重試。"
+
+msgid "저장 실패"
+msgstr "儲存失敗"
+
+msgid "소리"
+msgstr "音效"
+
+msgid "화면"
+msgstr "顯示"
+
+msgid "언어"
+msgstr "語言"
+
+msgid "전체 음량"
+msgstr "主音量"
+
+msgid "배경음"
+msgstr "背景音樂"
+
+msgid "효과음"
+msgstr "音效"
+
+msgid "전체 음량이 0이면 모든 소리가 꺼져요."
+msgstr "主音量為零時，所有聲音都會靜音。"
+
+msgid "←  설정으로 돌아가기"
+msgstr "←  返回設定"
+
+msgid "ESC  게임으로 돌아가기"
+msgstr "ESC  返回遊戲"
+
+msgid "ESC  일시정지로 돌아가기"
+msgstr "ESC  返回暫停選單"
+
+msgid "ESC  타이틀로 돌아가기"
+msgstr "ESC  返回標題畫面"
+
+msgid "ESC 닫기"
+msgstr "ESC 關閉"
+
+msgid "기준 해상도 · 1280 × 720"
+msgstr "基準解析度 · 1280 × 720"
+
+msgid "창 모드"
+msgstr "視窗模式"
+
+msgid "전체 화면"
+msgstr "全螢幕"
+
+msgid "기본 흔들림"
+msgstr "預設晃動"
+
+msgid "흔들림 줄이기 · 켬"
+msgstr "減少晃動"
+
+msgid "동전 발견"
+msgstr "發現金幣"
+
+msgid "빈 캔 수집"
+msgstr "收集空罐"
+
+msgid "빈캔 수집"
+msgstr "收集空罐"
+
+msgid "받기"
+msgstr "領取"
+
+msgid "%s 보상 받기"
+msgstr "領取獎勵：%s"
+
+msgid "%s 계속"
+msgstr "繼續：%s"
+
+msgid "해금용 빈캔 받기"
+msgstr "領取空罐"
+
+msgid "자판기 밑을 수색해 오른 보상을 확인하세요"
+msgstr "再找一次，看看提升後的獎勵"
+
+msgid "자동 자판기의 첫 매출을 기다리세요"
+msgstr "等待自動販賣機首次入帳"
+
+msgid "바닥의 빈캔을 주우세요"
+msgstr "拾起地上的空罐"
+
+msgid "시설 창에서 원하는 항목을 강화하세요"
+msgstr "在設施面板中升級一項能力"
+
+msgid "쓰레기통의 첫 자동 수집을 기다리세요"
+msgstr "等待垃圾桶首次自動回收"
+
+msgid "피버가 끝나기 전에 바닥 수색을 마치세요"
+msgstr "在狂熱結束前完成搜尋"
+
+msgid "피버가 끝나기 전에 자판기를 두드리세요"
+msgstr "在狂熱結束前敲擊販賣機"
+
+msgid "첫 골목 완료"
+msgstr "首條巷弄通關"
+
+msgid "주차장 해금"
+msgstr "停車場已解鎖"
+
+msgid "황금 음료수를 찾았습니다."
+msgstr "你找到了黃金飲料。"
+
+msgid "골목에서 계속"
+msgstr "留在巷弄"
+
+msgid "자판기 전면 · 음료 구매"
+msgstr "販賣機正面 · 購買飲料"
+
+msgid "자판기 밑 수색"
+msgstr "搜尋機底"
+
+msgid "자판기 두드리기"
+msgstr "敲擊販賣機"
+
+msgid "음료와 능력"
+msgstr "飲料與能力"
+
+msgid "능력 요약"
+msgstr "能力總覽"
+
+msgid "현재 적용된 능력"
+msgstr "目前生效的能力"
+
+msgid "빈캔 %d"
+msgstr "空罐 %d"
+
+msgid "%d개로 해금"
+msgstr "解鎖：%d"
+
+msgid "빈캔이 %d개 부족합니다"
+msgstr "還差%d個空罐"
+
+msgid "획득 %d개 · 강화 %d/%d"
+msgstr "已獲%d個 · 強化%d/%d"
+
+msgid "획득 %d개 · 강화 %d/%d\n능력 유지 · 추첨 제외"
+msgstr "已獲%d個 · 強化%d/%d\n能力保留，不再參與抽取"
+
+msgid "미해금"
+msgstr "未解鎖"
+
+msgid "MAX · 최대 강화"
+msgstr "MAX · 強化已滿"
+
+msgid "해금 후 자판기에서 등장"
+msgstr "解鎖後加入販賣機"
+
+msgid "해금 완료 · 등장 대상"
+msgstr "已解鎖 · 可抽取"
+
+msgid "이제 구매 결과로 등장합니다"
+msgstr "現在購買時有機會獲得"
+
+msgid "획득한 음료의 능력이 적용됩니다"
+msgstr "已獲得飲料的能力生效"
+
+msgid "최대 강화 · 추첨 제외"
+msgstr "強化已滿 · 不再抽取"
+
+msgid "물"
+msgstr "水"
+
+msgid "녹차"
+msgstr "綠茶"
+
+msgid "이온음료"
+msgstr "運動飲料"
+
+msgid "비타민 음료"
+msgstr "維他命飲料"
+
+msgid "사과 주스"
+msgstr "蘋果汁"
+
+msgid "오렌지 주스"
+msgstr "柳橙汁"
+
+msgid "콜라"
+msgstr "可樂"
+
+msgid "황금음료 · 오로라 골드"
+msgstr "黃金飲料 · 極光金"
+
+msgid "레몬라임 소다"
+msgstr "檸檬萊姆汽水"
+
+msgid "보리차"
+msgstr "麥茶"
+
+msgid "진저에일"
+msgstr "薑汁汽水"
+
+msgid "레모네이드"
+msgstr "檸檬水"
+
+msgid "복숭아 주스"
+msgstr "桃汁"
+
+msgid "멜론 소다"
+msgstr "哈密瓜汽水"
+
+msgid "에너지 드링크"
+msgstr "能量飲料"
+
+msgid "수색으로 찾는 골드가 늘어납니다"
+msgstr "每次搜尋可獲得更多金幣"
+
+msgid "큰 금액의 동전을\n찾을 확률이 올라갑니다"
+msgstr "更容易找到高面額硬幣"
+
+msgid "더 적은 클릭으로 수색을 완료합니다"
+msgstr "用更少點擊完成搜尋"
+
+msgid "펀치 피버가 더 오래 지속됩니다"
+msgstr "敲擊狂熱持續更久"
+
+msgid "획득하면 수색 피버가 시작됩니다"
+msgstr "抽到時啟動搜尋狂熱"
+
+msgid "획득하면 주차장이 해금됩니다"
+msgstr "抽到時解鎖停車場"
+
+msgid "한 번의 수색 클릭이\n두 번으로 인정될 확률이 올라갑니다"
+msgstr "提高單次搜尋點擊計為兩次的機率"
+
+msgid "수색 보상을 두 배로\n받을 확률이 올라갑니다"
+msgstr "提高獲得雙倍搜尋獎勵的機率"
+
+msgid "수색에서 꽝이 나올 확률이 줄어듭니다"
+msgstr "降低搜尋落空的機率"
+
+msgid "수색 피버가 더 오래 지속됩니다"
+msgstr "搜尋狂熱持續更久"
+
+msgid "황금 음료수를 뽑을 확률이 올라갑니다"
+msgstr "提高抽到黃金飲料的機率"
+
+msgid "획득하면 펀치 피버가 시작됩니다"
+msgstr "抽到時啟動敲擊狂熱"
+
+msgid "강화 1회당 확률 변화"
+msgstr "每級機率變化"
+
+msgid "강화당 발견 골드 +1 (최대 +10)"
+msgstr "每級發現金幣+1（最多+10）"
+
+msgid "강화당 발견 골드 +3 (최대 +30)"
+msgstr "每級發現金幣+3（最多+30）"
+
+msgid "강화당 발견 골드 +5 (최대 +50)"
+msgstr "每級發現金幣+5（最多+50）"
+
+msgid "3개마다 수색 클릭 −1 (6개에서 최대 −2회)"
+msgstr "每3瓶少點1次（6瓶最多少點2次）"
+
+msgid "펀치 피버 +1초 (최대 15초)"
+msgstr "敲擊狂熱+1秒（最長15秒）"
+
+msgid "획득 시 수색 피버 발동 · 반복 획득 가능"
+msgstr "抽到時啟動搜尋狂熱 · 可重複抽取"
+
+msgid "획득 시 주차장 해금 (최초 1회)"
+msgstr "首次抽到時解鎖停車場"
+
+msgid "클릭 2회 인정 확률 +8%p (최대 80%)"
+msgstr "雙倍點擊機率+8個百分點（最高80%）"
+
+msgid "골드 2배 확률 +2%p (최대 20%)"
+msgstr "雙倍金幣機率+2個百分點（最高20%）"
+
+msgid "꽝 확률 −2%p (15% → 5%)"
+msgstr "落空機率−2個百分點（15% → 5%）"
+
+msgid "수색 피버 +1초 (최대 20초)"
+msgstr "搜尋狂熱+1秒（最長20秒）"
+
+msgid "황금 등장 확률 +1%p (최대 10%)"
+msgstr "黃金飲料機率+1個百分點（最高10%）"
+
+msgid "획득 시 펀치 피버 발동 · 타격 보상 3배"
+msgstr "抽到時啟動敲擊狂熱 · 敲擊獎勵3倍"
+
+msgid "시설"
+msgstr "設施"
+
+msgid "자동 자판기"
+msgstr "自動販賣機"
+
+msgid "쓰레기통"
+msgstr "回收桶"
+
+msgid "자동 자판기 강화"
+msgstr "自動販賣機升級"
+
+msgid "쓰레기통 강화"
+msgstr "回收桶升級"
+
+msgid "업그레이드"
+msgstr "升級"
+
+msgid "최대 강화"
+msgstr "已滿級"
+
+msgid "현재 성능"
+msgstr "目前性能"
+
+msgid "골드 생산량"
+msgstr "每次營收"
+
+msgid "생산 주기"
+msgstr "生產間隔"
+
+msgid "드롭 물품 수"
+msgstr "每次掉落數"
+
+msgid "수집 확률"
+msgstr "回收機率"
+
+msgid "수집 개수"
+msgstr "回收上限"
+
+msgid "자동 자판기에서 떨어진 물품 수집"
+msgstr "收集自動販賣機掉落的空罐"
+
+msgid "드롭 후 15초 동안 유지"
+msgstr "掉落物保留15秒"
+
+msgid "%s 강화"
+msgstr "升級%s"
+
+msgid "빈캔 %d개로 구매·설치"
+msgstr "消耗%d個空罐安裝"
+
+msgid "빈캔 %s개 부족"
+msgstr "還差%s個空罐"
+
+msgid "빈캔 %d개 · 드롭 20%%"
+msgstr "空罐%d個 · 掉落率20%%"
+
+msgid "드롭 후 %d초 동안 수령 가능"
+msgstr "在掉落後%d秒內收取"
+
+msgid "자동 수집 %d%% · 최대 %d개"
+msgstr "自動回收%d%% · 最多%d個"
+
+msgid "현재 자판기 드롭 · 빈캔 %d개"
+msgstr "目前掉落：%d個空罐"
+
+msgid "수집 확률 %d%%"
+msgstr "回收機率%d%%"
+
+msgid "최대 %d개 / 드롭"
+msgstr "每次最多%d個"
+
+msgid "%d Gold / %d초"
+msgstr "%d金幣 / %d秒"
+
+msgid " Gold/회"
+msgstr "金幣/次"
+
+msgid "초"
+msgstr "秒"
+
+msgid "개"
+msgstr "個"
+
+msgid "%s 골드로 강화"
+msgstr "消耗%s金幣升級"
+
+msgid "%s Gold 부족"
+msgstr "還差%s金幣"
+
+msgid "현재 드롭 %d개 · 수집량 증가 없음"
+msgstr "目前掉落%d個 · 回收量不會增加"
+
+msgid "빈캔 줍기"
+msgstr "拾起空罐"
+
+msgid "능력"
+msgstr "能力"
+
+msgid "메뉴"
+msgstr "選單"
+
+msgid "닫기"
+msgstr "關閉"
+
+msgid "수색 피버"
+msgstr "搜尋狂熱"
+
+msgid "펀치 피버"
+msgstr "敲擊狂熱"
+
+msgid "골드 ×2"
+msgstr "金幣 ×2"
+
+msgid "골드 ×3"
+msgstr "金幣 ×3"
+
+msgid "%.1f초"
+msgstr "%.1f秒"
+
+msgid "보유 골드"
+msgstr "持有金幣"
+
+msgid "%s 골드"
+msgstr "%s金幣"
+
+msgid "골드 부족"
+msgstr "金幣不足"
+
+msgid "%d 골드가 필요해요. (%d 골드 부족)"
+msgstr "需要%d金幣，還差%d金幣。"
+
+msgid "발견 골드 +%d"
+msgstr "發現金幣+%d"
+
+msgid "%s 강화 %d/%d"
+msgstr "%s 強化%d/%d"
+
+msgid "%s 획득!"
+msgstr "獲得%s！"
+
+msgid "빈캔 +1"
+msgstr "空罐+1"
+
+msgid "음료수 추가"
+msgstr "解鎖飲料"
+
+msgid "해금"
+msgstr "已解鎖"
+
+msgid "잠김"
+msgstr "已鎖定"
+
+msgid "발견 보너스 +%d Gold"
+msgstr "搜尋加成+%d金幣"
+
+msgid "수색 %d회 · 더블 클릭 %.0f%%"
+msgstr "搜尋%d次 · 雙倍點擊%.0f%%"
+
+msgid "꽝 %.0f%% · 골드 2배 %.0f%%"
+msgstr "落空%.0f%% · 雙倍金幣%.0f%%"
+
+msgid "수색 피버 %.0f초 / 펀치 %.0f초"
+msgstr "搜尋狂熱%.0f秒 / 敲擊%.0f秒"
+
+msgid "황금 %.1f%% · 주차장 %s"
+msgstr "黃金%.1f%% · 停車場%s"
+
+msgid "누적 발견 골드 +%d Gold"
+msgstr "累計搜尋加成+%d金幣"
+
+msgid "상위 골드 확률 강화 %d/5"
+msgstr "高額金幣機率強化%d/5"
+
+msgid "현재 수색 %d회 · 비타민 최대 −2회"
+msgstr "每次搜尋需%d次點擊 · 維他命最多少2次"
+
+msgid "펀치 피버 %.0f초"
+msgstr "敲擊狂熱%.0f秒"
+
+msgid "획득 시 수색 피버 %.0f초 · 반복 등장"
+msgstr "抽到時搜尋狂熱%.0f秒 · 可重複"
+
+msgid "주차장 해금 완료 · 추첨 제외"
+msgstr "停車場已解鎖 · 不再抽取"
+
+msgid "획득 시 주차장 해금"
+msgstr "抽到時解鎖停車場"
+
+msgid "클릭 2회 인정 확률 %.0f%%"
+msgstr "雙倍點擊機率%.0f%%"
+
+msgid "골드 2배 확률 %.0f%%"
+msgstr "雙倍金幣機率%.0f%%"
+
+msgid "현재 꽝 확률 %.0f%%"
+msgstr "目前落空機率%.0f%%"
+
+msgid "수색 피버 %.0f초"
+msgstr "搜尋狂熱%.0f秒"
+
+msgid "황금 등장 확률 %.1f%%"
+msgstr "黃金飲料機率%.1f%%"
+
+msgid "획득 시 펀치 피버 %.0f초 · 반복 등장"
+msgstr "抽到時敲擊狂熱%.0f秒 · 可重複"
+
+msgid "통계"
+msgstr "統計"
+
+msgid "요약"
+msgstr "總覽"
+
+msgid "상품"
+msgstr "商品"
+
+msgid "재화·활동"
+msgstr "資源與活動"
+
+msgid "뒤로"
+msgstr "返回"
+
+msgid "집계 기준"
+msgstr "統計說明"
+
+msgid "누적 획득 골드"
+msgstr "累計獲得金幣"
+
+msgid "상품 구매 횟수"
+msgstr "購買次數"
+
+msgid "획득 상품 종수"
+msgstr "已獲商品種類"
+
+msgid "플레이 시간"
+msgstr "遊戲時間"
+
+msgid "%d종"
+msgstr "%d種"
+
+msgid "%d시간 %d분"
+msgstr "%d小時%d分鐘"
+
+msgid "%d분 %d초"
+msgstr "%d分%d秒"
+
+msgid "출처별 골드"
+msgstr "金幣來源"
+
+msgid "수색"
+msgstr "搜尋"
+
+msgid "펀치"
+msgstr "敲擊"
+
+msgid "퀘스트"
+msgstr "任務"
+
+msgid "주요 기록"
+msgstr "主要紀錄"
+
+msgid "수색 성공률"
+msgstr "搜尋成功率"
+
+msgid "최고 수색 보상"
+msgstr "最高搜尋獎勵"
+
+msgid "펀치 성공률"
+msgstr "敲擊成功率"
+
+msgid "최고 펀치 보상"
+msgstr "最高敲擊獎勵"
+
+msgid "전체 스테이지"
+msgstr "所有關卡"
+
+msgid "첫 골목"
+msgstr "第一條巷弄"
+
+msgid "전체 분류"
+msgstr "所有分類"
+
+msgid "음료"
+msgstr "飲料"
+
+msgid "음료 자판기"
+msgstr "飲料販賣機"
+
+msgid "구매 횟수"
+msgstr "購買次數"
+
+msgid "지출 골드"
+msgstr "已花金幣"
+
+msgid "골드 획득"
+msgstr "獲得金幣"
+
+msgid "골드 지출"
+msgstr "花費金幣"
+
+msgid "상품 구매"
+msgstr "購買商品"
+
+msgid "시설 강화"
+msgstr "設施升級"
+
+msgid "빈캔"
+msgstr "空罐"
+
+msgid "보유"
+msgstr "持有"
+
+msgid "누적 획득"
+msgstr "累計獲得"
+
+msgid "누적 소비"
+msgstr "累計消耗"
+
+msgid "시설 보상"
+msgstr "設施獎勵"
+
+msgid "골드 수령"
+msgstr "領取金幣"
+
+msgid "빈캔 직접 수령"
+msgstr "手動收取空罐"
+
+msgid "빈캔 자동 수집"
+msgstr "自動回收空罐"
+
+msgid "수색·펀치"
+msgstr "搜尋與敲擊"
+
+msgid "수색 클릭"
+msgstr "搜尋點擊"
+
+msgid "수색 완료"
+msgstr "完成搜尋"
+
+msgid "수색 성공"
+msgstr "搜尋成功"
+
+msgid "수색 꽝"
+msgstr "搜尋落空"
+
+msgid "펀치 타격"
+msgstr "敲擊次數"
+
+msgid "펀치 성공"
+msgstr "敲擊成功"
+
+msgid "펀치 꽝"
+msgstr "敲擊落空"
+
+msgid "스테이지"
+msgstr "關卡"
+
+msgid "분류"
+msgstr "分類"
+
+msgid "상품 수집"
+msgstr "商品收藏"
+
+msgid "현재 저장에서 실제로 받은 보상과 지출을 집계합니다."
+msgstr "統計此存檔實際領取的獎勵和花費的資源。"
+
+msgid "이전 저장의 골드·시간·활동은 집계를 시작한 시점부터 표시합니다."
+msgstr "舊存檔的金幣、時長和活動從開始統計時計算。"
+
+msgid "첫 음료 구매"
+msgstr "購買飲料"
+
+msgid "능력에서 음료 해금"
+msgstr "在能力頁解鎖"
+
+msgid "빈캔 5개 모으기"
+msgstr "收集5個空罐"
+
+msgid "동전 10번 발견하기"
+msgstr "發現10次硬幣"
+
+msgid "저장하지 못했습니다.\n다시 시도해주세요."
+msgstr "儲存失敗。\n請重試。"
+
+msgid "저장하지 못해 종료하지 않았습니다.\n다시 시도해주세요."
+msgstr "儲存失敗，遊戲仍在執行。\n請重試。"
+
+msgid "자동 자판기를 설치해 첫 매출을 확인하세요"
+msgstr "安裝自動販賣機，等待第一筆收入"
+
+msgid "쓰레기통을 설치해 빈캔을 자동으로 모으세요"
+msgstr "安裝回收桶，自動收集空罐"
+
+msgid "원하는 항목을 하나 강화하세요"
+msgstr "選一項能力進行升級"
+
+msgid "다음"
+msgstr "下一步"
+
+msgid "%s 다음"
+msgstr "下一步：%s"
+
+msgid "(저장 실패)"
+msgstr "（儲存失敗）"
+
+msgid "%s · 발견 골드 +%d · 다시 수색"
+msgstr "%s：搜尋金幣+%d · 再找一次"
+
+msgid "한국어 · 선택됨"
+msgstr "한국어 · 已選"
+
+msgid "English · 선택됨"
+msgstr "English · 已選"
+
+msgid "日本語 · 선택됨"
+msgstr "日本語 · 已選"
+
+msgid "简体中文 · 선택됨"
+msgstr "简体中文 · 已選"
+
+msgid "繁體中文 · 선택됨"
+msgstr "繁體中文 · 已選"
+
+msgid "창 모드 · 선택됨"
+msgstr "視窗模式 · 已選"
+
+msgid "전체 화면 · 선택됨"
+msgstr "全螢幕 · 已選"
+
+msgid "기본 흔들림 · 선택됨"
+msgstr "預設晃動 · 已選"
+
+msgid "흔들림 줄이기 · 켬 · 선택됨"
+msgstr "減少晃動 · 已選"
