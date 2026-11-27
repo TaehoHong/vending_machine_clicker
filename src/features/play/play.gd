@@ -542,8 +542,9 @@ func _position_coin_slot() -> void:
 	machine_home = machine.position
 	punch_button.position = origin + Vector2(459, 110) * factor
 	punch_button.size = Vector2(254, 356) * factor
-	shop_button.position = origin + Vector2(459, 110) * factor
-	shop_button.size = Vector2(254, 270) * factor
+	# 가격창과 투입판을 함께 누를 수 있고 결제 반동 중에도 입력 위치는 고정한다.
+	shop_button.position = machine_home + Vector2(216, 139) * factor
+	shop_button.size = Vector2(64, 63) * factor
 	# 투명 여백을 제외한 자판기 높이의 하단 2%부터 수색할 수 있다.
 	earn_button.position = origin + Vector2(458.5, 458.54) * factor
 	earn_button.size = Vector2(276.48, 82.54) * factor

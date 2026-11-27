@@ -32,6 +32,13 @@ func run_checks() -> void:
 		await process_frame
 		await process_frame
 		game.session.click_stack = 0
+		var balance: int = game.session.money
+		for point in [Vector2(620, 323), Vector2(495, 175)]:
+			await tap(design.get_global_transform() * point)
+			assert(
+				game.session.money == balance and game.session.drinks == 0,
+				"An empty shelf and a displayed bottle must not take payment"
+			)
 		await tap(design.get_global_transform() * Vector2(590, 458))
 		assert(game.session.click_stack == 0, "Above the bottom 2% must not search")
 		await tap(design.get_global_transform() * Vector2(590, 459))
@@ -44,7 +51,8 @@ func run_checks() -> void:
 	root.size = Vector2i(1152, 648)
 	await process_frame
 	await process_frame
-	for point in [Vector2(480, 130), Vector2(560, 240), Vector2(685, 350)]:
+	# The displayed price and the opening directly below it are one payment control.
+	for point in [Vector2(675, 226), Vector2(675, 253)]:
 		var before: int = game.session.drinks
 		await tap(design.get_global_transform() * point)
 		assert(game.session.inserting_coin and game.session.drinks == before + 1)
@@ -104,5 +112,5 @@ func run_checks() -> void:
 	assert(not game.ability_toast.visible, "Ability receipt never queues an acquisition toast")
 	game.free()
 	await create_timer(0.15).timeout
-	print("Upper cabinet click coverage, tray exclusion and unnumbered coin checks passed.")
+	print("Payment panel, inert display shelves, search and coin feedback checks passed.")
 	quit()

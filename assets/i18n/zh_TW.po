@@ -156,8 +156,8 @@ msgstr "你找到了黃金飲料。"
 msgid "골목에서 계속"
 msgstr "留在巷弄"
 
-msgid "자판기 전면 · 음료 구매"
-msgstr "販賣機正面 · 購買飲料"
+msgid "동전 투입구 · 음료 뽑기"
+msgstr "投幣口 · 隨機抽取飲料"
 
 msgid "자판기 밑 수색"
 msgstr "搜尋機底"

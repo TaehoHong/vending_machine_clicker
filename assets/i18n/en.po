@@ -156,8 +156,8 @@ msgstr "You found the golden drink."
 msgid "골목에서 계속"
 msgstr "Stay in the alley"
 
-msgid "자판기 전면 · 음료 구매"
-msgstr "Vending machine · Buy a drink"
+msgid "동전 투입구 · 음료 뽑기"
+msgstr "Coin slot · Draw a random drink"
 
 msgid "자판기 밑 수색"
 msgstr "Search below"
