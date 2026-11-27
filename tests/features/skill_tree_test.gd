@@ -26,6 +26,7 @@ func capture(name: String) -> void:
 
 func run_checks() -> void:
 	var game = FIXTURE.create_game(root)
+	game.session.legacy_quests = true
 	FIXTURE.store_for(game).path = "res://.godot/skill_test_%d.cfg" % Time.get_ticks_usec()
 	check(
 		(

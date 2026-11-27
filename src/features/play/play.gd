@@ -505,17 +505,20 @@ func _claim_quest(quest_id: String) -> void:
 	var quest: Dictionary = session.quest_status(quest_id)
 	if not session.claim_quest(quest_id):
 		return
-	var claim_button: Button = $QuestHud.actions[quest_id]
+	var claim_button: Button = $QuestHud.claim_button
 	var origin := claim_button.get_global_rect().get_center()
 	_finish_action("")
+	if quest.reward <= 0:
+		return
 	var effect := preload("res://src/features/quests/reward_fx.gd").new()
 	effect.name = "QuestRewardFX"
 	effect.z_index = 110
 	add_child(effect)
-	var wallet_icon := DESIGN.shape($Design, "Icon / 골드 / 원본 연결")
+	var icon := "Icon / 빈캔 / 원본 연결" if quest.resource == "can" else "Icon / 골드 / 원본 연결"
+	var wallet_icon := DESIGN.shape($Design, icon)
 	effect.start(
 		origin, wallet_icon, quest.reward,
-		get_node("/root/Preferences").values.reduce_motion
+		get_node("/root/Preferences").values.reduce_motion, quest.resource
 	)
 
 
@@ -626,9 +629,11 @@ func _on_shop_button_pressed() -> void:
 	var prior_bonus: int = session.coin_bonus()
 	if not session.purchase():
 		return
+	var gained_bonus: int = session.coin_bonus() - prior_bonus
+	$QuestHud.set_purchase_bonus(DRINK_DATA[session.last_drink].name, gained_bonus)
 	# 차감과 획득을 함께 즉시 저장해 애니메이션 중 종료해도 음료를 잃지 않는다.
 	_finish_action("")
-	var bonus := _purchase_bonus_label(session.last_drink, session.coin_bonus() - prior_bonus)
+	var bonus := _purchase_bonus_label(session.last_drink, gained_bonus)
 	_start_purchase_effect(session.purchase_count, session.last_drink, bonus)
 
 

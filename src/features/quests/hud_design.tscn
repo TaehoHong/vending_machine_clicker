@@ -11,24 +11,4 @@ script = ExtResource("script")
 metadata/penpot_name = "UI / 퀘스트 / 상시 진행 HUD"
 metadata/penpot_id = "790bd3fd-c08b-804e-8008-dc86331ca4af"
 
-[node name="Coin" parent="." instance=ExtResource("row")]
-metadata/penpot_name = "Quest / Coin"
-
-[node name="Can" parent="." instance=ExtResource("row")]
-offset_top = 0.0
-offset_bottom = 44.0
-metadata/penpot_name = "Quest / Can"
-
-[node name="Gold" parent="Can" index="1"]
-visible = false
-
-[node name="Can" parent="Can" index="2"]
-visible = true
-
-[node name="Goal" parent="Can" index="3"]
-text = "빈 캔 수집"
-
-[node name="Count" parent="Can" index="4"]
-text = "0/5"
-
-[editable path="Can"]
+[node name="Row" parent="." instance=ExtResource("row")]

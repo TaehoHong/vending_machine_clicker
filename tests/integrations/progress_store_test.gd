@@ -85,6 +85,11 @@ func _initialize() -> void:
 		migrated.drinks == 13 and migrated.cans == 13 and migrated.purchase_count == 13,
 		"Missing cans and purchase count inherit reconstructed lifetime total"
 	)
+	_check_quest_recovery(store, path)
+	_check_tutorial_and_stats(store)
+	_check_early_progress_and_ending(store, path)
+	_check_practice_opportunities(store)
+	_check_legacy_practices(store, path)
 	DirAccess.remove_absolute(path)
 	print("Progress store checks: %d failures" % failures)
 	quit(1 if failures else 0)
@@ -98,3 +103,172 @@ func _check_gold_round_trip(store: RefCounted, source: RefCounted, amount: int) 
 	store.load_into(restored)
 	check(restored.money == amount, "Wallet Gold survives loading without truncation")
 	check(restored.facilities.alley.gold == amount, "Unclaimed facility Gold survives loading")
+
+
+func _check_quest_recovery(store: RefCounted, path: String) -> void:
+	var save := ConfigFile.new()
+	for pair in [
+		["money", 1904], ["water_count", 10], ["green_tea_count", 10], ["ion_count", 5],
+		["ion_unlocked", true], ["cans", 5], ["quest_reward_claimed", true],
+		["can_quest_reward_claimed", true], ["facilities", {"alley": {"trash_owned": true}}],
+	]:
+		save.set_value("progress", pair[0], pair[1])
+	save.save(path)
+	var state: RefCounted = SESSION.new()
+	store.load_into(state)
+	check(state.purchasable_drinks().is_empty(), "The real, previously stuck draw pool is empty")
+	check(state.legacy_quests and state.stats.partial, "Old saves keep legacy quests and history")
+	check(state.stats.spent_cans == 20, "Old known material expenditures are preserved")
+	check(state.quest_ids().has("rescue_can") and state.quest_status("rescue_can").reward == 3,
+		"Only the exact shortfall to the least expensive productive unlock is offered")
+	state.facilities.alley.auto_owned = true
+	check(not state.claim_quest("rescue_can"), "Active production can replenish cans")
+	state.facilities.alley.auto_owned = false
+	state.facilities.alley.drops = [{"id": 1, "amount": 3, "remaining": 5.0}]
+	check(not state.claim_quest("rescue_can"), "Existing collectible cans take priority")
+	state.facilities.alley.drops.clear()
+	state.legacy_quests = false
+	state.tutorial_step = 1
+	check(not state.claim_quest("rescue_can"), "The pending tutorial reward takes priority")
+	state.tutorial_step = 3
+	check(state.quest_status("rescue_can").ready, "New saves can also recover after the tutorial")
+	state.legacy_quests = true
+	check(state.claim_quest("rescue_can") and state.cans == 8, "A stuck player can recover")
+	check(not state.claim_quest("rescue_can"), "Recovery cannot duplicate the payout")
+	store.write(state)
+	store.load_into(state)
+	check(not state.claim_quest("rescue_can") and state.unlock(4) and state.purchase(),
+		"Recovered save can pay for a new drink and resume purchasing")
+
+
+func _check_tutorial_and_stats(store: RefCounted) -> void:
+	var state: RefCounted = SESSION.new()
+	while state.money == 0:
+		state.search()
+	var earned: int = state.money
+	check(not state.claim_quest("first_purchase"), "Unavailable steps cannot pay out early")
+	check(state.claim_quest("first_coin") and state.money == 100, "Top-up stops at entry price")
+	check(state.stats.gold_search == earned and state.stats.gold_quest == 100 - earned,
+		"Search and the actual quest top-up have separate sources")
+	check(state.purchase() and state.claim_quest("first_purchase") and state.cans == 5,
+		"The paid purchase and material reward grant enough for the first unlock")
+	check(state.unlock(2) and state.claim_quest("first_unlock"), "Unlock completes the tutorial")
+	check(state.cans == 0 and state.collected_cans() == 5 and state.stats.spent_cans == 5,
+		"Spent materials remain in the acquisition total")
+	check(state.stats.spent_products == 100 and not state.claim_quest("first_unlock"),
+		"Only successful payments and claims count")
+	state.advance(2.0, false)
+	state.facilities.alley.gold = 20
+	state.collect_facility_gold(10)
+	store.write(state)
+	store.load_into(state)
+	check(state.stats.play_seconds == 2.0 and not state.stats.partial,
+		"A new run keeps its complete history through reload")
+	check(state.stats.gold_facility == 10 and state.collect_facility_gold() == 10
+			and state.stats.gold_facility == 20,
+		"A restored pending payout enters statistics once at collection")
+
+
+func _check_early_progress_and_ending(store: RefCounted, path: String) -> void:
+	var state: RefCounted = SESSION.new()
+	state.money = 100
+	state.cans = 5
+	check(state.unlock(2) and state.purchase(), "Actions can precede their tutorial steps")
+	while state.stats.search_wins == 0:
+		state.search()
+	var wallet: int = state.money
+	check(state.claim_quest("first_coin") and state.money == wallet,
+		"A purchase completed before claiming the tutorial bypasses the top-up")
+	check(state.claim_quest("first_purchase") and state.claim_quest("first_unlock"),
+		"Earlier purchases and unlocks satisfy their own steps")
+	check(not state.acknowledge_parking(), "Announcement cannot be consumed before collection")
+	state._apply_drink(7)
+	store.write(state)
+	store.load_into(state)
+	check(state.parking_unlocked() and state.acknowledge_parking(),
+		"Saving before acknowledging the ending preserves the pending announcement")
+	store.write(state)
+	store.load_into(state)
+	check(not state.acknowledge_parking(), "Acknowledgement survives loading")
+	var previous := ConfigFile.new()
+	previous.load(path)
+	previous.erase_section_key("progress", "parking_acknowledged")
+	previous.save(path)
+	store.load_into(state)
+	check(state.parking_acknowledged, "Old completed saves do not replay the ending")
+
+
+func _check_practice_opportunities(store: RefCounted) -> void:
+	var state: RefCounted = SESSION.new()
+	state.tutorial_step = 3
+	state.start_search_fever()
+	var instruction: String = state.practice_hint()
+	check(not instruction.is_empty(), "Search fever offers practice while it is possible")
+	state.advance(state.search_fever_remaining, false)
+	check(state.practice_hint().is_empty(), "Expired fever hides its practice")
+	state.start_search_fever()
+	check(state.practice_hint() == instruction, "A missed practice returns in the next fever")
+	for i in state.clicks_required():
+		state.search()
+	check(state.practice_hint().is_empty(), "One completed search is enough for fever practice")
+	state.advance(state.search_fever_remaining, false)
+	state.start_punch_fever()
+	check(not state.practice_hint().is_empty(), "Punch practice appears with the right target")
+	state.punch()
+	check(state.practice_hint().is_empty() and state.stats.punch_hits == 1,
+		"One real hit, including a miss, completes the punch practice")
+	store.write(state)
+	store.load_into(state)
+	state.start_search_fever()
+	state.start_punch_fever()
+	check(state.practice_hint().is_empty(), "Completed practices stay complete after a reload")
+
+
+func _check_legacy_practices(store: RefCounted, path: String) -> void:
+	var old := ConfigFile.new()
+	old.set_value("progress", "quest_reward_claimed", true)
+	old.set_value("progress", "water_count", 1)
+	old.set_value("progress", "money", 300)
+	old.set_value("progress", "cans", 20)
+	old.set_value("progress", "facilities", {"alley": {
+		"auto_owned": true, "production": 1, "collected_cans": 3,
+		"drops": [{"id": 4, "amount": 1, "remaining": 8.0}], "next_drop_id": 4,
+	}})
+	old.save(path)
+	var state: RefCounted = SESSION.new()
+	store.load_into(state)
+	state.start_search_fever()
+	check(state.practice_hint().is_empty(), "Legacy tutorial rewards retain precedence")
+	check(state.claim_quest("can"), "The old material quest can still be claimed")
+	check(not state.practice_hint().is_empty(), "Unrecorded fever practice returns at a real fever")
+	state.advance(state.search_fever_remaining, false)
+	check(state.practice_hint().is_empty(), "Established upgrades and pickups are not replayed")
+	check(state.stats.manual_cans == 3, "Collection without a trash bin proves manual pickup")
+	check(state.practice_hint("auto_upgrade").is_empty(), "Owned upgrade levels are proof")
+	check(not state.practice_hint("purchase").is_empty(), "Only the unowned bin is taught")
+	check(state.purchase_facility("trash"), "The legacy player can install the bin")
+	check(state.practice_hint("purchase").is_empty(), "Installed facilities are never requested")
+	store.write(state)
+	store.load_into(state)
+	check(state.practice_hint().is_empty(), "Prior knowledge survives buying the second facility")
+	state.start_punch_fever()
+	check(not state.practice_hint().is_empty(), "An old save can practice its first unrecorded hit")
+	state.punch()
+	check(state.practice_hint().is_empty(), "A real punch completes the legacy opportunity")
+	var facility: Dictionary = old.get_value("progress", "facilities").alley
+	facility.trash_owned = true
+	old.set_value("progress", "can_quest_reward_claimed", true)
+	old.set_value("progress", "facilities", {"alley": facility})
+	old.save(path)
+	state = SESSION.new()
+	store.load_into(state)
+	check(state.stats.manual_cans == 0 and state.stats.auto_cans == 0 and
+			state.practice_hint() == "바닥의 빈캔을 주우세요",
+		"Ambiguous old collection is not attributed and a real drop offers pickup practice")
+	facility.drops = []
+	facility.next_drop_id = 0
+	old.set_value("progress", "facilities", {"alley": facility})
+	old.save(path)
+	store.load_into(state)
+	check(state.stats.auto_cans == 3 and state.practice_hint().is_empty(),
+		"An explicit zero spawned drops identifies prior auto-collection")

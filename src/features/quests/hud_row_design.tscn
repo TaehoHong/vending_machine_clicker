@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/shared/ui/icons/gold_icon.tscn" id="gold"]
-[ext_resource type="Texture2D" path="res://src/shared/ui/icons/can_icon.svg" id="can"]
 [ext_resource type="Texture2D" path="res://src/shared/ui/icons/hud_buttons/frames/136x56_normal.svg" id="frame"]
 [ext_resource type="Theme" path="res://src/shared/ui/themes/play_theme.tres" id="theme"]
 
@@ -24,19 +23,6 @@ metadata/penpot_name = "Surface / Cream"
 position = Vector2(8, 10)
 scale = Vector2(0.9230769, 0.9230769)
 metadata/penpot_name = "Goal / Gold"
-
-[node name="Can" parent="." type="TextureRect"]
-visible = false
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 32.0
-offset_bottom = 36.0
-mouse_filter = 2
-texture_filter = 1
-texture = ExtResource("can")
-expand_mode = 1
-stretch_mode = 5
-metadata/penpot_name = "Goal / Can"
 
 [node name="Goal" parent="." type="Label"]
 offset_left = 40.0

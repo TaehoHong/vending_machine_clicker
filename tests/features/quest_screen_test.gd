@@ -20,24 +20,26 @@ func _initialize() -> void:
 func run_checks() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1152, 648)
-	var game = FIXTURE.create_game(root)
+	await _check_onboarding()
+	await _check_recovery()
+	var previous = FIXTURE.SESSION.new()
+	previous.legacy_quests = true
+	var game = FIXTURE.create_game(root, previous)
 	await process_frame
 	var hud = game.get_node("QuestHud")
-	var coin_row := DESIGN.shape(hud, "Quest / Coin")
-	var can_row := DESIGN.shape(hud, "Quest / Can")
+	var row := DESIGN.shape(hud, "Quest / HUD Row")
 	check(not game.has_node("QuestToast"), "The central achievement card is removed")
-	check(hud.current_id == "coin" and coin_row.is_visible_in_tree(),
+	check(hud.current_id == "coin" and row.is_visible_in_tree(),
 		"The first unclaimed quest is displayed on entry")
-	check(not can_row.is_visible_in_tree(), "Later quests are hidden")
-	check(DESIGN.shape(coin_row, "Text / Count").text == "0/10",
+	check(DESIGN.shape(row, "Text / Count").text == "0/10",
 		"The current quest displays its progress")
 	game.session.facilities.alley.collected_cans = 5
 	game.session.cans = 5
 	game._refresh_ui()
 	check(game.session.collected_cans() == 5, "Facility cans count once towards the quest")
-	check(game.session.quest_status("can").ready and not can_row.is_visible_in_tree(),
+	check(game.session.quest_status("can").ready and hud.current_id == "coin",
 		"Background accumulation does not reveal a later ready quest")
-	check(hud.actions["can"].disabled, "A hidden quest has no active claim button")
+	check(hud.claim_button.disabled, "A later ready goal cannot activate the current button")
 	game._claim_quest("can")
 	check(game.session.money == 0 and not game.session.can_quest_reward_claimed,
 		"The Play claim boundary rejects a later quest even when it is ready")
@@ -46,7 +48,7 @@ func run_checks() -> void:
 	game.session.quest_clicks = 10
 	game._refresh_ui()
 	game._process(21.0)
-	check(hud.actions["coin"].is_visible_in_tree() and not game.has_node("QuestToast"),
+	check(hud.claim_button.is_visible_in_tree() and not game.has_node("QuestToast"),
 		"A ready quest remains claimable without a timed achievement card")
 	game._on_ability_button_pressed()
 	game._claim_quest("coin")
@@ -63,16 +65,17 @@ func run_checks() -> void:
 	await press_escape()
 	check(game.pause_menu.overlay.visible, "Escape opens pause directly")
 	await press_escape()
-	await tap(hud.actions["coin"].get_global_rect().get_center())
+	await tap(hud.claim_button.get_global_rect().get_center())
 	check(game.session.money == 5000 and game.session.quest_reward_claimed,
 		"The first quest pays its reward exactly once")
-	check(hud.current_id == "can" and can_row.is_visible_in_tree(),
+	check(hud.current_id == "can" and row.is_visible_in_tree(),
 		"Claiming advances immediately to the next quest")
-	check(not coin_row.is_visible_in_tree() and can_row.position == Vector2.ZERO,
+	var next_title: String = game.tr(game.session.quest_status("can").title)
+	check(row.position == Vector2.ZERO and row.get_node("Goal").text == next_title,
 		"The next quest replaces the previous one in the same single row")
-	check(not hud.actions["can"].disabled,
+	check(not hud.claim_button.disabled,
 		"Previously accumulated progress is immediately claimable on its turn")
-	hud.actions["coin"].pressed.emit()
+	game._claim_quest("coin")
 	check(game.session.money == 5000, "A stale claim from the previous row cannot pay again")
 	var restored = FIXTURE.SESSION.new()
 	FIXTURE.store_for(game).load_into(restored)
@@ -126,21 +129,23 @@ func run_checks() -> void:
 	var preferences := root.get_node("Preferences")
 	var reduced_before: bool = preferences.values.reduce_motion
 	preferences.values.reduce_motion = true
-	await tap(hud.actions["can"].get_global_rect().get_center())
+	await tap(hud.claim_button.get_global_rect().get_center())
 	_check_reduced_reward_effect(game)
 	preferences.values.reduce_motion = reduced_before
 	check(game.session.money == final_reward_balance and game.session.can_quest_reward_claimed,
 		"The second quest pays its own reward")
-	check(not hud.visible and hud.current_id.is_empty(),
-		"The HUD disappears when all quests have been claimed")
+	check(hud.current_id.is_empty() and not hud.claim_button.is_visible_in_tree(),
+		"Completed goals no longer show any claim action")
+	check(hud.visible == not game.session.practice_hint().is_empty(),
+		"Only a currently available practice can keep the completed HUD visible")
 	game._claim_quest("can")
 	check(game.session.money == final_reward_balance, "Completed quests cannot be claimed twice")
 	FIXTURE.store_for(game).load_into(restored)
 	check(not restored.claim_quest("can") and restored.money == final_reward_balance,
 		"Reloading cannot repay a completed quest")
 	var completed = FIXTURE.create_game(root, restored)
-	check(not completed.get_node("QuestHud").visible,
-		"Completed saves keep the quest HUD hidden on entry")
+	check(completed.get_node("QuestHud").current_id.is_empty(),
+		"Completed saves do not reopen a paid goal on entry")
 	var completed_path: String = FIXTURE.store_for(completed).path
 	completed.free()
 	DirAccess.remove_absolute(completed_path)
@@ -148,6 +153,7 @@ func run_checks() -> void:
 	game.free()
 	DirAccess.remove_absolute(path)
 	var legacy = FIXTURE.SESSION.new()
+	legacy.legacy_quests = true
 	legacy.can_quest_reward_claimed = true
 	legacy.quest_clicks = 10
 	var legacy_game = FIXTURE.create_game(root, legacy)
@@ -162,6 +168,82 @@ func run_checks() -> void:
 	await create_timer(0.15).timeout
 	print("Sequential quest HUD checks: %d failures" % failures)
 	quit(1 if failures else 0)
+
+
+func _check_onboarding() -> void:
+	var game = FIXTURE.create_game(root)
+	var hud = game.get_node("QuestHud")
+	check(hud.current_id == "first_coin", "A new game shows its first search goal")
+	if hud.current_id != "first_coin":
+		game.free()
+		return
+	while game.session.quest_clicks == 0:
+		game.session.search()
+	game._refresh_ui()
+	await tap(hud.claim_button.get_global_rect().get_center())
+	check(game.session.money >= 100 and hud.current_id == "first_purchase",
+		"The first discovery leads directly to a playable first purchase")
+	var prior_bonus: int = game.session.coin_bonus()
+	game._on_shop_button_pressed()
+	var gained: int = game.session.coin_bonus() - prior_bonus
+	var drink_name: String = game.tr(game.session.DRINK_DATA[game.session.last_drink].name)
+	var cans_before: int = game.session.cans
+	await tap(hud.claim_button.get_global_rect().get_center())
+	check(game.session.cans == cans_before + 4 and hud.current_id == "first_unlock",
+		"The purchase goal pays cans and shows the first unlock")
+	var fx: Control
+	var can_counter := DESIGN.shape(game.get_node("Design"), "Icon / 빈캔 / 원본 연결")
+	for node in game.get_children():
+		if node.get_script() == EFFECT and node.destination == can_counter:
+			fx = node
+			break
+	check(fx != null and fx.get_node("RewardAmount").text == "+4",
+		"Four reward cans fly to the can counter with their actual amount")
+	game._on_ability_button_pressed()
+	game._on_unlock_drink_requested(2)
+	game._on_info_close_pressed()
+	var before: int = game.session.money
+	await tap(hud.claim_button.get_global_rect().get_center())
+	check(game.session.money == before + 75 and hud.current_id.is_empty(),
+		"An independent drink unlock finishes the tutorial and pays once")
+	# 성장 실습은 다음 실제 수색까지 계속 보이고 클릭을 가로채지 않는다.
+	check(hud.visible and hud.claim_button.disabled, "A practice hint has no claim action")
+	check(gained > 0 and hud.goal.text == game.tr("%s · 발견 골드 +%d · 다시 수색") % [drink_name, gained],
+		"The practice names the purchased drink and the actual increase in search gold")
+	await FIXTURE.wait_for_purchase_effects(game)
+	var path: String = FIXTURE.store_for(game).path
+	game.free()
+	DirAccess.remove_absolute(path)
+
+
+func _check_recovery() -> void:
+	var legacy = FIXTURE.SESSION.new()
+	legacy.legacy_quests = true
+	legacy.quest_reward_claimed = true
+	legacy.can_quest_reward_claimed = true
+	legacy.water_count = 10
+	legacy.green_tea_count = 10
+	legacy.ion_unlocked = true
+	legacy.ion_count = 5
+	legacy.cans = 5
+	legacy.facilities.alley.trash_owned = true
+	var game = FIXTURE.create_game(root, legacy)
+	var hud = game.get_node("QuestHud")
+	check(hud.current_id == "rescue_can" and hud.claim_button.is_visible_in_tree(),
+		"Even a finished legacy HUD offers recovery when the drink pool is exhausted")
+	await tap(hud.claim_button.get_global_rect().get_center())
+	check(game.session.cans == 8 and hud.current_id.is_empty()
+		and not hud.claim_button.is_visible_in_tree(),
+		"One recovery claim restores exactly enough cans and closes the offer")
+	game._claim_quest("rescue_can")
+	check(game.session.cans == 8, "A repeated recovery input cannot duplicate the shortfall")
+	game._on_ability_button_pressed()
+	game._on_unlock_drink_requested(4)
+	check(game.session.purchasable_drinks().has(4),
+		"The recovered cans reopen a real purchase route through the normal ability screen")
+	var path: String = FIXTURE.store_for(game).path
+	game.free()
+	DirAccess.remove_absolute(path)
 
 
 func _check_reward_effect(game: Control) -> void:

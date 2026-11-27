@@ -6,6 +6,22 @@ var click_stack: int = 0
 var quest_clicks: int = 0
 var quest_reward_claimed: bool = false
 var can_quest_reward_claimed: bool = false
+var legacy_quests: bool = false
+var tutorial_step: int = 0
+var bonus_search_practiced: bool = false
+var fever_search_practiced: bool = false
+var parking_acknowledged: bool = false
+# 옛 저장에 현재 보유량만 남은 재료도 소비 후 누적 수량에서 빠지지 않게 한다.
+var earlier_cans: int = 0
+const INITIAL_STATS: Dictionary = {
+	"partial": false, "play_seconds": 0.0,
+	"gold_search": 0, "gold_punch": 0, "gold_quest": 0, "gold_facility": 0,
+	"spent_products": 0, "spent_upgrades": 0,
+	"search_clicks": 0, "search_results": 0, "search_wins": 0, "search_best": 0,
+	"punch_hits": 0, "punch_wins": 0, "punch_best": 0,
+	"manual_cans": 0, "auto_cans": 0, "spent_cans": 0, "quest_cans": 0,
+}
+var stats: Dictionary = INITIAL_STATS.duplicate()
 var drinks: int = 0
 var purchase_count: int = 0
 var water_count: int = 0

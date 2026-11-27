@@ -4,12 +4,13 @@ extends RefCounted
 static func purchasable_drinks(state: RefCounted) -> Array[int]:
 	var pool: Array[int] = []
 	for index in range(state.DRINK_DATA.size()):
-		if (
-			state.drink_unlocked(index)
-			and (index in [6, 14] or not enhancement_complete(state, index))
-		):
+		if state.drink_unlocked(index) and drawable_after_unlock(state, index):
 			pool.append(index)
 	return pool
+
+
+static func drawable_after_unlock(state: RefCounted, index: int) -> bool:
+	return index in [6, 14] or not enhancement_complete(state, index)
 
 
 static func enhancement_count(state: RefCounted, index: int) -> int:

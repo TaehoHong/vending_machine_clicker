@@ -49,28 +49,39 @@ static func upgrade_price(session: RefCounted, key: String) -> int:
 	return 100 * (1 << int(state(session)[key]))
 
 
-static func purchase(session: RefCounted, kind: String) -> bool:
+static func can_purchase(session: RefCounted, kind: String) -> bool:
 	if not CATALOG.has(kind):
 		return false
-	var data := state(session)
-	if data[kind + "_owned"] or session.cans < CATALOG[kind].cost:
+	return not state(session)[kind + "_owned"] and session.cans >= CATALOG[kind].cost
+
+
+static func purchase(session: RefCounted, kind: String) -> bool:
+	if not can_purchase(session, kind):
 		return false
+	var data := state(session)
 	session.cans -= int(CATALOG[kind].cost)
+	session.stats.spent_cans += int(CATALOG[kind].cost)
 	data[kind + "_unlocked"] = true
 	data[kind + "_owned"] = true
 	return true
 
 
-static func upgrade(session: RefCounted, key: String) -> bool:
+static func can_upgrade(session: RefCounted, key: String) -> bool:
 	if not UPGRADES.has(key):
 		return false
 	var data := state(session)
 	if not data[UPGRADES[key] + "_owned"] or int(data[key]) >= MAX_LEVEL:
 		return false
-	var cost := upgrade_price(session, key)
-	if session.money < cost:
+	return session.money >= upgrade_price(session, key)
+
+
+static func upgrade(session: RefCounted, key: String) -> bool:
+	if not can_upgrade(session, key):
 		return false
+	var data := state(session)
+	var cost := upgrade_price(session, key)
 	session.money -= cost
+	session.stats.spent_upgrades += cost
 	data[key] = int(data[key]) + 1
 	data.remaining = minf(float(data.remaining), cycle(session))
 	return true
@@ -83,6 +94,7 @@ static func collect_gold(session: RefCounted, requested_amount: int = -1) -> int
 	)
 	data.gold = int(data.gold) - amount
 	session.money += amount
+	session.stats.gold_facility += amount
 	return amount
 
 
@@ -94,6 +106,7 @@ static func collect_item(session: RefCounted, id: int) -> int:
 		var amount: int = drop.amount
 		data.drops.erase(drop)
 		session.cans += amount
+		session.stats.manual_cans += amount
 		data.collected_cans = int(data.collected_cans) + amount
 		return amount
 	return 0
@@ -126,6 +139,7 @@ static func advance(session: RefCounted, delta: float) -> Dictionary:
 			var collected := mini(amount, collection_capacity(session))
 			amount -= collected
 			session.cans += collected
+			session.stats.auto_cans += collected
 			data.collected_cans = int(data.collected_cans) + collected
 			result.collected += collected
 		if amount > 0:

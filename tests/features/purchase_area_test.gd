@@ -69,7 +69,7 @@ func run_checks() -> void:
 	assert(quest_hud.position.is_equal_approx(
 		design.position + Vector2(832, 16) * design.scale
 	), "Permanent quests keep their upper-right margin after resizing")
-	assert(game.DESIGN.shape(quest_hud, "Quest / Coin").visible)
+	assert(quest_hud.visible and quest_hud.current_id == "first_coin")
 	game.session.money = 15550
 	game._refresh_ui()
 	var hover := InputEventMouseMotion.new()

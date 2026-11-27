@@ -15,6 +15,7 @@ const DRINK_DATA = preload("res://src/data/drink_catalog.gd").DATA
 const ECONOMY = preload("res://src/game/economy/economy_rules.gd")
 const DRINKS = preload("res://src/game/progression/drink_rules.gd")
 const FACILITIES = preload("res://src/game/automation/facility_rules.gd")
+const QUESTS = preload("res://src/game/progression/quest_rules.gd")
 const SEARCH = preload("res://src/game/search/search_rules.gd")
 
 
@@ -63,6 +64,13 @@ func parking_unlocked() -> bool:
 	return drink_count(7) > 0
 
 
+func acknowledge_parking() -> bool:
+	if parking_acknowledged or not parking_unlocked():
+		return false
+	parking_acknowledged = true
+	return true
+
+
 func calculate_reward(base_amount: int) -> int:
 	return ECONOMY.calculate_reward(self, base_amount)
 
@@ -73,6 +81,7 @@ func purchasable_drinks() -> Array[int]:
 
 func collected_cans() -> int:
 	var lifetime: int = drinks + int(FACILITIES.state(self).collected_cans)
+	lifetime += earlier_cans + int(stats.quest_cans)
 	return maxi(DRINKS.collected_cans(self), lifetime)
 
 
@@ -139,6 +148,7 @@ func purchase() -> bool:
 	if selected < 0 or selected >= DRINK_DATA.size():
 		return false
 	money -= price
+	stats.spent_products += price
 	purchase_count += 1
 	last_drink = selected
 	_apply_drink(last_drink)
@@ -147,17 +157,34 @@ func purchase() -> bool:
 
 
 func search() -> int:
+	stats.search_clicks += 1
 	click_stack = mini(click_stack + (2 if _roll_double_click() else 1), clicks_required())
 	if click_stack < clicks_required():
 		return -1
 	click_stack = 0
-	return _discover_coin(1)
+	stats.search_results += 1
+	if search_fever_remaining > 0:
+		fever_search_practiced = true
+	var earned := _discover_coin(1)
+	if earned > 0:
+		stats.gold_search += earned
+		stats.search_wins += 1
+		stats.search_best = maxi(stats.search_best, earned)
+		if coin_bonus() > 0:
+			bonus_search_practiced = true
+	return earned
 
 
 func punch() -> int:
 	if punch_fever_remaining <= 0:
 		return -1
-	return _discover_coin(3)
+	stats.punch_hits += 1
+	var earned := _discover_coin(3)
+	if earned > 0:
+		stats.gold_punch += earned
+		stats.punch_wins += 1
+		stats.punch_best = maxi(stats.punch_best, earned)
+	return earned
 
 
 func _discover_coin(multiplier: int) -> int:
@@ -178,6 +205,7 @@ func unlock(index: int) -> bool:
 	if cans < data.cost:
 		return false
 	cans -= data.cost
+	stats.spent_cans += int(data.cost)
 	if index == 2:
 		ion_unlocked = true
 	else:
@@ -185,33 +213,20 @@ func unlock(index: int) -> bool:
 	return true
 
 
+func quest_ids() -> Array[String]:
+	return QUESTS.ids(self)
+
+
 func quest_status(quest_id: String) -> Dictionary:
-	if not QUEST_IDS.has(quest_id):
-		return {}
-	var is_can := quest_id == "can"
-	var target: int = CAN_QUEST_TARGET if is_can else QUEST_TARGET
-	var progress: int = mini(collected_cans() if is_can else quest_clicks, target)
-	var claimed: bool = can_quest_reward_claimed if is_can else quest_reward_claimed
-	return {
-		"id": quest_id,
-		"title": "빈캔 %d개 모으기" % target if is_can else "동전 %d번 발견하기" % target,
-		"kind": "빈캔 수집" if is_can else "동전 수집",
-		"progress": progress, "target": target,
-		"reward": CAN_QUEST_REWARD if is_can else QUEST_REWARD,
-		"claimed": claimed, "ready": not claimed and progress >= target,
-	}
+	return QUESTS.status(self, quest_id)
 
 
 func claim_quest(quest_id: String) -> bool:
-	var quest := quest_status(quest_id)
-	if quest.is_empty() or not quest.ready:
-		return false
-	if quest_id == "coin":
-		quest_reward_claimed = true
-	else:
-		can_quest_reward_claimed = true
-	money += int(quest.reward)
-	return true
+	return QUESTS.claim(self, quest_id)
+
+
+func practice_hint(context: String = "world") -> String:
+	return QUESTS.practice_hint(self, context)
 
 
 func start_search_fever(count: int = 1) -> void:
@@ -256,6 +271,8 @@ func _flush_fever_queue() -> void:
 
 
 func advance(delta: float, blocked: bool) -> void:
+	# Play 정지 시에는 이 메서드를 호출하지 않는다. 시설이 작동하는 정보창 시간은 포함한다.
+	stats.play_seconds += maxf(0.0, delta)
 	if blocked:
 		return
 	_flush_fever_queue()

@@ -26,7 +26,9 @@ func _initialize() -> void:
 
 
 func run_checks() -> void:
-	var game = FIXTURE.create_game(root, TestGame.new())
+	var session := TestGame.new()
+	session.legacy_quests = true
+	var game = FIXTURE.create_game(root, session)
 	FIXTURE.store_for(game).path = "res://.godot/draw_test_%d.cfg" % Time.get_ticks_usec()
 	game.session.persistence_enabled = true
 	game.session.money = 99

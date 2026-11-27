@@ -39,11 +39,13 @@ func capture(name: String) -> void:
 
 func run_checks() -> void:
 	root.size = Vector2i(1152, 648)
-	var quest_game = FIXTURE.create_game(root)
+	var legacy = FIXTURE.SESSION.new()
+	legacy.legacy_quests = true
+	var quest_game = FIXTURE.create_game(root, legacy)
 	quest_game.session.quest_clicks = 10
 	quest_game._refresh_ui()
 	await process_frame
-	var coin_claim: Button = quest_game.get_node("QuestHud").actions["coin"]
+	var coin_claim: Button = quest_game.get_node("QuestHud").claim_button
 	var quest_frame: Control = coin_claim.get("source_frame")
 	assert(not coin_claim.disabled and quest_frame.visible,
 		"The coin row keeps the original ready frame")
@@ -55,7 +57,7 @@ func run_checks() -> void:
 	quest_game.session.cans = 5
 	quest_game._refresh_ui()
 	await process_frame
-	var can_claim: Button = quest_game.get_node("QuestHud").actions["can"]
+	var can_claim: Button = quest_game.get_node("QuestHud").claim_button
 	quest_frame = can_claim.get("source_frame")
 	assert(not can_claim.disabled and quest_frame.visible,
 		"The next can row keeps the same original ready frame")

@@ -61,6 +61,9 @@ func run_checks() -> void:
 	assert(session.collect_facility_item(id) == 1)
 	assert(session.collect_facility_item(id) == 0)
 	assert(session.cans == 2 and session.drinks == 0 and session.coin_bonus() == 0)
+	assert(session.stats.manual_cans == 1 and session.stats.auto_cans == 1)
+	assert(session.stats.gold_facility == 10 and session.stats.spent_upgrades == 100)
+	assert(session.stats.spent_cans == 25)
 	session.money = 20000
 	for key: String in RULES.UPGRADES:
 		for level in range(5):

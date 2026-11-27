@@ -25,7 +25,9 @@ func capture(name: String) -> void:
 
 
 func run_checks() -> void:
-	var game = FIXTURE.create_game(root)
+	var legacy = FIXTURE.SESSION.new()
+	legacy.legacy_quests = true
+	var game = FIXTURE.create_game(root, legacy)
 	FIXTURE.store_for(game).path = "res://.godot/ability_test_%d.cfg" % Time.get_ticks_usec()
 	check(not game.has_node("ShopPanel"), "Old collection panel removed")
 	game.session.quest_clicks = 10
@@ -98,9 +100,9 @@ func run_checks() -> void:
 			game.session.money == 5100
 			and game.session.cans == 5
 			and game.session.can_quest_reward_claimed
-			and not game.get_node("QuestHud").visible
+			and game.get_node("QuestHud").current_id.is_empty()
 		),
-		"The final quest pays once, keeps cans, and hides the HUD"
+		"The final quest pays once, keeps cans, and closes the last claim"
 	)
 	check(game.feedback_label.text.is_empty(), "Quest completion does not show bottom text")
 	var saved := ConfigFile.new()

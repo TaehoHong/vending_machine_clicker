@@ -53,6 +53,13 @@ func write(state: RefCounted) -> Error:
 		"quest_clicks",
 		"quest_reward_claimed",
 		"can_quest_reward_claimed",
+		"legacy_quests",
+		"tutorial_step",
+		"bonus_search_practiced",
+		"fever_search_practiced",
+		"parking_acknowledged",
+		"earlier_cans",
+		"stats",
 		"drinks",
 		"cans",
 		"machine_level",
@@ -124,6 +131,49 @@ func load_into(state: RefCounted) -> void:
 	if not save.has_section_key("progress", "cans"):
 		state.cans = state.drinks
 
-	state.facilities = FACILITIES.normalize(
-		save.get_value("progress", "facilities", {})
+	var saved_facilities: Variant = save.get_value("progress", "facilities", {})
+	state.facilities = FACILITIES.normalize(saved_facilities)
+	state.legacy_quests = save.get_value("progress", "legacy_quests", true) == true
+	var step: Variant = save.get_value("progress", "tutorial_step", 0)
+	state.tutorial_step = clampi(step, 0, state.QUESTS.TUTORIAL.size()) if step is int else 0
+	state.bonus_search_practiced = (
+		save.get_value("progress", "bonus_search_practiced",
+			state.legacy_quests and state.coin_bonus() > 0) == true
 	)
+	state.fever_search_practiced = (
+		save.get_value("progress", "fever_search_practiced", false) == true
+	)
+	state.parking_acknowledged = state.parking_unlocked() and save.get_value(
+		"progress", "parking_acknowledged", true
+	) == true
+	var history: Variant = save.get_value("progress", "stats", false)
+	state.stats = state.INITIAL_STATS.duplicate()
+	state.stats.partial = not history is Dictionary
+	if history is Dictionary:
+		for key: String in state.INITIAL_STATS:
+			var value: Variant = history.get(key, state.INITIAL_STATS[key])
+			match key:
+				"partial":
+					state.stats.partial = value == true
+				"play_seconds":
+					if (value is float or value is int) and is_finite(float(value)):
+						state.stats.play_seconds = maxf(0.0, float(value))
+				_:
+					if value is int:
+						state.stats[key] = maxi(value, 0)
+	var known: int = state.drinks + int(FACILITIES.state(state).collected_cans)
+	known += int(state.stats.quest_cans)
+	var prior: Variant = save.get_value("progress", "earlier_cans", maxi(0, state.cans - known))
+	state.earlier_cans = maxi(0, prior) if prior is int else 0
+	if not history is Dictionary and save.has_section_key("progress", "cans"):
+		state.stats.spent_cans = maxi(0, known - state.cans)
+	# 쓰레기통을 아직 설치하지 않았다면 이전 시설 수집량은 전부 직접 주운 기록이다.
+	var facility: Dictionary = FACILITIES.state(state)
+	if state.stats.partial and not facility.trash_owned:
+		state.stats.manual_cans = maxi(state.stats.manual_cans, facility.collected_cans)
+	elif state.stats.partial and saved_facilities is Dictionary:
+		# 직접 수령 가능한 드롭 자체가 없었다는 명시적 기록이 남은 경우만 자동으로 분류한다.
+		var original: Variant = saved_facilities.get(FACILITIES.STAGE, {})
+		if (original is Dictionary and original.get("next_drop_id", -1) == 0
+				and facility.drops.is_empty()):
+			state.stats.auto_cans = maxi(state.stats.auto_cans, facility.collected_cans)
