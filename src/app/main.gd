@@ -25,7 +25,7 @@ func _ready() -> void:
 	store = STORE.new(save_path)
 	view = MENU.instantiate()
 	view.start_game_requested.connect(_start_game)
-	view.exit_requested.connect(func() -> void: get_tree().quit())
+	view.exit_requested.connect(_quit_game, CONNECT_ONE_SHOT)
 	add_child(view)
 	view.update_save_status(store.exists(), store.summary() if store.exists() else "")
 
@@ -47,7 +47,7 @@ func _start_game(is_new_game: bool) -> void:
 	view = PLAY.instantiate()
 	view.session = session
 	view.save_requested.connect(_save_game)
-	view.quit_requested.connect(func() -> void: get_tree().quit())
+	view.quit_requested.connect(_quit_game, CONNECT_ONE_SHOT)
 	add_child(view)
 	if is_new_game:
 		view._save_progress()
@@ -55,3 +55,12 @@ func _start_game(is_new_game: bool) -> void:
 
 func _save_game() -> void:
 	view.last_save_error = store.write(session)
+
+
+func _quit_game() -> void:
+	get_viewport().gui_disable_input = true
+	background_music.stop()
+	view.queue_free()
+	# 믹서가 종료 직전까지 재생하던 스트림을 놓을 시간을 준다.
+	await get_tree().create_timer(0.15).timeout
+	get_tree().quit()

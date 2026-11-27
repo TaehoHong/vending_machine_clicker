@@ -4,10 +4,23 @@
 
 ## 확인된 현재 상태
 
-- `project.godot`를 Godot에서 여는 로컬 개발 프로젝트다. Windows D3D12 설정이 있으나 배포 성공 증거는 아니다.
-- `export_presets.cfg`, CI 워크플로, Steamworks App ID·클라우드 경로 설정은 저장소에서 확인되지 않았다. 릴리스 빌드 명령은 아직 선언할 수 없다.
+- Godot 4.7 프로젝트다. `export_presets.cfg`의 Windows x64 프리셋은 실행 파일과 게임 데이터를 ZIP으로 묶는다. macOS Playtest 프리셋은 Intel과 Apple Silicon에서 쓰는 로컬 검수용 앱을 만든다.
+- CI 워크플로와 Steamworks App ID·클라우드 경로는 아직 설정되지 않았다.
 - `src/app/main.gd`가 `src/integrations/saves/progress_store.gd`의 새 게임 백업·저장/로드를 조율한다. 기존 `user://backups/`와 `user://progress.cfg`를 유지하고 백업 실패 시 새 게임 진입을 막는다. Steam Cloud 연동과 계정별 저장 격리는 아직 없다.
 - 게임 플레이 분석 수집·서버 작업 스케줄러·모바일 인증 연동은 확인되지 않았다. 현재 자동화 기획을 서버 백그라운드 잡 또는 오프라인 생산 승인으로 확대 해석하지 않는다.
+
+## 로컬 패키지 만들기
+
+Godot 4.7-stable의 편집기에서 내보내기 템플릿 관리자를 열어 Windows x86_64와 ICU Data를 설치한다. Mac 검수 환경에서는 macOS 템플릿도 설치한다. Godot 실행 파일이 PATH에 없으면 아래 `godot`을 실제 경로로 대체한다. [공식 릴리스](https://github.com/godotengine/godot-builds/releases/tag/4.7-stable) · [내보내기 안내](https://docs.godotengine.org/en/4.7/tutorials/export/exporting_projects.html)
+
+```sh
+mkdir -p .godot/exports
+godot --headless --editor --path . --import
+godot --headless --path . --export-release "Windows x64" .godot/exports/BackstreetClicker-Windows-x64.zip
+godot --headless --path . --export-release "macOS Playtest" .godot/exports/BackstreetClicker.app
+```
+
+Windows에서는 ZIP을 풀고 같은 폴더에 있는 `.exe`와 `.pck`를 함께 둔 상태에서 `.exe`를 실행한다. Mac에서는 로컬로 내보낸 `.app`을 연다. macOS 검수본은 ad-hoc 서명한다. 프리셋은 테스트·개발용 데이터와 임시 저장을 제외하며, 게임이 동적으로 불러오는 상품 그림과 번역을 포함한다. Windows 네이티브 실행과 Steam 설치·Cloud 동기화는 해당 환경에서 별도로 검증한다.
 
 ## 저장 경계
 
@@ -17,7 +30,7 @@ PC의 로컬 저장과 Steam Cloud 동기화, 모바일의 별도 계정·저장
 
 | 항목 | 상태 | 후속 확인 |
 | --- | --- | --- |
-| Godot 실행 파일·내보내기 템플릿 | setup gap | 4.7 실행 환경은 이번 검증용 임시 실행 파일로 준비됨; 시스템/PATH 설치와 export 준비는 별도 |
+| Godot 실행 파일·내보내기 템플릿 | 4.7-stable | 빌드할 컴퓨터에 같은 버전의 편집기와 대상 플랫폼 템플릿을 설치한다. |
 | Steamworks·출시 환경 | setup gap | App ID·검증용 환경·배포 권한·저장 경로 설정 |
 | 릴리스·업데이트·롤백 운영 | unresolved-after-asking | 사용자와 운영 담당·배포 절차 확정 |
 | 로그·오류 관측·보존 | unresolved-after-asking | 분석 수집 제외 방침을 유지하며 진단 범위 결정 |
