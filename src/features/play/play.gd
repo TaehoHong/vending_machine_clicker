@@ -51,6 +51,7 @@ var punch_coin_phase: float = 0.0
 
 
 func _ready() -> void:
+	pause_menu.session = session
 	_setup_design()
 	_setup_drink_catalog()
 	pause_menu.escape_requested.connect(_on_escape_requested)

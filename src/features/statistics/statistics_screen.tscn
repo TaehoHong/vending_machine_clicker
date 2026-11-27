@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/features/statistics/statistics_screen.gd" id="script"]
+
+[node name="Statistics" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("script")
+
+[node name="Dimmer" type="Panel" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Canvas" type="Control" parent="."]
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+
+[node name="Sheet" type="Panel" parent="Canvas"]
+offset_left = 64.0
+offset_top = 32.0
+offset_right = 1216.0
+offset_bottom = 688.0
+theme_type_variation = &"MenuPanel"
+
+[node name="Title" type="Label" parent="Canvas/Sheet"]
+offset_left = 32.0
+offset_top = 32.0
+offset_right = 744.0
+offset_bottom = 80.0
+theme_override_font_sizes/font_size = 27
+text = "통계"
+vertical_alignment = 1
+
+[node name="Criteria" type="Button" parent="Canvas/Sheet"]
+offset_left = 876.0
+offset_top = 32.0
+offset_right = 1120.0
+offset_bottom = 80.0
+mouse_default_cursor_shape = 2
+text = "집계 기준"
+
+[node name="Tabs" type="HBoxContainer" parent="Canvas/Sheet"]
+offset_left = 32.0
+offset_top = 96.0
+offset_right = 1120.0
+offset_bottom = 144.0
+theme_override_constants/separation = 16
+
+[node name="Scroll" type="ScrollContainer" parent="Canvas/Sheet"]
+offset_left = 32.0
+offset_top = 164.0
+offset_right = 1120.0
+offset_bottom = 552.0
+focus_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Body" type="VBoxContainer" parent="Canvas/Sheet/Scroll"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="Canvas/Sheet"]
+offset_left = 32.0
+offset_top = 576.0
+offset_right = 236.0
+offset_bottom = 624.0
+mouse_default_cursor_shape = 2
+text = "뒤로"
+
+[node name="Info" type="Panel" parent="Canvas"]
+visible = false
+offset_left = 272.0
+offset_top = 204.0
+offset_right = 1008.0
+offset_bottom = 516.0
+theme_type_variation = &"MenuPanel"
+
+[node name="Title" type="Label" parent="Canvas/Info"]
+offset_left = 32.0
+offset_top = 32.0
+offset_right = 704.0
+offset_bottom = 72.0
+theme_override_font_sizes/font_size = 27
+text = "집계 기준"
+
+[node name="Text" type="Label" parent="Canvas/Info"]
+offset_left = 32.0
+offset_top = 88.0
+offset_right = 704.0
+offset_bottom = 208.0
+theme_type_variation = &"MenuBody"
+autowrap_mode = 3
+
+[node name="Close" type="Button" parent="Canvas/Info"]
+offset_left = 32.0
+offset_top = 232.0
+offset_right = 236.0
+offset_bottom = 280.0
+mouse_default_cursor_shape = 2
+text = "닫기"

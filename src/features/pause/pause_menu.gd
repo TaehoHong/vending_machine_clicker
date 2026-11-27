@@ -5,12 +5,15 @@ signal save_requested
 signal quit_requested
 
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
+var session: RefCounted
 var previous_focus: Control
 var settings: Control
+var statistics: Control
 var status: Label
 var resume_button: Button
 var save_button: Button
 var quit_button: Button
+@onready var statistics_button: Button = $Overlay/Design/Shape2/StatisticsButton
 @onready var overlay: Control = $Overlay
 
 
@@ -20,6 +23,8 @@ func _ready() -> void:
 	save_button = DESIGN.action($Overlay/Design, "저장 / normal", _on_save_pressed)
 	quit_button = DESIGN.action($Overlay/Design, "끝내기 / normal", _on_quit_pressed)
 	DESIGN.action($Overlay/Design, "일시정지 / 설정", _open_settings)
+	preload("res://src/features/statistics/statistics_screen.gd").style_action(statistics_button)
+	statistics_button.pressed.connect(_open_statistics)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -37,9 +42,30 @@ func _open_settings() -> void:
 	settings.open(false)
 
 
+func _open_statistics() -> void:
+	if not is_instance_valid(statistics):
+		statistics = preload("res://src/features/statistics/statistics_screen.tscn").instantiate()
+		$Overlay.add_child(statistics)
+		var dimmer := DESIGN.shape($Overlay/Design, "PauseMenu / Overlay")
+		statistics.get_node("Dimmer").add_theme_stylebox_override(
+			"panel", dimmer.get_theme_stylebox("panel")
+		)
+		statistics.closed.connect(_close_statistics)
+	$Overlay/Design.hide()
+	statistics.open(session)
+
+
+func _close_statistics() -> void:
+	statistics.hide()
+	$Overlay/Design.show()
+	statistics_button.grab_focus()
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		if is_instance_valid(settings) and settings.visible:
+		if is_instance_valid(statistics) and statistics.is_visible_in_tree():
+			statistics.go_back()
+		elif is_instance_valid(settings) and settings.visible:
 			settings.go_back()
 		else:
 			escape_requested.emit()
