@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="52" height="22" viewBox="0 0 52 22" shape-rendering="crispEdges">
+  <g id="steel-plate">
+    <path fill="#46292c" d="M1 2h49v2h2v16h-2v2H3v-2H1z"/>
+    <path fill="#a7a5a0" d="M1 0h47v2h2v16h-2v2H2v-2H0V2h1z"/>
+    <path fill="#c9c8bd" d="M2 1h45v2H4v12H2z"/>
+    <path fill="#777b79" d="M3 17h44V4h2v14h-2v1H3z"/>
+  </g>
+  <g id="embossed-coin">
+    <path fill="#cbc9bc" d="M7 5h6v2h2v7h-2v2H7v-2H5V7h2z"/>
+    <path fill="#626766" d="M7 4h6v2h2v7h-2v2H7v-2H5V6h2z"/>
+    <path fill="#a4a49b" d="M8 6h4v2h1v4h-1v1H8v-1H7V8h1z"/>
+    <path fill="#69706c" d="M9 7h2v5H9z"/>
+  </g>
+  <g id="coin-aperture">
+    <path fill="#d2cfc1" d="M21 2h12v1h2v13h-2v2H21v-1h-2V4h2z"/>
+    <path fill="#575c5c" d="M21 2h11v1h2v12h-2v2H21v-1h-2V4h2z"/>
+    <path fill="#242e32" d="M22 3h9v2h1v9h-1v1h-9v-1h-1V5h1z"/>
+    <path fill="#131a22" d="M25 4h4v10h-4z"/>
+    <path fill="#8d9086" d="M23 4h2v10h-2z"/>
+  </g>
+  <g id="indicator-window">
+    <path fill="#c8c5b7" d="M38 6h8v7h-8z"/>
+    <path fill="#4b5050" d="M38 5h8v7h-8z"/>
+    <path fill="#66695e" d="M40 7h4v3h-4z"/>
+  </g>
+</svg>

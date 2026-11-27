@@ -90,6 +90,8 @@ func run_checks() -> void:
 		for count in range(int(game.session.DRINK_DATA[index].max_enhancements) + 5):
 			game.session._apply_drink(index)
 	game._refresh_ui()
+	check(game.result_overlay.visible, "Collecting the golden drink opens the milestone")
+	game.close_button.pressed.emit()
 	game._on_ability_button_pressed()
 	tree.select_drink(0)
 	var count_display: String = tree.detail_count.text + tree.detail_status.text

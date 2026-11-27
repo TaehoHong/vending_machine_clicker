@@ -53,6 +53,7 @@ var punch_coin_phase: float = 0.0
 func _ready() -> void:
 	pause_menu.session = session
 	_setup_design()
+	$ResultOverlay/Card.add_theme_stylebox_override("panel", get_theme_stylebox("panel", "MenuPanel"))
 	_setup_drink_catalog()
 	pause_menu.escape_requested.connect(_on_escape_requested)
 	$InfoOverlay/Card/SkillTree.close_requested.connect(_on_info_close_pressed)
@@ -74,8 +75,8 @@ func _ready() -> void:
 	move_child(punch_fever_fx, result_overlay.get_index())
 	punch_button = Button.new()
 	punch_button.name = "PunchButton"
-	punch_button.focus_mode = Control.FOCUS_NONE
-	punch_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	punch_button.accessibility_name = tr("자판기 두드리기")
+	punch_button.mouse_default_cursor_shape = Control.CURSOR_CROSS
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		punch_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	add_child(punch_button)
@@ -96,6 +97,7 @@ func _ready() -> void:
 	resized.connect(_position_coin_slot)
 	_setup_facility_world()
 	_setup_quests()
+	$VendingMachine/ControlsArt.bind_controls(shop_button, earn_button, price_label)
 	if session.collect_facility_gold() > 0:
 		_save_progress()
 	_refresh_ui()
@@ -640,16 +642,16 @@ func _on_shop_button_pressed() -> void:
 
 func _purchase_bonus_label(drink_index: int, coin_bonus: int) -> String:
 	if coin_bonus > 0:
-		return "발견 골드 +%d" % coin_bonus
+		return tr("발견 골드 +%d") % coin_bonus
 	if drink_index in [0, 1, 6, 9, 14]:
 		return ""
 	var enhancements: int = session.enhancement_count(drink_index)
 	if session.drink_count(drink_index) > enhancements:
 		return ""
 	if drink_index == 7:
-		return "주차장 해금"
+		return tr("주차장 해금")
 	var data: Dictionary = DRINK_DATA[drink_index]
-	return "%s 강화 %d/%d" % [data.name, enhancements, data.max_enhancements]
+	return tr("%s 강화 %d/%d") % [tr(data.name), enhancements, data.max_enhancements]
 
 
 func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -> void:
@@ -753,26 +755,45 @@ func _setup_drink_catalog() -> void:
 		row.get_node("Rule").text = data.effect
 
 
-func _update_result() -> void:
-	var data: Dictionary = DRINK_DATA[session.last_drink]
-	result_title.text = "%s 획득!" % data.name
+func _update_result(index: int = -1) -> void:
+	if index < 0:
+		index = session.last_drink
+	var data: Dictionary = DRINK_DATA[index]
+	result_title.text = tr("주차장 해금") if index == 7 else tr("%s 획득!") % tr(data.name)
 	result_art.texture = load(data.asset)
 	$ResultOverlay/Card/Margin/Contents/Halo.modulate = Color(data.color)
-	var headline: String = _drink_cumulative_text(session.last_drink)
+	if index == 7:
+		result_effect.text = "[center]%s[/center]" % tr("황금 음료수를 찾았습니다.")
+		return
+	var headline: String = _drink_cumulative_text(index)
 	result_effect.text = (
 		("[center][font_size=21][color=%s]%s[/color][/font_size]\n"
-		+ "[color=#A6B3BF]%s\n빈캔 +1[/color][/center]")
-		% [data.color, headline, data.effect]
+		+ "[color=#A6B3BF]%s\n%s[/color][/center]")
+		% [data.color, headline, tr(data.effect), tr("빈캔 +1")]
 	)
 
 
 func _on_result_close_pressed() -> void:
+	if not result_overlay.visible:
+		return
 	result_overlay.hide()
+	if session.acknowledge_parking():
+		_save_progress()
 	_refresh_ui()
-	shop_button.grab_focus()
+	if shop_button.disabled:
+		earn_button.grab_focus()
+	else:
+		shop_button.grab_focus()
 
 
 func _refresh_ui() -> void:
+	if (session.parking_unlocked() and not session.parking_acknowledged
+		and not session.inserting_coin and not result_overlay.visible
+		and not info_overlay.visible and not is_instance_valid(facilities_screen)
+		and not get_tree().paused):
+		_update_result(7)
+		result_overlay.show()
+		close_button.grab_focus()
 	_refresh_vending_display()
 	money_label.text = AMOUNTS.format_gold(session.money)
 	money_label.tooltip_text = ""
@@ -797,13 +818,19 @@ func _refresh_ui() -> void:
 	)
 	earn_button.disabled = (
 		result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
+		or session.punch_fever_remaining > 0
 	)
 	$Navigation/AbilityButton.disabled = result_overlay.visible
 	shop_button.tooltip_text = ""
+	$VendingMachine/ControlsArt.set_availability(
+		session.money >= price, not shop_button.disabled and session.punch_fever_remaining <= 0,
+		not earn_button.disabled and session.punch_fever_remaining <= 0
+	)
 
 
 func _on_menu_button_pressed() -> void:
-	pause_menu.set_open(true)
+	if not result_overlay.visible:
+		pause_menu.set_open(true)
 
 
 func _setup_quests() -> void:
@@ -853,21 +880,21 @@ func _refresh_skill_tree() -> void:
 	for i in range(2, DRINK_DATA.size()):
 		if session.drink_unlocked(i):
 			active.append(i)
-	var summary := (
-		"발견 보너스 +%d Gold\n수색 %d회 · 더블 클릭 %.0f%%\n꽝 %.0f%% · 골드 2배 %.0f%%\n"
-		+ "수색 피버 %.0f초 / 펀치 %.0f초\n황금 %.1f%% · 주차장 %s"
-	)
-	summary = summary % [
-		session.coin_bonus(),
-		session.clicks_required(),
-		session.double_click_chance() * 100,
-		session.miss_chance() * 100,
-		session.double_reward_chance() * 100,
-		session.search_fever_duration(),
-		session.punch_fever_duration(),
-		session.golden_chance() * 100,
-		"해금" if session.parking_unlocked() else "잠김",
-	]
+	var summary := "\n".join([
+		tr("발견 보너스 +%d Gold") % session.coin_bonus(),
+		tr("수색 %d회 · 더블 클릭 %.0f%%") % [
+			session.clicks_required(), session.double_click_chance() * 100
+		],
+		tr("꽝 %.0f%% · 골드 2배 %.0f%%") % [
+			session.miss_chance() * 100, session.double_reward_chance() * 100
+		],
+		tr("수색 피버 %.0f초 / 펀치 %.0f초") % [
+			session.search_fever_duration(), session.punch_fever_duration()
+		],
+		tr("황금 %.1f%% · 주차장 %s") % [
+			session.golden_chance() * 100, tr("해금") if session.parking_unlocked() else tr("잠김")
+		],
+	])
 	$InfoOverlay/Card/SkillTree.update_state(
 		session.cans, active, collected, summary, effects, enhancements
 	)
@@ -877,31 +904,31 @@ func _drink_cumulative_text(index: int) -> String:
 	var text: String = ""
 	match index:
 		0, 1, 9:
-			text = "누적 발견 골드 +%d Gold" % session.drink_coin_bonus(index)
+			text = tr("누적 발견 골드 +%d Gold") % session.drink_coin_bonus(index)
 		2, 4:
-			text = "상위 골드 확률 강화 %d/5" % session.enhancement_count(index)
+			text = tr("상위 골드 확률 강화 %d/5") % session.enhancement_count(index)
 		3:
-			text = "현재 수색 %d회 · 비타민 최대 −2회" % session.clicks_required()
+			text = tr("현재 수색 %d회 · 비타민 최대 −2회") % session.clicks_required()
 		5:
-			text = "펀치 피버 %.0f초" % session.punch_fever_duration()
+			text = tr("펀치 피버 %.0f초") % session.punch_fever_duration()
 		6:
-			text = "획득 시 수색 피버 %.0f초 · 반복 등장" % session.search_fever_duration()
+			text = tr("획득 시 수색 피버 %.0f초 · 반복 등장") % session.search_fever_duration()
 		7:
-			return "주차장 해금 완료 · 추첨 제외" if session.parking_unlocked() else "획득 시 주차장 해금"
+			return tr("주차장 해금 완료 · 추첨 제외") if session.parking_unlocked() else tr("획득 시 주차장 해금")
 		8:
-			text = "클릭 2회 인정 확률 %.0f%%" % (session.double_click_chance() * 100)
+			text = tr("클릭 2회 인정 확률 %.0f%%") % (session.double_click_chance() * 100)
 		10:
-			text = "골드 2배 확률 %.0f%%" % (session.double_reward_chance() * 100)
+			text = tr("골드 2배 확률 %.0f%%") % (session.double_reward_chance() * 100)
 		11:
-			text = "현재 꽝 확률 %.0f%%" % (session.miss_chance() * 100)
+			text = tr("현재 꽝 확률 %.0f%%") % (session.miss_chance() * 100)
 		12:
-			text = "수색 피버 %.0f초" % session.search_fever_duration()
+			text = tr("수색 피버 %.0f초") % session.search_fever_duration()
 		13:
-			text = "황금 등장 확률 %.1f%%" % (session.golden_chance() * 100)
+			text = tr("황금 등장 확률 %.1f%%") % (session.golden_chance() * 100)
 		14:
-			text = "획득 시 펀치 피버 %.0f초 · 반복 등장" % session.punch_fever_duration()
+			text = tr("획득 시 펀치 피버 %.0f초 · 반복 등장") % session.punch_fever_duration()
 	if index not in [6, 14] and session.enhancement_complete(index):
-		text += "\n최대 강화 · 추첨 제외"
+		text += "\n" + tr("최대 강화 · 추첨 제외")
 	return text
 
 func _set_info_layout(skill_mode: bool) -> void:
@@ -942,7 +969,7 @@ func _open_info() -> void:
 	info_overlay.show()
 	_refresh_ui()
 	if $InfoOverlay/Card/SkillTree.visible:
-		return
+		$InfoOverlay/Card/SkillTree.products[0].grab_focus()
 	else:
 		$InfoOverlay/Card/CloseButton.grab_focus()
 
@@ -950,7 +977,8 @@ func _open_info() -> void:
 func _on_info_close_pressed() -> void:
 	info_overlay.hide()
 	_refresh_ui()
-	$Navigation/AbilityButton.grab_focus()
+	if not result_overlay.visible:
+		$Navigation/AbilityButton.grab_focus()
 
 
 func _finish_action(message: String) -> void:
@@ -963,7 +991,7 @@ func _save_progress() -> void:
 	last_save_error = ERR_UNCONFIGURED
 	save_requested.emit()
 	if last_save_error != OK:
-		feedback_label.text += " (저장 실패)"
+		feedback_label.text += " " + tr("(저장 실패)")
 
 
 func _on_pause_save_requested() -> void:
@@ -984,6 +1012,12 @@ func _on_pause_quit_requested() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_ui()
+		if info_overlay.visible:
+			_refresh_skill_tree()
+		if result_overlay.visible:
+			_update_result(7)
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		_save_progress()
 
@@ -998,6 +1032,9 @@ func _exit_tree() -> void:
 
 
 func _on_escape_requested() -> void:
+	if result_overlay.visible and not get_tree().paused:
+		_on_result_close_pressed()
+		return
 	if is_instance_valid(facilities_screen):
 		facilities_screen.go_back()
 		return
@@ -1036,7 +1073,13 @@ func _setup_design() -> void:
 	$MenuButton.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	$Navigation.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	$Navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	DESIGN.action($Design, "UI / 버튼 / 시설", _open_facilities)
+	var facilities_button := DESIGN.action($Design, "UI / 버튼 / 시설", _open_facilities)
+	for entry in [
+		[facilities_button, "시설"], [$MenuButton, "일시정지"], [$Navigation/AbilityButton, "음료와 능력"]
+	]:
+		var button: Button = entry[0]
+		button.accessibility_name = entry[1]
+		button.tooltip_text = entry[1]
 	wallet_tooltip = preload("res://src/features/play/wallet_tooltip_design.tscn").instantiate()
 	wallet_tooltip.name = "WalletTooltip"
 	wallet_tooltip.position = Vector2(16, 68)
@@ -1051,13 +1094,14 @@ func _show_wallet_tooltip() -> void:
 	var caption: Label = DESIGN.shape(wallet_tooltip, "Text / Caption")
 	var amount: Label = DESIGN.shape(wallet_tooltip, "Text / Amount")
 	caption.text = "보유 골드"
-	amount.text = "%s 골드" % AMOUNTS.format_amount(session.money)
+	amount.text = tr("%s 골드") % AMOUNTS.format_amount(session.money)
 	wallet_tooltip.show()
 
 
 func _open_facilities() -> void:
 	if (
-		get_tree().paused or info_overlay.visible or is_instance_valid(facilities_screen)
+		get_tree().paused or result_overlay.visible or info_overlay.visible
+		or is_instance_valid(facilities_screen)
 	):
 		return
 	facilities_screen = preload("res://src/features/facilities/facilities_screen.tscn").instantiate()

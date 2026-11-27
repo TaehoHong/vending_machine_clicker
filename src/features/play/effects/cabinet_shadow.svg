@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="278" height="37" viewBox="0 0 278 37" shape-rendering="crispEdges">
+  <g id="cast-shadow" fill="#3d3642">
+    <path opacity=".19" d="M3 0h241v3h8v4h8v5h7v4h8v4h-2v2h-19v2h-49v2h-54v2H93v-2H62v-2H35v-2H19v-3h-8v-3H4z"/>
+    <path opacity=".18" d="M8 0h235v4h6v4h6v5h4v3h-16v2h-58v2h-73v1H59v-2H32v-3H16v-3H8z"/>
+  </g>
+  <path id="contact" fill="#272634" opacity=".36" d="M9 3h224v5h5v3h-5v2h-61v-2H48v3H17v-2H9z"/>
+</svg>

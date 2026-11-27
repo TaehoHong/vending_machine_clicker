@@ -19,7 +19,7 @@ func set_punch_mode(enabled: bool) -> void:
 	if punch_mode == enabled:
 		return
 	punch_mode = enabled
-	_apply_cursor(FIST_CURSOR if enabled and not get_tree().paused else CURSOR)
+	_update_fist()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,13 +31,9 @@ func _input(event: InputEvent) -> void:
 		if held:
 			press_remaining = MINIMUM_PRESS_TIME
 			rebound_remaining = REBOUND_TIME
-			_apply_cursor(FIST_PRESSED_CURSOR if punch_mode and not get_tree().paused else PRESSED_CURSOR)
+			_apply_cursor(PRESSED_CURSOR)
 
 func _process(delta: float) -> void:
-	if punch_mode and not get_tree().paused:
-		_apply_cursor(FIST_PRESSED_CURSOR if held or press_remaining > 0 else FIST_CURSOR)
-		press_remaining = maxf(0, press_remaining - delta)
-		return
 	if held:
 		_apply_cursor(PRESSED_CURSOR)
 		press_remaining = maxf(0.0, press_remaining - delta)
@@ -53,9 +49,16 @@ func _apply_cursor(texture: Texture2D) -> void:
 	if current_texture == texture:
 		return
 	current_texture = texture
-	# 버튼의 pointing-hand 상태에서도 같은 Penpot 커서를 유지한다.
-	Input.set_custom_mouse_cursor(texture, Input.CURSOR_ARROW, HOTSPOT)
 	Input.set_custom_mouse_cursor(texture, Input.CURSOR_POINTING_HAND, HOTSPOT)
+	_update_fist()
+
+func _update_fist() -> void:
+	# 본체 타격 영역만 이 모양을 요청한다. 배경은 기본 화살표다.
+	if punch_mode:
+		var fist := FIST_PRESSED_CURSOR if current_texture == PRESSED_CURSOR else FIST_CURSOR
+		Input.set_custom_mouse_cursor(fist, Input.CURSOR_CROSS, HOTSPOT)
+	else:
+		Input.set_custom_mouse_cursor(null, Input.CURSOR_CROSS)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
@@ -65,5 +68,5 @@ func _notification(what: int) -> void:
 		_apply_cursor(CURSOR)
 
 func _exit_tree() -> void:
-	Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)
+	Input.set_custom_mouse_cursor(null, Input.CURSOR_CROSS)
 	Input.set_custom_mouse_cursor(null, Input.CURSOR_POINTING_HAND)

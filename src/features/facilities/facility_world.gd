@@ -187,6 +187,8 @@ func refresh() -> void:
 		live.append(id)
 		if not drops.has(id):
 			var item := Button.new()
+			item.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			item.accessibility_name = tr("빈캔 줍기")
 			item.position.x = 859 + (id % 3) * 10
 			item.size = Vector2(28, 44)
 			item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

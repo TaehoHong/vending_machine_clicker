@@ -82,13 +82,15 @@ Penpot의 이전 부분 시안이 존재함을 확인하여 새 화면을 중복
 
 02의 [공통 화면 원본](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&board-id=d5dba295-b31e-8063-8008-e9aba0a1fc94), 요약 내용·상품 내용·[재화·활동 내용](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&board-id=d0a387a9-fccb-808f-8008-e9be2c277388)·메뉴 통계 버튼을 연결 컴포넌트로 편집한다. 청색 패널·Pixel A 프레임·Cafe24/Noto 공유 글자·상품/빈캔 그림을 재사용한다. 상품의 스테이지·분류 선택은 독립적으로 유지하고 자판기별 구매·지출을 함께 표시한다. 현재 콘텐츠인 음료 15종은 견본이며 게임 전체 상품 수가 아니다. 기록이 없는 상품 필터는 비활성으로 표시한다. 집계 기준과 축약 골드의 정확한 금액은 닫을 수 있는 안내창으로 연다.
 
-누적 기록·현재 저장 기준·일시정지 메뉴 진입은 사용자 확정이며 상세 집계 규칙은 Notion과 [PRODUCT](../PRODUCT.md#통계)를 따른다. 화면 숫자는 검수용 예시다. 2026-11-08 원본 내보내기와 새 보기에서 메뉴 진입·세 탭·필터·안내창·뒤로 복귀를 검수했다. 보기 모드의 금액 클릭은 시연용이며 게임에서는 기존 정확 금액 툴팁 규칙을 유지한다. 게임 코드·런타임 에셋은 수정하지 않았다. ESC·키보드 포커스·버튼의 실제 호버/누름과 게임 전체 정지는 게임 적용 시 검증한다.
+누적 기록·현재 저장 기준·일시정지 메뉴 진입은 사용자 확정이며 상세 집계 규칙은 Notion과 [PRODUCT](../PRODUCT.md#통계)를 따른다. 화면 숫자는 검수용 예시다. 2026-11-08 원본 내보내기와 새 보기에서 메뉴 진입·세 탭·필터·안내창·뒤로 복귀를 검수했다. 보기 모드의 금액 클릭은 시연용이며 게임에서는 기존 정확 금액 툴팁 규칙을 유지한다. 게임에서는 일시정지 메뉴에서 통계를 열고 ESC·뒤로로 같은 메뉴에 돌아간다. 실제 데이터와 세 탭은 [통계 씬](../src/features/statistics/statistics_screen.tscn)이 표시한다.
 
 ## 스테이지 2 주차장 시안
 
 주차장 라멘 자판기는 [A안 · 적갈색 개방형 본체](stage-two-parking/terracotta.png)를 채택했다. [주차장 시안 보드](stage-two-parking/concepts.html)에서 첫 진열 2종과 전체 진열 12종을 확인할 수 있다. B안은 비교용이다. 각 [라멘 PNG](stage-two-parking/menu)는 투명 배경이며 자판기 본체와 별도로 편집·배치할 수 있다. 보드의 배치 단위는 1152×648이며 퀘스트·골드 수치는 화면 검토용이다.
 
 ## 미동기화·검수 대기
+
+2026-11-27 연결된 편집기가 없고 지정 파일의 Chrome 편집 링크에서 로그인을 요구했다. 01 기본 플레이·순차 목표·완료 보드와 02 공통 자판기에 새 게임 목표·실습, 구매 가능 LCD와 투입구, 수색 포커스, 황금 음료 완료 카드를 반영하고 저장을 확인해야 한다. 편집 가능한 [결제판](../src/features/play/effects/coin_slot_plate.svg)과 [접지 그림자](../src/features/play/effects/cabinet_shadow.svg), [플레이 씬](../src/features/play/play.tscn), [목표 HUD](../src/features/quests/hud_design.tscn)를 같은 원본 갱신에 사용한다.
 
 채택한 A안 본체는 [02 · 에셋](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181)에, 주차장 배경·상품 시안은 [05 · 향후 에셋·공통 원본](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers)에 반영 대기 중이다. Penpot 연결에 활성 편집 인스턴스가 없어 원격 저장은 확인하지 못했다.
 

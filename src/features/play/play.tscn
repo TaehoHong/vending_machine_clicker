@@ -166,20 +166,20 @@ offset_left = 458.0
 offset_top = 448.0
 offset_right = 688.0
 offset_bottom = 558.0
-focus_mode = 0
 mouse_default_cursor_shape = 2
 accessibility_name = "자판기 밑 수색"
 flat = true
 
 [node name="ResultOverlay" type="ColorRect" parent="." unique_id=181466978]
 visible = false
+z_index = 105
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.043, 0.067, 0.094, 0.84)
+color = Color(0.063, 0.106, 0.161, 0.68)
 
 [node name="Card" type="PanelContainer" parent="ResultOverlay" unique_id=1736512380]
 layout_mode = 0
@@ -187,10 +187,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -284.0
-offset_right = 240.0
-offset_bottom = 284.0
+offset_left = -212.0
+offset_top = -204.0
+offset_right = 212.0
+offset_bottom = 204.0
 
 [node name="Margin" type="MarginContainer" parent="ResultOverlay/Card" unique_id=1000425046]
 layout_mode = 2
@@ -204,68 +204,72 @@ layout_mode = 2
 
 [node name="Heading" type="Label" parent="ResultOverlay/Card/Margin/Contents" unique_id=929756147]
 layout_mode = 0
-offset_right = 416.0
+offset_right = 360.0
 offset_bottom = 22.0
 theme_type_variation = &"AccentLabel"
-theme_override_font_sizes/font_size = 11
-text = "VENDING MACHINE / 100 JPY"
+theme_override_font_sizes/font_size = 16
+text = "첫 골목 완료"
 horizontal_alignment = 1
 
 [node name="DrinkName" type="Label" parent="ResultOverlay/Card/Margin/Contents" unique_id=2086297263]
 layout_mode = 0
-offset_top = 32.0
-offset_right = 416.0
-offset_bottom = 74.0
+offset_top = 27.0
+offset_right = 360.0
+offset_bottom = 72.0
 theme_override_fonts/font = ExtResource("bold")
 theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 
 [node name="Halo" type="TextureRect" parent="ResultOverlay/Card/Margin/Contents" unique_id=1365739602]
 layout_mode = 0
-offset_left = 80.0
-offset_top = 94.0
-offset_right = 336.0
-offset_bottom = 350.0
+offset_left = 100.0
+offset_top = 77.0
+offset_right = 260.0
+offset_bottom = 237.0
 mouse_filter = 2
 texture = ExtResource("halo")
 expand_mode = 1
 
 [node name="DrinkArt" type="TextureRect" parent="ResultOverlay/Card/Margin/Contents" unique_id=1893677845]
 layout_mode = 0
-offset_left = 96.0
-offset_top = 81.0
-offset_right = 320.0
-offset_bottom = 361.0
+offset_left = 116.0
+offset_top = 76.0
+offset_right = 244.0
+offset_bottom = 236.0
 mouse_filter = 2
+texture_filter = 1
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Divider" type="ColorRect" parent="ResultOverlay/Card/Margin/Contents" unique_id=1371830258]
 layout_mode = 0
-offset_top = 370.0
-offset_right = 416.0
-offset_bottom = 371.0
+offset_top = 243.0
+offset_right = 360.0
+offset_bottom = 245.0
 mouse_filter = 2
 color = Color(0.19216, 0.25098, 0.30196, 1)
 
 [node name="Effect" type="RichTextLabel" parent="ResultOverlay/Card/Margin/Contents" unique_id=939182140]
 layout_mode = 0
-offset_top = 388.0
-offset_right = 416.0
-offset_bottom = 472.0
+offset_top = 263.0
+offset_right = 360.0
+offset_bottom = 306.0
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 13
+theme_override_font_sizes/normal_font_size = 19
 bbcode_enabled = true
 scroll_active = false
 
 [node name="CloseButton" type="Button" parent="ResultOverlay/Card/Margin/Contents" unique_id=1989960795]
 layout_mode = 0
-offset_top = 478.0
-offset_right = 416.0
-offset_bottom = 524.0
+offset_left = 52.0
+offset_top = 312.0
+offset_right = 308.0
+offset_bottom = 362.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"PrimaryButton"
-text = "닫기"
+text = "골목에서 계속"
+focus_next = NodePath(".")
+focus_previous = NodePath(".")
 
 [node name="InfoOverlay" type="ColorRect" parent="." unique_id=1754094824]
 visible = false

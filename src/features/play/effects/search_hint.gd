@@ -69,7 +69,7 @@ func _set_showing(value: bool) -> void:
 
 func _update_hand() -> void:
 	var reduced: bool = get_node("/root/Preferences").values.reduce_motion
-	hand.position = Vector2(0, 0.0 if reduced else floorf(sin(elapsed * 4.0) * 3.0))
+	hand.position = Vector2(0, -8.0 if reduced else -8.0 + floorf(sin(elapsed * 4.0) * 3.0))
 	hand.scale = Vector2.ONE
 	hand.rotation = 0.0
 	hand.modulate.a = 0.0 if fever_active else _guide_alpha

@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/features/play/effects/machine_controls_art.gd" id="controls_art"]
+[ext_resource type="Texture2D" path="res://src/features/play/effects/cabinet_shadow.svg" id="contact_shadow"]
+
 [ext_resource type="Texture2D" path="res://assets/penpot/da05d154-084a-817e-8008-d2e39ae48a00.png" id="r1"]
 
 [ext_resource type="Texture2D" path="res://assets/penpot/e81a866fd68f54a3be9e.svg" id="r2"]
@@ -1695,6 +1698,15 @@ offset_bottom = 429.68
 mouse_filter = 2
 metadata/penpot_name = "VendingMachine / 조작부 확대·선반 정렬"
 metadata/penpot_id = "fd28cc9c-8ba4-8092-8008-d2edb5a0780a"
+
+[node name="ContactShadow" type="TextureRect" parent="."]
+offset_left = 30
+offset_top = 383
+offset_right = 308
+offset_bottom = 420
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("contact_shadow")
 
 [node name="Shape2" type="Control" parent="."]
 layout_mode = 0
@@ -6188,3 +6200,10 @@ mouse_filter = 2
 metadata/penpot_name = "Corner"
 metadata/penpot_id = "40ed21e3-4104-8010-8008-d4059fbac56c"
 theme_override_styles/panel = SubResource("s226")
+
+[node name="ControlsArt" type="Control" parent="."]
+offset_right = 365
+offset_bottom = 430
+mouse_filter = 2
+texture_filter = 1
+script = ExtResource("controls_art")
