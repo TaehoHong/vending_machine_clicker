@@ -90,7 +90,7 @@ Penpot의 이전 부분 시안이 존재함을 확인하여 새 화면을 중복
 
 ## 미동기화·검수 대기
 
-2026-11-27 연결된 편집기가 없고 지정 파일의 Chrome 편집 링크에서 로그인을 요구했다. 01 기본 플레이·순차 목표·완료 보드와 02 공통 자판기에 새 게임 목표·실습, 구매 가능 LCD와 투입구, 수색 포커스, 황금 음료 완료 카드를 반영하고 저장을 확인해야 한다. 편집 가능한 [결제판](../src/features/play/effects/coin_slot_plate.svg)과 [접지 그림자](../src/features/play/effects/cabinet_shadow.svg), [플레이 씬](../src/features/play/play.tscn), [목표 HUD](../src/features/quests/hud_design.tscn)를 같은 원본 갱신에 사용한다.
+2026-11-27 연결된 편집기가 없고 지정 파일의 Chrome 편집 링크에서 로그인을 요구했다. 01 기본 플레이·순차 목표·완료 보드와 02 공통 자판기에 새 게임 목표·실습, 구매 가능 LCD와 투입구, 수색 포커스, 황금 음료 완료 카드를 반영하고 저장을 확인해야 한다. 이번에 변경한 01 기본 플레이의 하단 ‘음료’·‘시설’ 버튼과 02 자판기의 선반·결제부도 같은 원본에 반영해야 한다. 로컬에서 [하단 메뉴 원본](../src/features/play/play_design.tscn)과 [자판기 조립 원본](../src/features/play/vending_machine.tscn)을 편집할 수 있다. 편집 가능한 [결제판](../src/features/play/effects/coin_slot_plate.svg)과 [접지 그림자](../src/features/play/effects/cabinet_shadow.svg), [플레이 씬](../src/features/play/play.tscn), [목표 HUD](../src/features/quests/hud_design.tscn)를 같은 원본 갱신에 사용한다.
 
 채택한 A안 본체는 [02 · 에셋](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181)에, 주차장 배경·상품 시안은 [05 · 향후 에셋·공통 원본](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers)에 반영 대기 중이다. Penpot 연결에 활성 편집 인스턴스가 없어 원격 저장은 확인하지 못했다.
 

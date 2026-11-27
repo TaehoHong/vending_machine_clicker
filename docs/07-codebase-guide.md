@@ -81,7 +81,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | 순차 퀘스트 HUD | tests/features/quest_screen_test.gd | 중앙 카드 제거·현재 목표 하나만 노출·뒤 목표 조기 수령 차단·실제 받기 클릭 후 다음 목표 전환·모두 수령 후 숨김·중복/로드 재지급 방지·이전 독립 수령 저장 호환·시설 1회 집계·소비 후 진행 유지·배경 수색/구매/피버 지속·ESC 일시정지·4개 해상도의 배율·골드 낙하/흡입/정리·연출 중 수색 |
 | 음료·해금·표시 | tests/features/drink_screen_test.gd, drink_unlock_screen_test.gd, vending_display_test.gd | 클릭 선택·선택 음료의 상세 그림 전환·무반응 hover·독립 해금·콜라10/에너지15 비용·정확한 차감·강화 완료 후 해금 진열 유지·resize |
 | 수색·연출·피버 | tests/features/search_test.gd, coin_effect_test.gd, search_fever_test.gd, punch_fever_test.gd | 정확한 지급·꽝·이펙트·pause·개수별 누적·순차 전환·펀치 종료 1초 구매 지연 |
-| 배출·구매 영역 | tests/features/drink_dispense_test.gd, purchase_area_test.gd | 입력 영역·구매 중 수색/능력·겹친 동전/음료·ID별 그림·묶음 완료 후 수색→펀치 합산/역순·중복 완료·큰 delta·저장 재진입·획득 알림 없음·반복 부족 알림 순서·pause·저장 재지급 방지 |
+| 배출·구매 영역 | tests/features/drink_dispense_test.gd, purchase_area_test.gd | 가격창·투입부만 결제, 빈 선반·병·배출구 무차감·구매 중 수색/능력·겹친 동전/음료·ID별 그림·묶음 완료 후 수색→펀치 합산/역순·중복 완료·큰 delta·저장 재진입·획득 알림 없음·반복 부족 알림 순서·pause·저장 재지급 방지 |
 | 음료 상한·확률·추첨 | tests/features/expanded_skills_test.gd | cap 경계·초과 기록 저장/로드·정수 확률 합계/구간·황금 빈캔 해금/보장·피버 중복/반복·빈 후보 차감 방지 |
 | 시설·설정 상태 | tests/features/facilities_test.gd, settings_test.gd | 빈캔 단일 구매→골드 강화의 재화·현재/다음 값·단계·비용 즉시 갱신, 부족/최대/수집량 조건→구매창 복귀·본체 무동작·빈캔 별도 클릭과 모달 차단·골드 자동 수령·중첩 연출별 부분 지급·중간 종료 후 반복 로드 중복 방지, 음소거·선택 상태·슬라이더 범위 |
 | 저장 데이터 호환 | tests/integrations/progress_store_test.gd | 정수 키 획득량·독립 플래그·누락 필드·잘못된 타입/범위 정규화 |
