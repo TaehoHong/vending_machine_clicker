@@ -36,6 +36,7 @@ var unlocked_indices: Array[int] = []
 var counts: Dictionary = {}
 var cumulative_effects: Dictionary = {}
 var applied_counts: Dictionary = {}
+var _draw_candidates: Array[int] = []
 var recently_unlocked_index: int = -1
 
 func _ready() -> void:
@@ -221,7 +222,7 @@ func select_drink(index: int) -> void:
 
 func update_state(
 	cans: int, unlocked: Array[int], collected: Dictionary = {}, summary: String = "",
-	effects: Dictionary = {}, enhancements: Dictionary = {}
+	effects: Dictionary = {}, enhancements: Dictionary = {}, candidates: Array[int] = []
 ) -> void:
 	if (
 		selected_index >= 0 and unlocked.has(selected_index)
@@ -233,6 +234,7 @@ func update_state(
 	counts = collected.duplicate()
 	cumulative_effects = effects.duplicate()
 	applied_counts = enhancements.duplicate()
+	_draw_candidates = candidates.duplicate()
 	balance.text = tr("빈캔 %d") % cans
 	summary_label.text = summary
 	_refresh_selection()
@@ -302,6 +304,7 @@ func _refresh_selection() -> void:
 		acquired and int(data.max_enhancements) > 1
 		and int(applied_counts.get(selected_index, 0)) >= int(data.max_enhancements)
 	):
+		detail_status.text = detail_count.text
 		detail_count.text = "MAX · 최대 강화"
 		detail_effect.text = ""
 		detail_rules.text = str(cumulative_effects.get(selected_index, "")).replace(
@@ -309,10 +312,11 @@ func _refresh_selection() -> void:
 		)
 		for label in detail_rule_rows:
 			label.hide()
-		detail_status.text = tr("획득 %d개 · 강화 %d/%d\n능력 유지 · 추첨 제외") % [
-			int(counts.get(selected_index, 0)), int(applied_counts.get(selected_index, 0)),
-			int(data.max_enhancements),
-		]
+		if selected_index not in _draw_candidates:
+			detail_status.text = tr("획득 %d개 · 강화 %d/%d\n능력 유지 · 추첨 제외") % [
+				int(counts.get(selected_index, 0)), int(applied_counts.get(selected_index, 0)),
+				int(data.max_enhancements),
+			]
 	elif selected_index == recently_unlocked_index:
 		detail_count.text = "해금 완료 · 등장 대상"
 		detail_status.text = "이제 구매 결과로 등장합니다"

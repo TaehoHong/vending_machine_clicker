@@ -86,6 +86,7 @@ func run_checks() -> void:
 	await capture("energy_selection")
 	game._on_info_close_pressed()
 	_check_new_rules()
+	_check_golden_only_pool()
 	for index in range(15):
 		for count in range(int(game.session.DRINK_DATA[index].max_enhancements) + 5):
 			game.session._apply_drink(index)
@@ -144,6 +145,23 @@ func run_checks() -> void:
 	DirAccess.remove_absolute(path)
 	print("Expanded skill checks: %d failures" % failures)
 	quit(1 if failures else 0)
+
+
+func _check_golden_only_pool() -> void:
+	var draw := FIXTURE.SESSION.new()
+	draw.water_count = 10
+	draw.green_tea_count = 10
+	check(draw.purchasable_drinks().is_empty(), "Ordinary stock stays exhausted before golden unlock")
+	draw.cans = 40
+	check(draw.unlock(7), "Unlock golden while all stocked drinks are fully upgraded")
+	for normal in [0, 6]:
+		if normal == 6:
+			check(draw.unlock(6), "Cola can join an existing golden draw")
+		check(is_equal_approx(draw.golden_chance(), 0.001), "Cola does not change golden odds")
+		check(draw.DRINKS.draw_for_roll(draw, 0.000999) == 7, "A roll below the displayed odds wins")
+		for roll in [0.001, 0.5, 1.0]:
+			check(draw.DRINKS.draw_for_roll(draw, roll) == normal, "A golden miss gives a normal drink")
+		check(draw.purchasable_drinks().has(normal), "The catalog includes the normal outcome")
 
 
 func _check_new_rules() -> void:

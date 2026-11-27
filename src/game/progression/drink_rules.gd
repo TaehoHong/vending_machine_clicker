@@ -6,6 +6,9 @@ static func purchasable_drinks(state: RefCounted) -> Array[int]:
 	for index in range(state.DRINK_DATA.size()):
 		if state.drink_unlocked(index) and drawable_after_unlock(state, index):
 			pool.append(index)
+	# 황금만 남은 저장에서도 일반 당첨 구간에는 기본 생수를 배출한다.
+	if pool == [7] and golden_chance(state) < 1.0:
+		pool.append(0)
 	return pool
 
 
@@ -44,9 +47,7 @@ static func draw_for_roll(state: RefCounted, roll: float) -> int:
 	if chance > 0.0 and (chance >= 1.0 or roll < chance):
 		return 7
 	pool.erase(7)
-	if pool.is_empty():
-		return 7
-	var normal_roll: float = (roll - chance) / (1.0 - chance) if chance < 1.0 else 0.0
+	var normal_roll: float = (roll - chance) / (1.0 - chance)
 	var slot: int = clampi(floori(normal_roll * pool.size()), 0, pool.size() - 1)
 	return pool[slot]
 

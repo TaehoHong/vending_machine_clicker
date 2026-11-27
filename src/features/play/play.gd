@@ -773,7 +773,7 @@ func _update_result(index: int = -1) -> void:
 	if index == 7:
 		result_effect.text = "[center]%s[/center]" % tr("황금 음료수를 찾았습니다.")
 		return
-	var headline: String = _drink_cumulative_text(index)
+	var headline: String = _drink_cumulative_text(index, session.purchasable_drinks())
 	result_effect.text = (
 		("[center][font_size=21][color=%s]%s[/color][/font_size]\n"
 		+ "[color=#A6B3BF]%s\n%s[/color][/center]")
@@ -878,12 +878,13 @@ func _on_skill_button_pressed() -> void:
 
 func _refresh_skill_tree() -> void:
 	var active: Array[int] = []
+	var candidates := session.purchasable_drinks()
 	var collected: Dictionary = {}
 	var effects: Dictionary = {}
 	var enhancements: Dictionary = {}
 	for i in range(DRINK_DATA.size()):
 		collected[i] = session.drink_count(i)
-		effects[i] = _drink_cumulative_text(i)
+		effects[i] = _drink_cumulative_text(i, candidates)
 		enhancements[i] = session.enhancement_count(i)
 	for i in range(2, DRINK_DATA.size()):
 		if session.drink_unlocked(i):
@@ -904,11 +905,11 @@ func _refresh_skill_tree() -> void:
 		],
 	])
 	$InfoOverlay/Card/SkillTree.update_state(
-		session.cans, active, collected, summary, effects, enhancements
+		session.cans, active, collected, summary, effects, enhancements, candidates
 	)
 
 
-func _drink_cumulative_text(index: int) -> String:
+func _drink_cumulative_text(index: int, candidates: Array[int]) -> String:
 	var text: String = ""
 	match index:
 		0, 1, 9:
@@ -935,7 +936,7 @@ func _drink_cumulative_text(index: int) -> String:
 			text = tr("황금 등장 확률 %.1f%%") % (session.golden_chance() * 100)
 		14:
 			text = tr("획득 시 펀치 피버 %.0f초 · 반복 등장") % session.punch_fever_duration()
-	if index not in [6, 14] and session.enhancement_complete(index):
+	if index not in candidates and session.enhancement_complete(index):
 		text += "\n" + tr("최대 강화 · 추첨 제외")
 	return text
 

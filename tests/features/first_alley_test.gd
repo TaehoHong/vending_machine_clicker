@@ -4,14 +4,21 @@ const FIXTURE = preload("res://tests/support/game_fixture.gd")
 const SESSION = preload("res://src/game/game_session.gd")
 
 
+class RollSession extends SESSION:
+	var roll: float = 0.999
+
+	func _roll_drink() -> int:
+		return DRINKS.draw_for_roll(self, roll)
+
+
 func _initialize() -> void:
 	call_deferred("run_checks")
 	create_timer(20.0).timeout.connect(func() -> void: quit(1))
 
 
 func run_checks() -> void:
-	var session := SESSION.new()
-	session.money = 100
+	var session := RollSession.new()
+	session.money = 202
 	session.cans = 30
 	assert(session.unlock(7))
 	session.water_count = 10
@@ -19,6 +26,17 @@ func run_checks() -> void:
 	var game = FIXTURE.create_game(root, session)
 	await process_frame
 	game.shop_button.pressed.emit()
+	assert(session.last_drink == 0 and session.water_count == 11 and session.coin_bonus() == 40)
+	assert(session.money == 102 and session.cans == 1 and not session.parking_unlocked())
+	game._on_ability_button_pressed()
+	var tree = game.get_node("InfoOverlay/Card/SkillTree")
+	tree.select_drink(0)
+	assert(tree.detail_status.text.contains("10/10"))
+	assert(not tree.detail_status.text.contains("추첨 제외"))
+	game._on_info_close_pressed()
+	session.roll = 0.0
+	game.shop_button.pressed.emit()
+	assert(session.money == 0 and session.cans == 2)
 	assert(session.parking_unlocked() and not game.result_overlay.visible)
 	game._on_ability_button_pressed()
 	await FIXTURE.wait_for_purchase_effects(game)
