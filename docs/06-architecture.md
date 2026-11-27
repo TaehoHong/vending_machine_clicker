@@ -13,7 +13,7 @@ clicker/
 │   │   ├── game_session.gd         # 실제 진행 변경의 단일 진입점
 │   │   ├── progress_state.gd       # 진행·게임 타이머 상태
 │   │   ├── economy/economy_rules.gd
-│   │   ├── progression/drink_rules.gd
+│   │   ├── progression/drink_rules.gd, quest_rules.gd
 │   │   ├── search/search_rules.gd
 │   │   └── automation/facility_rules.gd # 시설 차감·생산·수집 규칙
 │   ├── features/
@@ -23,6 +23,7 @@ clicker/
 │   │   ├── drinks/                # 음료·능력 씬·스크립트
 │   │   ├── quests/                # 순차 퀘스트 한 줄 HUD·수령 연출
 │   │   ├── facilities/             # 시설 구매·관리·강화와 손님 표현
+│   │   ├── statistics/           # 일시정지 통계 세 탭, 집계 기준·복귀
 │   │   ├── settings/               # 원본 설정 화면·입력
 │   │   └── pause/                 # 독립 일시정지 씬·스크립트
 │   ├── shared/
@@ -38,6 +39,7 @@ clicker/
 ├── assets/                        # 기존 공유 이미지·음료·폰트
 │   ├── penpot/                    # 실제 화면이 참조하는 원본 그래픽·손님 파츠
 │   ├── drinks/
+│   ├── i18n/                     # 한국어 원문 키와 4개 언어의 PO 번역
 │   └── fonts/                     # 글꼴·라이선스·출처
 ├── tests/
 │   ├── features/                  # 실제 씬·입력·진행 통합 회귀
@@ -50,7 +52,7 @@ clicker/
 └── .claude/
 ```
 
-파일은 기능별로 모으고 씬·스크립트·전용 리소스를 가까이 둔다. 공유 UI는 테마·아이콘·커서로 구현되어 있으며, 별도 공유 씬이 필요해질 때만 `components/`를 만든다. Steam·모바일·번역·외부 플러그인 폴더는 실제 기능 도입 때 생성한다. 사용하지 않는 빈 디렉터리와 전달 전용 클래스를 만들지 않는다.
+파일은 기능별로 모으고 씬·스크립트·전용 리소스를 가까이 둔다. 공유 UI는 테마·아이콘·커서로 구현되어 있으며, 별도 공유 씬이 필요해질 때만 `components/`를 만든다. Steam·모바일·외부 플러그인 폴더는 실제 기능 도입 때 생성한다. 사용하지 않는 빈 디렉터리와 전달 전용 클래스를 만들지 않는다.
 
 ## 책임·의존성
 

@@ -82,7 +82,7 @@ terseness, or implementation size.
 
 ## Declared Verification Commands
 
-Godot 4.7 is declared by `project.godot`. The official 4.7-stable executable was verified in a temporary directory for the architecture refactor; it is not installed on PATH. Replace `godot` below with its actual path. See `docs/05-quality-rules.md` for verification evidence and remaining setup gaps.
+Godot 4.7 is declared by `project.godot`. On this host, replace `godot` with `/Applications/Godot.app/Contents/MacOS/Godot`. See `docs/05-quality-rules.md` for the full test list.
 
 - Setup/import: `godot --headless --editor --path . --import` (requires Godot 4.7).
 - Format: conventions declared in `.editorconfig` and `docs/02-development-rules.md`; automatic formatter not configured.
@@ -94,7 +94,8 @@ Godot 4.7 is declared by `project.godot`. The official 4.7-stable executable was
 - Save data compatibility: `godot --headless --path . --script res://tests/integrations/progress_store_test.gd`.
 - Current drink UI: `godot --headless --path . --script res://tests/features/drink_screen_test.gd`.
 - Parse/resource check: `godot --headless --editor --path . --quit`.
-- Release build: not configured; `export_presets.cfg` and Steamworks application settings are absent.
+- First-alley completion, statistics and localization: run `tests/features/first_alley_test.gd`, `statistics_test.gd` and `localization_test.gd` with the same Godot script command.
+- Local release builds: use the Windows and macOS presets and matching official 4.7 templates as described in `docs/03-deployment-rules.md`. Steamworks still requires separate configuration.
 
 Do not claim completion for commands that are not declared or not
 run. Report missing commands as setup gaps.

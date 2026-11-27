@@ -4,12 +4,15 @@
 
 ## 실행 환경·명령
 
-Godot 4.7을 사용한다. 이 호스트에서는 공식 4.7-stable 아카이브의 SHA512를 대조한 임시 실행 파일 `/private/tmp/clicker-godot-4.7/Godot.app/Contents/MacOS/Godot`로 검증했다. 버전은 `4.7.stable.official.5b4e0cb0f`이며 시스템/PATH 설치를 뜻하지 않는다. 아래 `godot`은 실제 실행 파일 경로로 바꿀 수 있다.
+Godot 4.7 정식판을 사용한다. 이 호스트의 실행 파일은 `/Applications/Godot.app/Contents/MacOS/Godot`이며 버전은 `4.7.stable.official.5b4e0cb0f`다. 아래 `godot`은 해당 실행 파일 경로로 바꿀 수 있다.
 
 ```sh
 godot --headless --editor --path . --import
 godot --headless --editor --path . --quit
 
+godot --headless --path . --script res://tests/features/first_alley_test.gd
+godot --headless --path . --script res://tests/features/statistics_test.gd
+godot --headless --path . --script res://tests/features/localization_test.gd
 godot --headless --path . --script res://tests/features/gameplay_test.gd
 godot --headless --path . --script res://tests/features/menu_test.gd
 godot --headless --path . --script res://tests/features/purchase_price_test.gd
@@ -36,6 +39,12 @@ git diff --check
 ```
 
 종료 코드와 함께 `SCRIPT ERROR`·assertion·리소스 읽기 오류·완료 출력을 확인한다. Godot은 스크립트 오류가 있어도 0을 반환할 수 있으므로 종료 코드만으로 통과를 판단하지 않는다. 각 테스트를 독립 프로세스로 실행하고 타임아웃도 실패로 처리한다.
+
+## 첫 골목 플레이 검증
+
+게임 씬의 마우스 입력으로 새 게임 → 첫 동전 → 잔액 100 → 유료 구매 → 빈캔 5개 → 이온음료 해금 → 보상 수령을 검증한다. `first_alley_test`는 진행 도중 종료해도 첫 완료 안내와 지급이 구분되는지 확인한다. 저장에 이미 황금 음료 기록이 있는 이전 버전과 다음 구매 후보가 비는 경우는 `progress_store_test`가 보호한다. 심각한 진행 막힘의 실제 조건은 [복구 기록](troubleshooting/2026-11-27-empty-draw-pool.md)을 따른다.
+
+`statistics_test`는 일시정지 중의 실제 금액·탭·뒤로 복귀를, `localization_test`는 다섯 언어의 문구·글리프·상품 해금 키보드 입력을 검증한다. BGM 루프를 확인하는 `menu_test`는 실제 오디오 시계와 맞도록 기본 속도로 실행한다. Windows 패키지 생성·검수의 경계는 [배포 안내](03-deployment-rules.md)에 둔다.
 
 ## 검증 경계
 
@@ -111,7 +120,7 @@ git diff --check
 
 ## 남은 설정·검증 범위
 
-CI·저장소에서 고정한 포매터/린터 설치·릴리스 export/Steamworks 설정은 아직 없다. `.editorconfig`는 편집 기준이며 의미상 중복·아키텍처·디자인 일치까지 자동 강제하지 않는다. Windows 실제 배포 빌드·지원 언어 전체·플레이 감각의 최종 사람 검수는 별도로 필요하다. 성능 수치·지원 하드웨어 하한은 미확정이며 임의의 FPS 합격 기준을 만들지 않는다.
+Windows·macOS 내보내기는 [배포 안내](03-deployment-rules.md)를 따른다. CI·저장소 고정 포매터/린터·Steamworks 설정은 후속이다. `.editorconfig`는 편집 기준이며 의미상 중복·아키텍처·디자인 일치까지 자동 강제하지 않는다. Windows 실제 배포 빌드·지원 언어 전체·플레이 감각의 최종 사람 검수는 별도로 필요하다. 성능 수치·지원 하드웨어 하한은 미확정이며 임의의 FPS 합격 기준을 만들지 않는다.
 
 ## Linked Sources
 

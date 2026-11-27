@@ -3,6 +3,8 @@
 Godot 4.7 게임이다. `project.godot`를 열면 `src/app/main.tscn`에서 시작한다.
 기획 SSOT는 Notion, 디자인 SSOT는 Penpot이다. 원본 링크는 [자료 안내](design/README.md), 작업 규칙은 [AGENTS.md](AGENTS.md)를 따른다.
 
+첫 골목에서는 자판기 아래를 수색하고, 가격창이 켜지면 자판기 전면을 눌러 음료를 구매한다. 병 아이콘에서 빈캔으로 음료를 해금하고 옆의 시설 아이콘에서 자동 생산을 시작할 수 있다. 황금 음료를 발견하면 첫 골목을 완료한다. Windows ZIP과 macOS 앱의 빌드·실행 방법은 [배포 안내](docs/03-deployment-rules.md)를 따른다.
+
 ## 구조·실행
 
 - [아키텍처](docs/06-architecture.md): 실제 폴더·상태 소유권·의존성 규칙.

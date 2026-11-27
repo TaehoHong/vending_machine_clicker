@@ -30,11 +30,12 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | 계산·상품 규칙 | src/game/economy/economy_rules.gd, progression/drink_rules.gd, search/search_rules.gd | 세션 상태를 읽는 가격·보너스·상품·클릭·기간 계산 | purchase_price, expanded_skills, search_fever | src/game/, src/data/drink_catalog.gd |
 | Play 표현 | src/features/play/play.tscn, play.gd `_on_shop_button_pressed`, `_finish_action`, `_process` | 입력 차단·세션 호출·화면 갱신·저장 요청·연출 | gameplay, purchase_area, coin_effect, drink_dispense | src/features/play/, src/app/main.gd |
 | 음료·능력 화면 | src/features/drinks/drink_screen.tscn, drink_screen.gd `select_drink`, `update_state` | 표시용 사본과 클릭 선택; 해금은 signal → Play → 세션 | drink_screen, drink_unlock_screen, vending_display | src/features/drinks/, src/features/play/play.gd |
-| 퀘스트 표현 | src/features/quests/quest_hud.gd, hud_design.tscn, hud_row_design.tscn, reward_fx.gd; Play `_setup_quests`, `_claim_quest` | QUEST_IDS 순서의 첫 미수령 목표 한 개를 표시·수동 수령하고 모두 수령하면 숨긴다. 중앙 달성 카드는 없다. 수령 요청은 signal → Play의 현재 ID 검사 → 세션, 저장은 앱 연결 사용. 골드 폭발/낙하/흡입 유지 | quest_screen, gameplay, drink_screen, purchase_area | src/features/quests/, src/features/play/play.gd, tests/features/quest_screen_test.gd |
+| 퀘스트 표현 | src/features/quests/quest_hud.gd, hud_row_design.tscn, reward_fx.gd | 세션이 정한 현재 목표 1개와 실제 골드·빈캔 수령을 표시한다. 조건부 복구도 같은 행을 사용하고 실습은 관련 장소에 놓는다. | quest_screen_test.gd | src/features/quests/, src/features/play/play.gd, src/game/progression/quest_rules.gd |
 | 시설 규칙·저장 | src/game/automation/facility_rules.gd, game_session.gd | 첫 골목 해금·구매·강화·생산·드롭·수집, progress_store 정규화 | facility_rules_test.gd | src/game/automation/, src/integrations/saves/, tests/integrations/ |
 | 시설 표현 | src/features/facilities/facility_world.gd, facilities_screen.gd, effects/customer_flow.gd, customer_animation.gd, customer_frames.tres | 승인된 목록→시설별 강화 상세의 재화 HUD·현재/다음 값·단계·비용·부족/최대/조건 표시, 미리보기·손님 프레임·독립 골드 연출; 지급은 세션의 금액 한정 수령 | facilities_test.gd, customer_animation_test.gd | src/features/facilities/, src/features/play/play.gd |
 | 기기 설정 | src/features/settings/, src/integrations/settings/preferences_store.gd | 원본 패널·슬라이더, settings.cfg 저장·오디오·창 모드·로케일 | settings_test.gd | project.godot, src/features/settings/, src/integrations/settings/ |
 | 원본 UI 연결 | src/shared/ui/design_view.gd | penpot_name 조회, Frame family/state 메타에 따른 네이티브 원본·같은 family의 상태 SVG 전환, 루트 크기별 fit(1152×648/1280×720)·176×64 버튼 바깥 6px 여백 | menu, drink_screen, facilities, settings | src/shared/ui/, src/features/ |
+| 누적 통계 | game_session.stats, automation/facility_rules.gd, progress_store.gd; features/statistics/statistics_screen.gd | 수입은 실제 지급, 지출은 성공 거래에 집계한다. 수집량·구매 수는 기존 소유자를 조회한다. 일시정지 메뉴가 세션을 통계 화면에 주입한다. | statistics_test.gd, progress_store_test.gd | src/game/, src/integrations/saves/, src/features/pause/, src/features/statistics/ |
 | 일시정지 | src/features/pause/pause_menu.tscn, pause_menu.gd `set_open` | ESC·포커스·pause, 저장/종료/ESC signal → Play | menu, punch_fever | src/features/pause/, src/features/play/play.gd |
 | 시각 효과 | src/features/play/effects/ | 세션의 결과를 표현, 별도 보상 지급 안 함 | coin_effect, drink_dispense, search_fever, punch_fever | src/features/play/effects/, src/features/play/play.gd |
 | 저장·호환 | src/integrations/saves/progress_store.gd `write`, `load_into`, `exists`, `backup` | 기존 ConfigFile 형식·정규화·검사·백업 | menu, purchase_price, progress_store | src/integrations/saves/, src/app/main.gd |
@@ -50,11 +51,11 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | --- | --- | --- |
 | 진행 변경 | `game_session.purchase`, `search`, `punch`, `unlock`, `claim_quest`; Play 호출 | 실제 잔액·획득·해금은 세션 하나에만 존재 |
 | 가격·보상 | `economy_rules.current_draw_price`, `calculate_reward`; 세션 경유 | 가격 2% 증가·최종 정수 처리·피버 곱을 UI에서 복제하지 않음 |
-| 퀘스트 진행·수령 | `game_session.quest_status(id)`, `claim_quest(id)`, `collected_cans`; QuestHud `current_id`; Play `_claim_quest` | HUD는 coin → can의 첫 미수령 목표를 선택하고 Play는 현재 ID만 수령 요청으로 허용한다. 세션의 기존 지급·flag·저장 호환은 유지한다. 음료+시설 누적량과 이전 저장의 보유량 fallback을 비교하여 시설분 중복·소비 후 진행 손실을 막는다. UI/연출은 지급하지 않는다 |
+| 퀘스트 진행·수령 | game_session.quest_ids, quest_status, claim_quest, practice_hint, progression/quest_rules.gd | 새 게임 3단계·이전 2목표·후보 소진 시 부족한 빈캔 수령을 세션이 판정한다. 직접 수색·구매·해금과 현재 수령 가능 보상을 사용하고 UI에서 지급하지 않는다. |
 | 연속 구매·배출 | `game_session.purchase`, `finish_purchase`; `progress_state.pending_purchases`; Play `_start_purchase_effect`, `_finish_purchase_effect` | 결제·지급·저장은 즉시, 구매 ID별 FX/tween을 즉시 병렬 시작하고 해당 결과만 완료. finish_purchase는 queued_search_fevers/queued_punch_fevers에 횟수를 모아 pending_purchases가 비면 수색 시간을 추가하고 수색 종료 후 펀치 시간을 적용한다. start_*_fever는 개수별 강화 시간을 남은 시간에 누적하며 advance가 큰 delta의 순차 전환/펀치 종료 1초 지연을 처리한다. purchase와 Play는 punch_purchase_delay 동안 차감/구매를 막고 지연 종료에 기존 버튼 상태를 갱신한다. 음료 획득 알림은 표시하지 않으며 ability_toast는 골드 부족 알림만 발생 순서대로 모두 표시. 구매 중 입력 허용, 모달·pause 유지. 구매/피버 대기·피버 시간·구매 지연은 저장하지 않으며 `inserting_coin`은 배출 대기 여부 조회만 담당 |
 | 음료 해금·설명 | `game_session.unlock`, `drink_screen._refresh_selection`; `drink_catalog.DATA` | 세션이 비용 확인·단일 차감·기록을 소유한다. UI는 선택 강조와 잠금을 독립 표시하며 description → effect → 상태 순서로 읽는다. effect_heading이 있는 확률 효과는 카탈로그의 줄별 `금액 변화량` 텍스트를 마지막 공백에서 나눠 표시하며 계산 규칙을 재구현하지 않는다. |
 | 음료 강화·추첨 | `drink_rules.enhancement_count`, `purchasable_drinks`, `draw_for_roll`; 세션 경유 | 원본 획득 수 보존·효과 상한·최대 강화 제외·피버 반복·황금 해금 후 별도 확률 |
-| 주차장 해금 상태 | `game_session.parking_unlocked` | 저장된 황금 획득 수로 판정; 새 플래그나 스테이지 씬은 없음 |
+| 주차장 해금 상태 | game_session.parking_unlocked, acknowledge_parking; Play._refresh_ui | 황금 최초 획득으로 판정하고 별도 확인 여부를 저장한다. 배출이나 정보창이 끝난 뒤 결과를 열고 미확인 상태는 복귀 시 이어진다. |
 | 저장·복구 | `progress_store.write`, `load_into`, `backup`; app 연결 | 기존 키·상품 인덱스·이전 저장 처리 보존. 시설 생산 remaining은 저장에서 제외하고 normalize에서 강화된 전체 주기로 재시작; 보유·강화·생산 보상·물품 소멸 시간은 유지. 보유·시설 미수령 골드는 10억 상한 없이 음이 아닌 64비트 정수 그대로 복원. Play._ready는 복원한 미수령액을 세션에서 한 번 수령하고 기존 앱 저장 연결로 잔액·미수령액을 함께 저장 |
 | 금액 표기 | `amount_format.format_amount`, `format_gold`; Play `_refresh_ui`, `_show_wallet_tooltip` | 표기 축약은 실제 잔액·가격 계산에 적용하지 않으며 원본 툴팁에 정수 전체를 표시 |
 | 공유 외형 | `play_theme.tres`의 Button·PixelHudButton·PrimaryButton·SecondaryButton·PixelIconButton·ActionButton·PricePlate·InfoPanel·InfoTitle·InfoBody·MenuPanel·MenuBody·MenuCaption; `drink_screen._panel`, `_label` | 기존 StyleBox·상태를 재사용, 화면별 새 테마 복제 금지. InfoPanel은 크림색 정보 카드, InfoTitle은 짙은 Cafe24, InfoBody는 외곽선 없는 Noto Sans KR 400 본문. 재화 HUD는 기존 PLAY_PANEL 유지. MenuPanel은 기존 pause_panel을 시설·설정·일시정지가 공유하며 MenuBody/MenuCaption은 밝은 Noto18/16·외곽선0이다. |
@@ -74,6 +75,9 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | --- | --- | --- |
 | 구매·저장·가격 | tests/features/gameplay_test.gd, purchase_price_test.gd | 연속 구매별 단일 차감·잔액 부족 무차감·획득 즉시 저장·가격·이전 구매 횟수 |
 | 메뉴·백업·저장 오류 | tests/features/menu_test.gd | 글자 메뉴 실제 클릭·고정 순서·탭 순회·초기/설정 복귀 포커스·고정 클릭 영역·이어하기 툴팁 없음, 새 게임 백업·로드·ESC·수동 저장·실패 시 종료 차단·10억 초과 기존 pending 골드의 진입 복구와 즉시 저장 |
+| 첫 골목 완료 | tests/features/first_alley_test.gd | 실제 구매의 배출·정보창 뒤에 완료 표시, 종료·복귀 시 확인 보존, 확인 후 반복 표시 방지 |
+| 현지화 | tests/features/localization_test.gd | 5개 언어에서 메뉴·실제 음료 상세·해금 비용과 지원 글리프를 검증 |
+| 통계 | tests/features/statistics_test.gd | 일시정지 중 요약·상품·재화/활동 및 수령·지출, 이전 저장 안내와 ESC 복귀 |
 | 순차 퀘스트 HUD | tests/features/quest_screen_test.gd | 중앙 카드 제거·현재 목표 하나만 노출·뒤 목표 조기 수령 차단·실제 받기 클릭 후 다음 목표 전환·모두 수령 후 숨김·중복/로드 재지급 방지·이전 독립 수령 저장 호환·시설 1회 집계·소비 후 진행 유지·배경 수색/구매/피버 지속·ESC 일시정지·4개 해상도의 배율·골드 낙하/흡입/정리·연출 중 수색 |
 | 음료·해금·표시 | tests/features/drink_screen_test.gd, drink_unlock_screen_test.gd, vending_display_test.gd | 클릭 선택·선택 음료의 상세 그림 전환·무반응 hover·독립 해금·콜라10/에너지15 비용·정확한 차감·강화 완료 후 해금 진열 유지·resize |
 | 수색·연출·피버 | tests/features/search_test.gd, coin_effect_test.gd, search_fever_test.gd, punch_fever_test.gd | 정확한 지급·꽝·이펙트·pause·개수별 누적·순차 전환·펀치 종료 1초 구매 지연 |
@@ -99,7 +103,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 
 ## 남은 경계
 
-Steam Cloud·모바일 인증·번역 리소스·릴리스 export·CI는 아직 구현/설정되지 않았다. 관련 제품 기획은 Notion을 직접 확인하고, 현재 코드에서 미정 밸런스를 확정 기획으로 승격하지 않는다.
+PC 실행 파일은 export_presets.cfg에서 만들고, assets/i18n의 PO가 5개 언어의 실제 표시를 담당한다. Steam Cloud·모바일 인증·CI는 후속 작업이다. 관련 제품 기획은 Notion을 직접 확인하고, 현재 코드에서 미정 밸런스를 확정 기획으로 승격하지 않는다.
 
 ## Linked Sources
 
