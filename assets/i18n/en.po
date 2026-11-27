@@ -702,11 +702,11 @@ msgstr "Records cover rewards received and resources spent in this save."
 msgid "이전 저장의 골드·시간·활동은 집계를 시작한 시점부터 표시합니다."
 msgstr "For older saves, gold, time and activity start when tracking began."
 
-msgid "첫 음료 구매"
-msgstr "Buy a drink"
+msgid "동전 넣고 음료 뽑기"
+msgstr "Insert coin to draw"
 
-msgid "능력에서 음료 해금"
-msgstr "Abilities: unlock"
+msgid "음료 메뉴에서 해금"
+msgstr "Unlock in Drinks"
 
 msgid "빈캔 5개 모으기"
 msgstr "Collect 5 cans"

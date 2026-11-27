@@ -511,6 +511,11 @@ func _claim_quest(quest_id: String) -> void:
 	var claim_button: Button = $QuestHud.claim_button
 	var origin := claim_button.get_global_rect().get_center()
 	_finish_action("")
+	if (
+		quest_id == "first_purchase" and $QuestHud.current_id == "first_unlock"
+		and not session.quest_status("first_unlock").ready and session.cans >= DRINK_DATA[2].cost
+	):
+		$Navigation/AbilityButton.grab_focus()
 	if quest.reward <= 0:
 		return
 	var effect := preload("res://src/features/quests/reward_fx.gd").new()
@@ -560,7 +565,9 @@ func _position_coin_slot() -> void:
 	$Navigation.scale = Vector2.ONE
 	# 공통 프레임의 투명 여백 4.8px를 제외한 화면 가장자리를 16px에 맞춘다.
 	$Navigation/AbilityButton.position = origin + Vector2(11.2, 582.4) * factor
-	$Navigation/AbilityButton.scale = Vector2.ONE * factor
+	$Navigation/AbilityButton.scale = (
+		Vector2.ONE * factor * $MenuButton.size.y / $Navigation/AbilityButton.size.y
+	)
 	$MenuButton.position = origin + Vector2(1086.4, 582.4) * factor
 	$MenuButton.scale = Vector2.ONE * factor
 	_layout_quests()
@@ -1068,6 +1075,7 @@ func _setup_design() -> void:
 		button.name = button_name
 		artwork.reparent(button, false)
 		artwork.position = Vector2.ZERO
+		artwork.scale = Vector2.ONE
 	var price_panel := DESIGN.shape($Design, "HUD / 가격 / 기본")
 	price_panel.reparent($VendingMachine, false)
 	price_panel.position = Vector2(220.25, 143.51)
@@ -1075,12 +1083,10 @@ func _setup_design() -> void:
 	$Navigation.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	$Navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var facilities_button := DESIGN.action($Design, "UI / 버튼 / 시설", _open_facilities)
-	for entry in [
-		[facilities_button, "시설"], [$MenuButton, "일시정지"], [$Navigation/AbilityButton, "음료와 능력"]
-	]:
-		var button: Button = entry[0]
-		button.accessibility_name = entry[1]
-		button.tooltip_text = entry[1]
+	facilities_button.accessibility_name = "시설"
+	$Navigation/AbilityButton.accessibility_name = "음료"
+	$MenuButton.accessibility_name = "일시정지"
+	$MenuButton.tooltip_text = "일시정지"
 	wallet_tooltip = preload("res://src/features/play/wallet_tooltip_design.tscn").instantiate()
 	wallet_tooltip.name = "WalletTooltip"
 	wallet_tooltip.position = Vector2(16, 68)

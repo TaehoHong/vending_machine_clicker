@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://src/shared/ui/icons/coin_gold.svg" id="currency_gold"]
 
 [ext_resource type="Texture2D" path="res://src/shared/ui/icons/hud_buttons/frames/56x56_normal.svg" id="hud_frame"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/hud_buttons/frames/176x64_normal.svg" id="hud_action_frame"]
 
 [ext_resource type="Texture2D" path="res://assets/penpot/cd444aaf-0d8c-801b-8008-ce975c423d25.png" id="r0"]
 
@@ -334,8 +335,9 @@ stretch_mode = 5
 layout_mode = 0
 offset_left = 11.2
 offset_top = 582.4
-offset_right = 65.6
-offset_bottom = 636.8
+offset_right = 199.2
+offset_bottom = 658.4
+scale = Vector2(0.7157895, 0.7157895)
 mouse_filter = 2
 metadata/penpot_name = "HUD / 능력 / normal"
 metadata/penpot_id = "5c99363e-0205-8089-8008-d26be44ace92"
@@ -344,29 +346,36 @@ metadata/penpot_id = "5c99363e-0205-8089-8008-d26be44ace92"
 layout_mode = 0
 offset_left = 0
 offset_top = 0.0
-offset_right = 54.4
-offset_bottom = 54.4
+offset_right = 188.0
+offset_bottom = 76.0
 mouse_filter = 2
 metadata/penpot_name = "Frame"
 metadata/penpot_id = "57cf90e6-1346-80ff-8008-d2e80384240d"
-metadata/penpot_frame_family = "56x56"
+metadata/penpot_frame_family = "176x64"
 metadata/penpot_frame_state = "normal"
-texture = ExtResource("hud_frame")
+texture = ExtResource("hud_action_frame")
 expand_mode = 1
 stretch_mode = 0
 texture_filter = 1
 
-[node name="Shape47" type="Control" parent="Shape41"]
-layout_mode = 0
-offset_left = 14.4
-offset_top = 12.8
-offset_right = 40.0
-offset_bottom = 38.4
+[node name="Contents" type="HBoxContainer" parent="Shape41"]
+offset_left = 12.0
+offset_top = 4.0
+offset_right = 176.0
+offset_bottom = 68.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="Shape47" type="Control" parent="Shape41/Contents"]
+custom_minimum_size = Vector2(25.6, 25.6)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 metadata/penpot_name = "Icon"
 metadata/penpot_id = "57cf90e6-1346-80ff-8008-d2e803842412"
 
-[node name="Shape48" type="TextureRect" parent="Shape41/Shape47"]
+[node name="Shape48" type="TextureRect" parent="Shape41/Contents/Shape47"]
 layout_mode = 0
 offset_left = 9.6
 offset_top = 0.8
@@ -379,7 +388,7 @@ texture = ExtResource("r18")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape49" type="TextureRect" parent="Shape41/Shape47"]
+[node name="Shape49" type="TextureRect" parent="Shape41/Contents/Shape47"]
 layout_mode = 0
 offset_left = 11.2
 offset_top = 1.6
@@ -392,7 +401,7 @@ texture = ExtResource("r19")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape50" type="TextureRect" parent="Shape41/Shape47"]
+[node name="Shape50" type="TextureRect" parent="Shape41/Contents/Shape47"]
 layout_mode = 0
 offset_left = 6.4
 offset_top = 4.8
@@ -405,7 +414,7 @@ texture = ExtResource("r20")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape51" type="TextureRect" parent="Shape41/Shape47"]
+[node name="Shape51" type="TextureRect" parent="Shape41/Contents/Shape47"]
 layout_mode = 0
 offset_left = 8.8
 offset_top = 12.0
@@ -418,7 +427,7 @@ texture = ExtResource("r21")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape52" type="TextureRect" parent="Shape41/Shape47"]
+[node name="Shape52" type="TextureRect" parent="Shape41/Contents/Shape47"]
 layout_mode = 0
 offset_left = 8.8
 offset_top = 12.0
@@ -431,7 +440,7 @@ texture = ExtResource("r22")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape53" type="TextureRect" parent="Shape41/Shape47"]
+[node name="Shape53" type="TextureRect" parent="Shape41/Contents/Shape47"]
 layout_mode = 0
 offset_left = 12.8
 offset_top = 14.4
@@ -444,7 +453,7 @@ texture = ExtResource("r23")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape54" type="TextureRect" parent="Shape41/Shape47"]
+[node name="Shape54" type="TextureRect" parent="Shape41/Contents/Shape47"]
 layout_mode = 0
 offset_left = 10.4
 offset_top = 22.4
@@ -457,7 +466,7 @@ texture = ExtResource("r24")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape55" type="TextureRect" parent="Shape41/Shape47"]
+[node name="Shape55" type="TextureRect" parent="Shape41/Contents/Shape47"]
 layout_mode = 0
 offset_left = 9.6
 offset_top = 7.2
@@ -469,6 +478,13 @@ metadata/penpot_id = "57cf90e6-1346-80ff-8008-d2e80384241a"
 texture = ExtResource("r25")
 expand_mode = 1
 stretch_mode = 0
+
+[node name="Caption" type="Label" parent="Shape41/Contents"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "음료"
+metadata/penpot_name = "Label / Action"
 
 [node name="Shape56" type="Control" parent="."]
 layout_mode = 0
@@ -510,10 +526,11 @@ vertical_alignment = 1
 
 [node name="Shape59" type="Control" parent="."]
 layout_mode = 0
-offset_left = 72
+offset_left = 152.0
 offset_top = 582.4
-offset_right = 126.4
-offset_bottom = 636.8
+offset_right = 340.0
+offset_bottom = 658.4
+scale = Vector2(0.7157895, 0.7157895)
 mouse_filter = 2
 metadata/penpot_name = "UI / 버튼 / 시설"
 metadata/penpot_id = "a4035161-685a-8060-8008-d6386a70832a"
@@ -522,29 +539,36 @@ metadata/penpot_id = "a4035161-685a-8060-8008-d6386a70832a"
 layout_mode = 0
 offset_left = 0
 offset_top = 0.0
-offset_right = 54.4
-offset_bottom = 54.4
+offset_right = 188.0
+offset_bottom = 76.0
 mouse_filter = 2
 metadata/penpot_name = "Frame / A / normal"
 metadata/penpot_id = "a4035161-685a-8060-8008-d6386a70832b"
-metadata/penpot_frame_family = "56x56"
+metadata/penpot_frame_family = "176x64"
 metadata/penpot_frame_state = "normal"
-texture = ExtResource("hud_frame")
+texture = ExtResource("hud_action_frame")
 expand_mode = 1
 stretch_mode = 0
 texture_filter = 1
 
-[node name="Shape65" type="Control" parent="Shape59"]
-layout_mode = 0
-offset_left = 14.4
-offset_top = 12.8
-offset_right = 40.0
-offset_bottom = 38.4
+[node name="Contents" type="HBoxContainer" parent="Shape59"]
+offset_left = 12.0
+offset_top = 4.0
+offset_right = 176.0
+offset_bottom = 68.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 6
+
+[node name="Shape65" type="Control" parent="Shape59/Contents"]
+custom_minimum_size = Vector2(25.6, 25.6)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 metadata/penpot_name = "UI / 아이콘 / 자동 자판기"
 metadata/penpot_id = "a4035161-685a-8060-8008-d6386a708330"
 
-[node name="Shape66" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape66" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 3.2
 offset_top = 0.8
@@ -557,7 +581,7 @@ texture = ExtResource("r30")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape67" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape67" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 5.6
 offset_top = 3.2
@@ -570,7 +594,7 @@ texture = ExtResource("r31")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape68" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape68" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 7.2
 offset_top = 4.8
@@ -583,7 +607,7 @@ texture = ExtResource("r32")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape69" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape69" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 6.4
@@ -596,7 +620,7 @@ texture = ExtResource("r33")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape70" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape70" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 12.8
 offset_top = 6.4
@@ -609,7 +633,7 @@ texture = ExtResource("r34")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape71" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape71" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 7.2
 offset_top = 12.0
@@ -622,7 +646,7 @@ texture = ExtResource("r35")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape72" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape72" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 19.2
 offset_top = 7.2
@@ -635,7 +659,7 @@ texture = ExtResource("r36")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape73" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape73" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 6.4
 offset_top = 17.6
@@ -648,7 +672,7 @@ texture = ExtResource("r37")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape74" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape74" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 18.4
@@ -661,7 +685,7 @@ texture = ExtResource("r38")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape75" type="TextureRect" parent="Shape59/Shape65"]
+[node name="Shape75" type="TextureRect" parent="Shape59/Contents/Shape65"]
 layout_mode = 0
 offset_left = 5.6
 offset_top = 1.6
@@ -673,3 +697,9 @@ metadata/penpot_id = "a4035161-685a-8060-8008-d6386a70833a"
 texture = ExtResource("r39")
 expand_mode = 1
 stretch_mode = 0
+[node name="Caption" type="Label" parent="Shape59/Contents"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "시설"
+metadata/penpot_name = "Label / Action"

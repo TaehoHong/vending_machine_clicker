@@ -108,9 +108,9 @@ func run_checks() -> void:
 		]:
 			var source: String = entry[1]
 			var artwork := DESIGN.shape(entry[0], source)
-			check(artwork.get_global_rect().size.is_equal_approx(
-				DESIGN.shape(game.get_node("MenuButton"), "HUD / 메뉴 / normal").get_global_rect().size
-			), "All HUD artwork scales together after resizing: " + source)
+			var reference := DESIGN.shape(game.get_node("MenuButton"), "HUD / 메뉴 / normal")
+			check(is_equal_approx(artwork.get_global_rect().size.y, reference.get_global_rect().size.y),
+				"HUD actions keep the same height after resizing: " + source)
 			var button: Button = artwork.get_parent() if artwork.get_parent() is Button else (
 				artwork.get_node("Action")
 			)
@@ -191,6 +191,21 @@ func _check_onboarding() -> void:
 	await tap(hud.claim_button.get_global_rect().get_center())
 	check(game.session.cans == cans_before + 4 and hud.current_id == "first_unlock",
 		"The purchase goal pays cans and shows the first unlock")
+	var drink_button: Button = game.get_node("Navigation/AbilityButton")
+	check(drink_button.has_focus(), "The first affordable unlock points to the drink menu")
+	game.earn_button.grab_focus()
+	game._refresh_ui()
+	game._claim_quest("first_purchase")
+	check(game.earn_button.has_focus(), "A refresh or duplicate claim cannot redirect focus")
+	var drink_art := DESIGN.shape(drink_button, "HUD / 능력 / normal")
+	var drink_caption: Label = DESIGN.shape(drink_art, "Label / Action")
+	var facility_art := DESIGN.shape(game.get_node("Design"), "UI / 버튼 / 시설")
+	var facility_caption: Label = DESIGN.shape(facility_art, "Label / Action")
+	check(drink_caption.is_visible_in_tree() and drink_caption.text == "음료"
+		and facility_caption.is_visible_in_tree() and facility_caption.text == "시설",
+		"Players can read both destinations before hovering")
+	check(not drink_art.get_global_rect().intersects(facility_art.get_global_rect()),
+		"Each destination has a separate target")
 	var fx: Control
 	var can_counter := DESIGN.shape(game.get_node("Design"), "Icon / 빈캔 / 원본 연결")
 	for node in game.get_children():
@@ -199,7 +214,12 @@ func _check_onboarding() -> void:
 			break
 	check(fx != null and fx.get_node("RewardAmount").text == "+4",
 		"Four reward cans fly to the can counter with their actual amount")
-	game._on_ability_button_pressed()
+	await tap(facility_caption.get_global_rect().get_center())
+	check(is_instance_valid(game.facilities_screen), "The facility caption opens facilities")
+	game.facilities_screen.go_back()
+	await process_frame
+	await tap(drink_caption.get_global_rect().get_center())
+	check(game.info_overlay.visible, "The drink caption opens the first unlock destination")
 	game._on_unlock_drink_requested(2)
 	game._on_info_close_pressed()
 	var before: int = game.session.money
