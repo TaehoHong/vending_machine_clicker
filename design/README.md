@@ -88,6 +88,8 @@ Penpot의 이전 부분 시안이 존재함을 확인하여 새 화면을 중복
 
 ## 스테이지 2 주차장 시안
 
+[컵라면 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 `02 · 에셋`의 메인 컴포넌트다. 게임은 [런타임 에셋](../assets/parking/)에서 배경·빈 본체·상품 시트를 읽고, 진열 상품을 각 칸에 표시한다. 주차장 게임 HUD와 컵라면 능력 패널의 Penpot 편집 보드는 반영 대기다.
+
 [RAMEN 빈 본체](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d5b4fb2d00)는 `02 · 에셋`의 메인 컴포넌트다. [투명 PNG](stage-two-parking/ramen_machine_empty.png)는 1086×1448이다. 내장 이미지 편집 도구에서 컵라면만 전부 제거하고 영어 간판, 빈 선반 3단, 선택 버튼 9개를 유지했다. Penpot 새로고침 후 저장을 확인했다.
 
 자동차 단독 원본: `02 · 에셋`의 [스테이지 2 / 자동차 / 크림 경차 / 투명 PNG](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d2c52b217e). [PNG](stage-two-parking/cream_car.png)는 1536×1024 투명 배경이며 잘린 차체를 복원했다. 2026-12-02 메인 컴포넌트 업로드와 새로고침 후 저장을 확인했다. 내장 이미지 편집 도구에 사용한 지시: “주차장 배경의 크림 경차만 분리하고 잘린 차체를 복원하며, 원래 방향·색·픽셀 화풍을 유지하고 배경·바닥·그림자를 제거해 투명 PNG로 출력.”

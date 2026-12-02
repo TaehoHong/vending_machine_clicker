@@ -11,6 +11,14 @@ var tutorial_step: int = 0
 var bonus_search_practiced: bool = false
 var fever_search_practiced: bool = false
 var parking_acknowledged: bool = false
+var stage: String = "alley"
+var ramen_counts: Dictionary = {}
+var ramen_purchases: int = 0
+var parking_clicks: int = 0
+var parking_streak: int = 0
+var parking_after_miss: bool = false
+var parking_sale_remainder: int = 0
+var spicy_remaining: float = 0.0
 # 옛 저장에 현재 보유량만 남은 재료도 소비 후 누적 수량에서 빠지지 않게 한다.
 var earlier_cans: int = 0
 const INITIAL_STATS: Dictionary = {

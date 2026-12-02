@@ -10,6 +10,8 @@
 
 컵라면 자판기의 영어 간판과 빈 3×3 진열 구조는 [Penpot의 RAMEN 빈 본체](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d5b4fb2d00)를 따른다. 컵라면 상품은 본체와 별도로 배치한다.
 
+컵라면 진열용 [상품 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 배경과 빈 본체에 별도로 배치한다. 게임은 `assets/parking/`의 배경·본체·상품 이미지를 사용한다.
+
 ## 공통 UI 규격
 
 Penpot `00 · 디자인 시스템`의 [여백·정렬, 타입, 팔레트 원본](design/README.md)을 요약한다. 청색 관리·통계 UI를 작성할 때 적용하며, 아래 화면 치수는 통계의 1152×648 기준이다. 크림 음료 상세창의 안쪽 24px, HUD·LCD·시작 화면의 전용 규격은 각 원본을 유지한다. 창 크기가 바뀌면 화면·글자·아이콘·입력 영역을 함께 확대한다.

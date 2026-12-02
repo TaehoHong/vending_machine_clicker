@@ -58,6 +58,13 @@ func write(state: RefCounted) -> Error:
 		"bonus_search_practiced",
 		"fever_search_practiced",
 		"parking_acknowledged",
+		"stage",
+		"ramen_counts",
+		"ramen_purchases",
+		"parking_clicks",
+		"parking_streak",
+		"parking_after_miss",
+		"parking_sale_remainder",
 		"earlier_cans",
 		"stats",
 		"drinks",
@@ -146,6 +153,7 @@ func load_into(state: RefCounted) -> void:
 	state.parking_acknowledged = state.parking_unlocked() and save.get_value(
 		"progress", "parking_acknowledged", true
 	) == true
+	_load_parking(save, state)
 	var history: Variant = save.get_value("progress", "stats", false)
 	state.stats = state.INITIAL_STATS.duplicate()
 	state.stats.partial = not history is Dictionary
@@ -177,3 +185,27 @@ func load_into(state: RefCounted) -> void:
 		if (original is Dictionary and original.get("next_drop_id", -1) == 0
 				and facility.drops.is_empty()):
 			state.stats.auto_cans = maxi(state.stats.auto_cans, facility.collected_cans)
+
+
+func _load_parking(save: ConfigFile, state: RefCounted) -> void:
+	state.stage = "alley"
+	state.ramen_counts.clear()
+	if not state.parking_unlocked():
+		return
+	if save.get_value("progress", "stage", "alley") == "parking":
+		state.stage = "parking"
+	var counts: Variant = save.get_value("progress", "ramen_counts", {})
+	if counts is Dictionary:
+		for item: Array in state.RAMEN.DATA:
+			var count: Variant = counts.get(item[0], 0)
+			if count is int and count > 0:
+				state.ramen_counts[item[0]] = mini(count, 1000000000)
+	for key: String in ["ramen_purchases", "parking_clicks", "parking_streak",
+			"parking_sale_remainder"]:
+		var value: Variant = save.get_value("progress", key, 0)
+		if value is int:
+			state.set(key, clampi(value, 0, 1000000000))
+	state.parking_streak = mini(state.parking_streak, 2)
+	state.parking_sale_remainder = mini(state.parking_sale_remainder, 4)
+	state.parking_after_miss = save.get_value("progress", "parking_after_miss", false) == true
+	state.parking_clicks = mini(state.parking_clicks, state.parking_clicks_required())

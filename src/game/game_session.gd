@@ -12,6 +12,7 @@ const ION_UNLOCK_COST: int = 5
 const MAX_MACHINE_LEVEL: int = 4
 const COINS: Array[int] = [1, 5, 10, 50, 100, 500, 1000, 5000]
 const DRINK_DATA = preload("res://src/data/drink_catalog.gd").DATA
+const RAMEN = preload("res://src/data/ramen_catalog.gd")
 const ECONOMY = preload("res://src/game/economy/economy_rules.gd")
 const DRINKS = preload("res://src/game/progression/drink_rules.gd")
 const FACILITIES = preload("res://src/game/automation/facility_rules.gd")
@@ -62,6 +63,70 @@ func golden_chance() -> float:
 func parking_unlocked() -> bool:
 	# 황금 획득 기록 자체가 저장되므로 별도 해금 원장을 중복 저장하지 않는다.
 	return drink_count(7) > 0
+
+
+func change_stage(destination: String) -> bool:
+	if destination == stage or destination not in ["alley", "parking"]:
+		return false
+	if not parking_unlocked() or inserting_coin:
+		return false
+	if search_fever_remaining > 0 or punch_fever_remaining > 0 or punch_purchase_delay > 0:
+		return false
+	stage = destination
+	spicy_remaining = 0.0
+	return true
+
+
+func station_unlocked() -> bool:
+	return ramen_count(RAMEN.GOLD) > 0
+
+
+func ramen_count(key: String) -> int:
+	return int(ramen_counts.get(key, 0))
+
+
+func ramen_level(key: String) -> int:
+	for item: Array in RAMEN.DATA:
+		if item[0] == key:
+			return mini(ramen_count(key), item[3])
+	return 0
+
+
+func ramen_visible(item: Array) -> bool:
+	return ramen_purchases >= int(item[4])
+
+
+func ramen_price() -> int:
+	return ECONOMY.current_draw_price(self, ramen_purchases)
+
+
+func buy_ramen() -> String:
+	if stage != "parking" or money < ramen_price():
+		return ""
+	var candidates: Array[String] = []
+	for item: Array in RAMEN.DATA:
+		if item[0] != RAMEN.GOLD and ramen_visible(item):
+			candidates.append(item[0])
+	var key: String = candidates.pick_random()
+	if ramen_purchases >= RAMEN.STAMP_TARGET and not station_unlocked():
+		key = RAMEN.GOLD
+	var price := ramen_price()
+	money -= price
+	stats.spent_products += price
+	ramen_purchases += 1
+	ramen_counts[key] = ramen_count(key) + 1
+	if key == "extra_hot":
+		spicy_remaining += RAMEN.SPICY_SECONDS
+	return key
+
+
+func parking_clicks_required() -> int:
+	var required := clicks_required()
+	if parking_after_miss:
+		required -= ramen_level("seafood")
+	if spicy_remaining > 0:
+		required = ceili(required / 2.0)
+	return maxi(1, required)
 
 
 func acknowledge_parking() -> bool:
@@ -139,7 +204,7 @@ func _apply_drink(drink_index: int) -> void:
 
 
 func purchase() -> bool:
-	if punch_fever_remaining > 0 or punch_purchase_delay > 0:
+	if stage != "alley" or punch_fever_remaining > 0 or punch_purchase_delay > 0:
 		return false
 	var price: int = current_draw_price()
 	if money < price or purchasable_drinks().is_empty():
@@ -158,6 +223,8 @@ func purchase() -> bool:
 
 func search() -> int:
 	stats.search_clicks += 1
+	if stage == "parking":
+		return _search_parking()
 	click_stack = mini(click_stack + (2 if _roll_double_click() else 1), clicks_required())
 	if click_stack < clicks_required():
 		return -1
@@ -172,6 +239,31 @@ func search() -> int:
 		stats.search_best = maxi(stats.search_best, earned)
 		if coin_bonus() > 0:
 			bonus_search_practiced = true
+	return earned
+
+
+func _search_parking() -> int:
+	parking_clicks += 2 if _roll_double_click() else 1
+	if parking_clicks < parking_clicks_required():
+		return -1
+	parking_clicks = 0
+	stats.search_results += 1
+	parking_after_miss = _search_is_empty()
+	if parking_after_miss:
+		parking_streak = 0
+		return 0
+	var base: int = SEARCH.coin_for_roll(self, randf())
+	var earned := calculate_reward(base) + 2 * ramen_level("egg_chicken")
+	if _roll_double_reward():
+		earned *= 2
+	parking_streak += 1
+	if parking_streak == 3:
+		earned = roundi(earned * (1.0 + 0.2 * ramen_level("hot_kimchi")))
+		parking_streak = 0
+	money += earned
+	stats.gold_search += earned
+	stats.search_wins += 1
+	stats.search_best = maxi(stats.search_best, earned)
 	return earned
 
 
@@ -275,6 +367,7 @@ func advance(delta: float, blocked: bool) -> void:
 	stats.play_seconds += maxf(0.0, delta)
 	if blocked:
 		return
+	spicy_remaining = maxf(0.0, spicy_remaining - maxf(0.0, delta))
 	_flush_fever_queue()
 	var remaining_delta: float = maxf(delta, 0.0)
 	while remaining_delta > 0:

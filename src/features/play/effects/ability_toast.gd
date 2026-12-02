@@ -22,11 +22,21 @@ func _ready() -> void:
 
 
 func present_shortage(price: int, missing: int) -> void:
-	_pending.append({
-		"name": "골드 부족", "description": tr("%d 골드가 필요해요. (%d 골드 부족)") % [price, missing],
-	})
+	present(tr("골드 부족"), tr("%d 골드가 필요해요. (%d 골드 부족)") % [price, missing])
+
+
+func present(product_name: String, description: String) -> void:
+	_pending.append({"name": product_name, "description": description})
 	if not visible:
 		_present_next()
+
+
+func present_latest(product_name: String, description: String) -> void:
+	if animation and animation.is_valid():
+		animation.kill()
+	_pending.clear()
+	hide()
+	present(product_name, description)
 
 
 func _present_next() -> void:

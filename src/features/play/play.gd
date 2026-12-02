@@ -9,6 +9,7 @@ const DRINK_DATA = preload("res://src/data/drink_catalog.gd").DATA
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
 const COIN_INSERT_FX = preload("res://src/features/play/effects/coin_insert_fx.gd")
 const DRINK_DISPENSE_FX = preload("res://src/features/play/effects/drink_dispense_fx.gd")
+const PARKING_VIEW = preload("res://src/features/play/parking_view.gd")
 const PURCHASE_COMPLETION: float = 2.34
 const FEVER_COIN_SCALE: float = 2.5
 
@@ -33,6 +34,13 @@ var machine_home := Vector2.ZERO
 var machine_hit_tween: Tween
 var last_punch_point := Vector2.ZERO
 var punch_coin_phase: float = 0.0
+var parking_view: PARKING_VIEW
+var parking_catalog: PanelContainer
+var parking_menu: Button
+var stage_button: Button
+var alley_background: Texture2D
+
+@onready var world_background: TextureRect = $Design/Shape2/Shape3/Shape4
 
 @onready var money_label: Label = DESIGN.shape($Design, "Amount / 골드 / 숫자")
 @onready var price_label: Label = DESIGN.shape($Design, "Amount")
@@ -98,6 +106,7 @@ func _ready() -> void:
 	_setup_facility_world()
 	_setup_quests()
 	$VendingMachine/ControlsArt.bind_controls(shop_button, earn_button, price_label)
+	_setup_parking()
 	if session.collect_facility_gold() > 0:
 		_save_progress()
 	_refresh_ui()
@@ -114,6 +123,8 @@ func _process(delta: float) -> void:
 	var punch_was_active: bool = session.punch_fever_remaining > 0
 	var purchase_was_delayed: bool = session.punch_purchase_delay > 0
 	session.advance(delta, blocked)
+	if session.stage == "parking":
+		parking_view.refresh_timer()
 	if search_was_active and session.search_fever_remaining == 0:
 		_refresh_ui()
 	if punch_was_active and session.punch_fever_remaining == 0:
@@ -207,7 +218,7 @@ func _on_earn_button_pressed() -> void:
 	$SearchClick.play()
 	var earned: int = session.search()
 	var point := _search_feedback_point()
-	var progress := float(session.click_stack) / session.clicks_required() if earned < 0 else 1.0
+	var progress := _search_progress() if earned < 0 else 1.0
 	search_hint.call("notify_search_click", get_global_transform() * point, progress, earned > 0)
 	if earned < 0:
 		_refresh_ui()
@@ -490,12 +501,18 @@ func _setup_search_area() -> void:
 func _refresh_search_glow() -> void:
 	if search_glow_tween and search_glow_tween.is_valid():
 		search_glow_tween.kill()
-	var brightness: float = clampf(float(session.click_stack) / session.clicks_required(), 0.0, 1.0)
+	var brightness := _search_progress()
 	if session.search_fever_remaining > 0:
 		brightness = maxf(0.35, brightness)
 	search_glow.call("set_progress", brightness)
 	search_glow_tween = create_tween()
 	search_glow_tween.tween_property(search_glow, "modulate:a", brightness, 0.18)
+
+
+func _search_progress() -> float:
+	if session.stage == "parking":
+		return clampf(float(session.parking_clicks) / session.parking_clicks_required(), 0, 1)
+	return clampf(float(session.click_stack) / session.clicks_required(), 0, 1)
 
 
 func _claim_quest(quest_id: String) -> void:
@@ -550,6 +567,16 @@ func _position_coin_slot() -> void:
 	# 가격창과 투입판을 함께 누를 수 있고 결제 반동 중에도 입력 위치는 고정한다.
 	shop_button.position = machine_home + Vector2(216, 139) * factor
 	shop_button.size = Vector2(64, 63) * factor
+	if is_instance_valid(parking_view):
+		parking_view.position = origin
+		parking_view.scale = Vector2.ONE * factor
+		parking_menu.position = origin + Vector2(16, 582) * factor
+		parking_menu.scale = Vector2.ONE * factor
+		stage_button.position = origin + Vector2(506, 584) * factor
+		stage_button.scale = Vector2.ONE * factor
+		if session.stage == "parking":
+			shop_button.position = origin + PARKING_VIEW.PURCHASE_RECT.position * factor
+			shop_button.size = PARKING_VIEW.PURCHASE_RECT.size * factor
 	# 투명 여백을 제외한 자판기 높이의 하단 2%부터 수색할 수 있다.
 	earn_button.position = origin + Vector2(458.5, 458.54) * factor
 	earn_button.size = Vector2(276.48, 82.54) * factor
@@ -561,6 +588,11 @@ func _position_coin_slot() -> void:
 	punch_fever_fx.size = size
 	ability_toast.position = origin + Vector2(319, 100) * factor
 	ability_toast.scale = Vector2.ONE * factor
+	if session.stage == "parking":
+		earn_button.position.y += 38 * factor
+		search_glow.position.y += 38 * factor
+		search_hint.position.y += 38 * factor
+		ability_toast.position.y -= 22 * factor
 	$Navigation.position = Vector2.ZERO
 	$Navigation.scale = Vector2.ONE
 	# 공통 프레임의 투명 여백 4.8px를 제외한 화면 가장자리를 16px에 맞춘다.
@@ -633,6 +665,9 @@ func _on_shop_button_pressed() -> void:
 		or info_overlay.visible or is_instance_valid(facilities_screen)
 	):
 		return
+	if session.stage == "parking":
+		_buy_parking_ramen()
+		return
 	var price: int = session.current_draw_price()
 	if session.money < price:
 		ability_toast.call("present_shortage", price, price - session.money)
@@ -646,6 +681,22 @@ func _on_shop_button_pressed() -> void:
 	_finish_action("")
 	var bonus := _purchase_bonus_label(session.last_drink, gained_bonus)
 	_start_purchase_effect(session.purchase_count, session.last_drink, bonus)
+
+
+func _buy_parking_ramen() -> void:
+	var price := session.ramen_price()
+	if session.money < price:
+		ability_toast.call("present_shortage", price, price - session.money)
+		return
+	var key := session.buy_ramen()
+	if key.is_empty():
+		return
+	$VendingInsert.play()
+	for item: Array in session.RAMEN.DATA:
+		if item[0] == key:
+			ability_toast.call("present_latest", tr(item[1]), tr(item[2]))
+			break
+	_finish_action("")
 
 
 func _purchase_bonus_label(drink_index: int, coin_bonus: int) -> String:
@@ -795,7 +846,7 @@ func _on_result_close_pressed() -> void:
 
 
 func _refresh_ui() -> void:
-	if (session.parking_unlocked() and not session.parking_acknowledged
+	if (session.stage == "alley" and session.parking_unlocked() and not session.parking_acknowledged
 		and not session.inserting_coin and not result_overlay.visible
 		and not info_overlay.visible and not is_instance_valid(facilities_screen)
 		and not get_tree().paused):
@@ -834,6 +885,19 @@ func _refresh_ui() -> void:
 		session.money >= price, not shop_button.disabled and session.punch_fever_remaining <= 0,
 		not earn_button.disabled and session.punch_fever_remaining <= 0
 	)
+	if is_instance_valid(parking_view):
+		var in_parking := session.stage == "parking"
+		stage_button.visible = session.parking_unlocked() and session.parking_acknowledged
+		stage_button.disabled = (
+			result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
+			or session.inserting_coin or session.search_fever_remaining > 0
+			or session.punch_fever_remaining > 0 or session.punch_purchase_delay > 0
+		)
+		if in_parking:
+			shop_button.disabled = (
+				result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
+			)
+			parking_view.refresh(AMOUNTS.format_gold(session.ramen_price()))
 
 
 func _on_menu_button_pressed() -> void:
@@ -855,6 +919,9 @@ func _layout_quests() -> void:
 
 
 func _refresh_quests() -> void:
+	if session.stage == "parking":
+		$QuestHud.hide()
+		return
 	$QuestHud.refresh()
 	_layout_quests()
 
@@ -987,7 +1054,10 @@ func _on_info_close_pressed() -> void:
 	info_overlay.hide()
 	_refresh_ui()
 	if not result_overlay.visible:
-		$Navigation/AbilityButton.grab_focus()
+		if session.stage == "parking":
+			parking_menu.grab_focus()
+		else:
+			$Navigation/AbilityButton.grab_focus()
 
 
 func _finish_action(message: String) -> void:
@@ -1137,3 +1207,64 @@ func _setup_facility_world() -> void:
 	add_child(facility_world)
 	move_child(facility_world, $VendingMachine.get_index() + 1)
 	facility_world.changed.connect(_on_facilities_changed)
+
+
+func _setup_parking() -> void:
+	alley_background = world_background.texture
+	parking_view = PARKING_VIEW.new()
+	parking_view.session = session
+	add_child(parking_view)
+	move_child(parking_view, $VendingMachine.get_index())
+	parking_catalog = parking_view.create_catalog(_on_info_close_pressed)
+	info_overlay.add_child(parking_catalog)
+	parking_catalog.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	parking_catalog.offset_left = -270
+	parking_catalog.offset_right = 270
+	parking_catalog.offset_top = -250
+	parking_catalog.offset_bottom = 250
+	stage_button = _parking_button(_change_stage)
+	parking_menu = _parking_button(_open_parking_catalog)
+	parking_menu.text = tr("컵라면")
+	_refresh_stage_art()
+
+
+func _parking_button(action: Callable) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(140, 48)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.pressed.connect(action)
+	add_child(button)
+	move_child(button, result_overlay.get_index())
+	return button
+
+
+func _refresh_stage_art() -> void:
+	var in_parking := session.stage == "parking"
+	world_background.texture = PARKING_VIEW.BACKGROUND if in_parking else alley_background
+	$VendingMachine.visible = not in_parking
+	$QuestHud.visible = not in_parking
+	$Navigation/AbilityButton.visible = not in_parking
+	$InfoOverlay/Card.visible = not in_parking
+	parking_view.visible = in_parking
+	parking_catalog.visible = in_parking
+	parking_menu.visible = in_parking
+	stage_button.text = tr("첫 골목으로") if in_parking else tr("주차장으로")
+	_position_coin_slot()
+
+
+func _change_stage() -> void:
+	if get_tree().paused or stage_button.disabled:
+		return
+	var target := "alley" if session.stage == "parking" else "parking"
+	if session.change_stage(target):
+		_refresh_stage_art()
+		facility_world.refresh()
+		_finish_action("")
+
+
+func _open_parking_catalog() -> void:
+	if get_tree().paused or is_instance_valid(facilities_screen):
+		return
+	parking_view.refresh_catalog()
+	info_overlay.show()
+	_refresh_ui()

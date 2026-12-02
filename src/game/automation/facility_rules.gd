@@ -26,11 +26,33 @@ static func state(session: RefCounted) -> Dictionary:
 
 
 static func production(session: RefCounted) -> int:
-	return 10 + 10 * int(state(session).production)
+	var base := 10 + 10 * int(state(session).production)
+	if session.stage == "parking":
+		return roundi(base * (1.0 + 0.04 * session.ramen_level("curry")))
+	return base
 
 
 static func cycle(session: RefCounted) -> float:
-	return 10.0 - float(state(session).cycle)
+	var interval := 10.0 - float(state(session).cycle)
+	if session.stage == "parking":
+		return interval * (1.0 - 0.02 * session.ramen_level("tempura_udon"))
+	return interval
+
+
+static func _sale_gold(session: RefCounted) -> int:
+	var unit_gold := production(session)
+	if session.stage != "parking":
+		return unit_gold
+	var quantity := 1
+	var chance: float = 0.03 * session.ramen_level("yakisoba")
+	if chance > 0 and session.facility_roll() < chance:
+		quantity = 2
+	session.parking_sale_remainder += quantity
+	var bonus := 0
+	if session.parking_sale_remainder >= 5:
+		session.parking_sale_remainder -= 5
+		bonus = roundi(unit_gold * 0.5 * session.ramen_level("cheese"))
+	return unit_gold * quantity + bonus
 
 
 static func item_count(session: RefCounted) -> int:
@@ -130,8 +152,9 @@ static func advance(session: RefCounted, delta: float) -> Dictionary:
 		if float(data.remaining) > 0:
 			continue
 		data.remaining = cycle(session)
-		data.gold = int(data.gold) + production(session)
-		result.produced += production(session)
+		var proceeds := _sale_gold(session)
+		data.gold = int(data.gold) + proceeds
+		result.produced += proceeds
 		if session.facility_roll() >= 0.2:
 			continue
 		var amount := item_count(session)

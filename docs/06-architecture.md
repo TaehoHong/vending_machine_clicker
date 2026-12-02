@@ -32,13 +32,14 @@ clicker/
 │   │   ├── ui/design_view.gd       # 원본 메타데이터로 네이티브 UI 연결
 │   │   ├── ui/cursor_theme.gd      # 엔진 전역 커서
 │   │   └── formatting/amount_format.gd
-│   ├── data/drink_catalog.gd       # 단일 런타임 상품 정의
+│   ├── data/                      # 음료·컵라면 카탈로그
 │   └── integrations/
 │       ├── saves/progress_store.gd
 │       └── settings/preferences_store.gd # 기기별 설정 파일·오디오/창/로케일
 ├── assets/                        # 기존 공유 이미지·음료·폰트
 │   ├── penpot/                    # 실제 화면이 참조하는 원본 그래픽·손님 파츠
 │   ├── drinks/
+│   ├── parking/                   # 주차장 배경·라면 자판기·상품 시트
 │   ├── i18n/                     # 한국어 원문 키와 4개 언어의 PO 번역
 │   └── fonts/                     # 글꼴·라이선스·출처
 ├── tests/
