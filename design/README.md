@@ -88,13 +88,15 @@ Penpot의 이전 부분 시안이 존재함을 확인하여 새 화면을 중복
 
 ## 스테이지 2 주차장 시안
 
+[주차장 배경 · 벤치·차량 배치 · 자판기 제외](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d1c6d4ea1b)는 `05 · 향후 에셋·공통 원본`에 있다. 2026-12-02 PNG 원화(1671×941)를 별도 보드로 업로드하고 새로고침 후 이미지와 보드명이 유지되는 것을 확인했다. 왼쪽 벤치·주차선 안의 차량·중앙 빈 공간을 유지한다. 게임 적용과 아래 라멘 자판기·상품 시안의 미동기화는 별도다.
+
 주차장 라멘 자판기는 [A안 · 적갈색 개방형 본체](stage-two-parking/terracotta.png)를 채택했다. [주차장 시안 보드](stage-two-parking/concepts.html)에서 첫 진열 2종과 전체 진열 12종을 확인할 수 있다. B안은 비교용이다. 각 [라멘 PNG](stage-two-parking/menu)는 투명 배경이며 자판기 본체와 별도로 편집·배치할 수 있다. 보드의 배치 단위는 1152×648이며 퀘스트·골드 수치는 화면 검토용이다.
 
 ## 미동기화·검수 대기
 
 2026-11-27 연결된 편집기가 없고 지정 파일의 Chrome 편집 링크에서 로그인을 요구했다. 01 기본 플레이·순차 목표·완료 보드와 02 공통 자판기에 새 게임 목표·실습, 구매 가능 LCD와 투입구, 수색 포커스, 황금 음료 완료 카드를 반영하고 저장을 확인해야 한다. 01 기본 플레이의 목표명 ‘첫 음료’·‘음료 해금’, 하단 ‘음료’·‘시설’ 버튼과 02 자판기의 선반·결제부도 같은 원본에 반영해야 한다. 로컬에서 [하단 메뉴 원본](../src/features/play/play_design.tscn)과 [자판기 조립 원본](../src/features/play/vending_machine.tscn)을 편집할 수 있다. 편집 가능한 [결제판](../src/features/play/effects/coin_slot_plate.svg)과 [접지 그림자](../src/features/play/effects/cabinet_shadow.svg), [플레이 씬](../src/features/play/play.tscn), [목표 HUD](../src/features/quests/hud_design.tscn)를 같은 원본 갱신에 사용한다.
 
-채택한 A안 본체는 [02 · 에셋](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181)에, 주차장 배경·상품 시안은 [05 · 향후 에셋·공통 원본](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers)에 반영 대기 중이다. Penpot 연결에 활성 편집 인스턴스가 없어 원격 저장은 확인하지 못했다.
+채택한 A안 본체는 [02 · 에셋](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181)에, 상품 시안은 [05 · 향후 에셋·공통 원본](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers)에 반영 대기 중이다. 이 두 항목의 원격 저장은 확인하지 못했다. 주차장 배경은 2026-12-02 위 별도 보드에 업로드·저장 확인을 마쳤다.
 
 2026-11-18 승인한 일반 수색, 진열등·배출구 착지·능력 전달은 위 03 모션에, 퀘스트 금화·시설 자동 골드·빈캔 수령은 01 플레이·시설 보상 원본에 반영해야 한다. Penpot MCP에 편집 인스턴스가 연결되지 않았고 지정 파일을 브라우저로 열면 로그인이 필요했다. 게임과 Notion의 새 기준으로 원본 키프레임을 갱신한 후 저장·재생을 확인한다.
 
