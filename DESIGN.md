@@ -6,6 +6,8 @@
 
 주차장 배경은 벤치를 왼쪽에 두고 차량을 주차선 안에 배치한 자판기 제외 원화를 사용한다. 2026-12-02 Penpot `05 · 향후 에셋·공통 원본`에 업로드하고 새로고침 후 저장을 확인했다. [배경 원본 보드](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d1c6d4ea1b)는 자판기를 별도 오브젝트로 배치할 수 있도록 중앙을 비워 둔다. 이번 변경은 디자인 원본에 한정한다.
 
+주차장 자동차는 [독립 투명 에셋](design/stage-two-parking/cream_car.png)으로도 제공한다. `02 · 에셋`의 [크림 경차 메인 컴포넌트](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d2c52b217e)를 재사용한다. 배경에서 잘린 차체는 같은 화풍으로 복원했으며 기존 배경 원화는 유지한다.
+
 ## 공통 UI 규격
 
 Penpot `00 · 디자인 시스템`의 [여백·정렬, 타입, 팔레트 원본](design/README.md)을 요약한다. 청색 관리·통계 UI를 작성할 때 적용하며, 아래 화면 치수는 통계의 1152×648 기준이다. 크림 음료 상세창의 안쪽 24px, HUD·LCD·시작 화면의 전용 규격은 각 원본을 유지한다. 창 크기가 바뀌면 화면·글자·아이콘·입력 영역을 함께 확대한다.

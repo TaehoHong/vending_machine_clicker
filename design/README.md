@@ -88,6 +88,8 @@ Penpot의 이전 부분 시안이 존재함을 확인하여 새 화면을 중복
 
 ## 스테이지 2 주차장 시안
 
+자동차 단독 원본: `02 · 에셋`의 [스테이지 2 / 자동차 / 크림 경차 / 투명 PNG](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d2c52b217e). [PNG](stage-two-parking/cream_car.png)는 1536×1024 투명 배경이며 잘린 차체를 복원했다. 2026-12-02 메인 컴포넌트 업로드와 새로고침 후 저장을 확인했다. 내장 이미지 편집 도구에 사용한 지시: “주차장 배경의 크림 경차만 분리하고 잘린 차체를 복원하며, 원래 방향·색·픽셀 화풍을 유지하고 배경·바닥·그림자를 제거해 투명 PNG로 출력.”
+
 [주차장 배경 · 벤치·차량 배치 · 자판기 제외](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d1c6d4ea1b)는 `05 · 향후 에셋·공통 원본`에 있다. 2026-12-02 PNG 원화(1671×941)를 별도 보드로 업로드하고 새로고침 후 이미지와 보드명이 유지되는 것을 확인했다. 왼쪽 벤치·주차선 안의 차량·중앙 빈 공간을 유지한다. 게임 적용과 아래 라멘 자판기·상품 시안의 미동기화는 별도다.
 
 주차장 라멘 자판기는 [A안 · 적갈색 개방형 본체](stage-two-parking/terracotta.png)를 채택했다. [주차장 시안 보드](stage-two-parking/concepts.html)에서 첫 진열 2종과 전체 진열 12종을 확인할 수 있다. B안은 비교용이다. 각 [라멘 PNG](stage-two-parking/menu)는 투명 배경이며 자판기 본체와 별도로 편집·배치할 수 있다. 보드의 배치 단위는 1152×648이며 퀘스트·골드 수치는 화면 검토용이다.
