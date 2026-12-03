@@ -201,9 +201,10 @@ func _check_onboarding() -> void:
 	var drink_caption: Label = DESIGN.shape(drink_art, "Label / Action")
 	var facility_art := DESIGN.shape(game.get_node("Design"), "UI / 버튼 / 시설")
 	var facility_caption: Label = DESIGN.shape(facility_art, "Label / Action")
-	check(drink_caption.is_visible_in_tree() and drink_caption.text == "음료"
+	check(not drink_caption.is_visible_in_tree() and game.backpack_icon.is_visible_in_tree()
+		and drink_button.accessibility_name == "가방"
 		and facility_caption.is_visible_in_tree() and facility_caption.text == "시설",
-		"Players can read both destinations before hovering")
+		"The backpack replaces the old drink caption and keeps an accessible name")
 	check(not drink_art.get_global_rect().intersects(facility_art.get_global_rect()),
 		"Each destination has a separate target")
 	var fx: Control

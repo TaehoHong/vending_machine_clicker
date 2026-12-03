@@ -12,6 +12,10 @@ const DRINK_DISPENSE_FX = preload("res://src/features/play/effects/drink_dispens
 const PARKING_VIEW = preload("res://src/features/play/parking_view.gd")
 const PURCHASE_COMPLETION: float = 2.34
 const FEVER_COIN_SCALE: float = 2.5
+const BACKPACK_CLOSED = preload("res://src/shared/ui/icons/backpack_closed.png")
+const BACKPACK_OPEN = preload("res://src/shared/ui/icons/backpack_open.png")
+const BACKPACK_CLOSED_REGION := Rect2(229, 88, 866, 1004)
+const BACKPACK_OPEN_REGION := Rect2(121, 19, 1046, 1242)
 
 var session: SESSION = SESSION.new()
 var last_save_error: Error = OK
@@ -25,6 +29,9 @@ var facility_world: Control
 var ability_toast: Control
 var wallet_tooltip: Control
 var ability_receipt_tween: Tween
+var backpack_icon: TextureRect
+var backpack_closed_art: AtlasTexture
+var backpack_open_art: AtlasTexture
 var search_glow_tween: Tween
 var search_hint: Control
 var search_fever_fx: Control
@@ -628,11 +635,44 @@ func _update_purchase_machine() -> void:
 
 
 func ability_receipt_position() -> Vector2:
-	var button: Button = $Navigation/AbilityButton
+	# 열린 백팩의 안쪽 입구가 수납 위치다. 화면 크기에 맞춰 함께 이동한다.
+	var mouth := backpack_icon.size * Vector2(0.44, 0.45)
 	return (
 		get_global_transform().affine_inverse()
-		* (button.get_global_transform() * (button.size * 0.5))
+		* (backpack_icon.get_global_transform() * mouth)
 	)
+
+
+func _setup_backpack(artwork: Control) -> void:
+	artwork.get_node("Contents").hide()
+	backpack_closed_art = _backpack_atlas(BACKPACK_CLOSED, BACKPACK_CLOSED_REGION)
+	backpack_open_art = _backpack_atlas(BACKPACK_OPEN, BACKPACK_OPEN_REGION)
+	backpack_icon = TextureRect.new()
+	backpack_icon.name = "Backpack"
+	backpack_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	backpack_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	backpack_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backpack_icon.size = Vector2(70, 70)
+	backpack_icon.position = (artwork.size - backpack_icon.size) * 0.5
+	artwork.add_child(backpack_icon)
+	backpack_icon.texture = backpack_closed_art
+
+
+func _backpack_atlas(image: Texture2D, bounds: Rect2) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = image
+	atlas.region = bounds
+	atlas.filter_clip = true
+	return atlas
+
+
+func _set_backpack_open(open: bool) -> void:
+	backpack_icon.texture = backpack_open_art if open else backpack_closed_art
+
+
+func _close_backpack_after_receipt() -> void:
+	if _purchase_effects.is_empty():
+		_set_backpack_open(false)
 
 
 func _show_acquired_ability(reduced: bool = false) -> void:
@@ -642,6 +682,7 @@ func _show_acquired_ability(reduced: bool = false) -> void:
 	_apply_ability_pulse(1.0, button, reduced)
 	ability_receipt_tween = button.create_tween()
 	ability_receipt_tween.tween_method(_apply_ability_pulse.bind(button, reduced), 1.0, 0.0, 0.35)
+	ability_receipt_tween.tween_callback(_close_backpack_after_receipt)
 
 
 func _apply_ability_pulse(weight: float, button: Button, reduced: bool) -> void:
@@ -763,6 +804,8 @@ func _advance_purchase_effect(elapsed: float, purchase_id: int) -> void:
 	var entry: Dictionary = _purchase_effects[purchase_id]
 	entry.coin.advance(elapsed)
 	entry.drink.advance(elapsed)
+	if not entry.drink.reduced and elapsed >= DRINK_DISPENSE_FX.SEND - 0.10:
+		_set_backpack_open(true)
 	if _purchase_effects.keys().back() == purchase_id:
 		_update_purchase_machine()
 
@@ -771,6 +814,7 @@ func _show_purchase_receipt(drink: DRINK_DISPENSE_FX) -> void:
 	if is_instance_valid(_last_purchase_receipt):
 		_last_purchase_receipt.clear_bonus()
 	_last_purchase_receipt = drink
+	_set_backpack_open(true)
 	_show_acquired_ability(drink.reduced)
 	var arrival := drink.elapsed
 	var tail := DRINK_DISPENSE_FX.RECEIPT_TAIL
@@ -1147,6 +1191,8 @@ func _setup_design() -> void:
 		artwork.reparent(button, false)
 		artwork.position = Vector2.ZERO
 		artwork.scale = Vector2.ONE
+		if button_name == "AbilityButton":
+			_setup_backpack(artwork)
 	var price_panel := DESIGN.shape($Design, "HUD / 가격 / 기본")
 	price_panel.reparent($VendingMachine, false)
 	price_panel.position = Vector2(220.25, 143.51)
@@ -1155,7 +1201,8 @@ func _setup_design() -> void:
 	$Navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var facilities_button := DESIGN.action($Design, "UI / 버튼 / 시설", _open_facilities)
 	facilities_button.accessibility_name = "시설"
-	$Navigation/AbilityButton.accessibility_name = "음료"
+	$Navigation/AbilityButton.accessibility_name = tr("가방")
+	$Navigation/AbilityButton.tooltip_text = tr("가방")
 	$MenuButton.accessibility_name = "일시정지"
 	$MenuButton.tooltip_text = "일시정지"
 	wallet_tooltip = preload("res://src/features/play/wallet_tooltip_design.tscn").instantiate()

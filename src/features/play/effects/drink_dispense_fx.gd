@@ -56,7 +56,8 @@ func clear_bonus() -> void:
 func advance(time: float) -> void:
 	elapsed = time
 	var launch_time: float = 0.2 if reduced else LAUNCH
-	art.visible = elapsed >= launch_time and elapsed < LAUNCH + 1.79
+	var last_visible := REDUCED_ARRIVAL + 0.22 if reduced else ARRIVAL
+	art.visible = elapsed >= launch_time and elapsed < last_visible
 	var age := elapsed - launch_time
 	if art.visible:
 		_pose_bottle(age, reduced)
@@ -92,17 +93,22 @@ func _pose_bottle(age: float, stationary: bool) -> void:
 		center = apex.lerp(outlet, step)
 		art_scale = lerpf(1.0, 0.65, step)
 		angle = lerpf(0.21, -1.36, step)
-	else:
+	elif elapsed < SEND:
 		var step := clampf((age - 0.75) / 0.23, 0.0, 1.0)
 		center = outlet.lerp(resting, step) - Vector2(0, 19.0 * sin(PI * step))
 		art_scale = lerpf(0.65, 0.55, step)
 		angle = lerpf(-1.36, -1.61, step)
+	else:
+		var flight := inverse_lerp(SEND, ARRIVAL, elapsed)
+		center = _streak_point(flight, 0)
+		art_scale = lerpf(0.55, 0.12, smoothstep(0.1, 1.0, flight))
+		angle = lerpf(-1.61, 0.27, flight)
 	art.position = center - art.size * 0.5
 	art.rotation = angle
 	art.scale = Vector2.ONE * art_scale
 	art.modulate.a = (
 		1.0 - smoothstep(REDUCED_ARRIVAL, REDUCED_ARRIVAL + 0.22, elapsed)
-		if stationary else 1.0 - smoothstep(1.46, 1.79, age)
+		if stationary else 1.0 - smoothstep(ARRIVAL - 0.07, ARRIVAL, elapsed)
 	)
 
 
@@ -211,6 +217,7 @@ func _draw_streak() -> void:
 
 func _streak_point(progress: float, lane: int) -> Vector2:
 	var step := pow(clampf(progress, 0.0, 1.0), 1.16)
-	var bend := outlet.lerp(destination, 0.35) + Vector2(0, 105)
-	var point := outlet.lerp(bend, step).lerp(bend.lerp(destination, step), step)
+	var resting := outlet + Vector2(3, 3)
+	var bend := resting.lerp(destination, 0.46) + Vector2(0, -96)
+	var point := resting.lerp(bend, step).lerp(bend.lerp(destination, step), step)
 	return (point + Vector2(0, lane * 4.8 * sin(PI * step))).snappedf(2.0)

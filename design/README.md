@@ -90,6 +90,8 @@ Penpot의 이전 부분 시안이 존재함을 확인하여 새 화면을 중복
 
 Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=04dfccdf-6ebc-80b8-8009-08febab011bd)과 [열린 백팩](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=04dfccdf-6ebc-80b8-8009-08fed2fb718e)을 각각 메인 컴포넌트로 관리한다.
 
+첫 골목의 [기본 플레이 보드](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=55aeaacb-aa46-80be-8008-cdca500ac9c3)에 닫힌 백팩을, [구매 수납 키프레임](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=fd623fec-3fc4-8008-8008-e6ff661fcc7b&layout=layers&board-id=fd623fec-3fc4-8008-8008-e700c61b638d)에 열린 백팩을 연결한다. 게임 원화는 [닫힘](../src/shared/ui/icons/backpack_closed.png)과 [열림](../src/shared/ui/icons/backpack_open.png) PNG다.
+
 ## 스테이지 2 주차장 시안
 
 [컵라면 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 `02 · 에셋`의 메인 컴포넌트다. 게임은 [런타임 에셋](../assets/parking/)에서 배경·빈 본체·상품 시트를 읽고, 진열 상품을 각 칸에 표시한다. 주차장 게임 HUD와 컵라면 능력 패널의 Penpot 편집 보드는 반영 대기다.

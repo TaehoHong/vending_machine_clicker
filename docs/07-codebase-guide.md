@@ -14,7 +14,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 
 수색 성공음은 같은 씬의 `SearchCoin`이 `assets/audio/mixkit_coins_handling_1939.wav`를 Effects 버스로 단발 재생한다. `_on_earn_button_pressed`의 양수 결과 분기에서만 호출하고 펀치와 공유하는 `_show_coin_reward`에는 연결하지 않는다. `search_test.gd`는 진행/꽝/공유 연출의 무재생·성공 재생·차단/펀치 무재생을 확인한다.
 
-일반 수색의 손과 먼지는 `effects/search_hint.gd`, 실제 보상의 동전·금액과 피버별 분기는 Play가 소유한다. `effects/coin_insert_fx.gd`는 진열등과 본체 반동을, `effects/drink_dispense_fx.gd`는 배출구 착지와 능력 버튼까지의 빛을 그린다. Play가 구매별 완료와 버튼 반응을 연결하며 효과음은 Effects 버스에서 재생한다. 퀘스트의 `reward_fx.gd`는 실제 받기 버튼 위치와 지갑 아이콘을 입력으로 받는다.
+일반 수색의 손과 먼지는 `effects/search_hint.gd`, 실제 보상의 동전·금액과 피버별 분기는 Play가 소유한다. `effects/coin_insert_fx.gd`는 진열등과 본체 반동을, `effects/drink_dispense_fx.gd`는 배출구 착지와 열린 백팩까지의 병 이동을 그린다. Play가 구매별 완료와 가방 상태를 연결한다. 효과음은 Effects 버스에서 재생한다. 퀘스트의 `reward_fx.gd`는 실제 받기 버튼 위치와 지갑 아이콘을 입력으로 받는다.
 
 펀치 타격음은 `play.tscn`의 `PunchHit`이 `assets/audio/mixkit_soft_quick_punch_2151.wav`를 Effects 버스로 단발 재생한다. `_on_punch_button_pressed`의 피버/모달/pause 차단 검사 뒤에만 호출하므로 꽝도 재생하고 일반 구매·수색은 재생하지 않는다. 기존 SearchClick과 동일한 최대 8중첩·기본 게인을 사용한다. `punch_fever_test.gd`가 실제 자판기 영역 타격·꽝 재생과 비피버/차단 무재생을 보호한다. 원본 24비트 WAV는 Godot 호환 16비트 PCM으로 변환하며 출처는 audio/LICENSES.md를 따른다.
 
