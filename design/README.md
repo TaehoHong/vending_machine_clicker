@@ -86,6 +86,10 @@ Penpot의 이전 부분 시안이 존재함을 확인하여 새 화면을 중복
 
 누적 기록·현재 저장 기준·일시정지 메뉴 진입은 사용자 확정이며 상세 집계 규칙은 Notion과 [PRODUCT](../PRODUCT.md#통계)를 따른다. 화면 숫자는 검수용 예시다. 2026-11-08 원본 내보내기와 새 보기에서 메뉴 진입·세 탭·필터·안내창·뒤로 복귀를 검수했다. 보기 모드의 금액 클릭은 시연용이며 게임에서는 기존 정확 금액 툴팁 규칙을 유지한다. 게임에서는 일시정지 메뉴에서 통계를 열고 ESC·뒤로로 같은 메뉴에 돌아간다. 실제 데이터와 세 탭은 [통계 씬](../src/features/statistics/statistics_screen.tscn)이 표시한다.
 
+## 캔버스 백팩
+
+Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=04dfccdf-6ebc-80b8-8009-08febab011bd)과 [열린 백팩](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=04dfccdf-6ebc-80b8-8009-08fed2fb718e)을 각각 메인 컴포넌트로 관리한다.
+
 ## 스테이지 2 주차장 시안
 
 [컵라면 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 `02 · 에셋`의 메인 컴포넌트다. 게임은 [런타임 에셋](../assets/parking/)에서 배경·빈 본체·상품 시트를 읽고, 진열 상품을 각 칸에 표시한다. 주차장 게임 HUD와 컵라면 능력 패널의 Penpot 편집 보드는 반영 대기다.
