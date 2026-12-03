@@ -92,6 +92,8 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 
 첫 골목의 [기본 플레이 보드](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=55aeaacb-aa46-80be-8008-cdca500ac9c3)에 닫힌 백팩을, [구매 수납 키프레임](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=fd623fec-3fc4-8008-8008-e6ff661fcc7b&layout=layers&board-id=fd623fec-3fc4-8008-8008-e700c61b638d)에 열린 백팩을 연결한다. 게임 원화는 [닫힘](../src/shared/ui/icons/backpack_closed.png)과 [열림](../src/shared/ui/icons/backpack_open.png) PNG다.
 
+기본 플레이 보드의 하단 가방을 높이 약 72px로 키우고, 오른쪽에 [빨간 시설 자판기 원화](../src/shared/ui/icons/facilities_machine.png)를 같은 바닥선에 배치한다. 두 아이콘은 각각 음료 창과 시설 구매 보드로 연결한다.
+
 ## 스테이지 2 주차장 시안
 
 [컵라면 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 `02 · 에셋`의 메인 컴포넌트다. 게임은 [런타임 에셋](../assets/parking/)에서 배경·빈 본체·상품 시트를 읽고, 진열 상품을 각 칸에 표시한다. 주차장 게임 HUD와 컵라면 능력 패널의 Penpot 편집 보드는 반영 대기다.
@@ -105,6 +107,8 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 주차장 라멘 자판기는 [A안 · 적갈색 개방형 본체](stage-two-parking/terracotta.png)를 채택했다. [주차장 시안 보드](stage-two-parking/concepts.html)에서 첫 진열 2종과 전체 진열 12종을 확인할 수 있다. B안은 비교용이다. 각 [라멘 PNG](stage-two-parking/menu)는 투명 배경이며 자판기 본체와 별도로 편집·배치할 수 있다. 보드의 배치 단위는 1152×648이며 퀘스트·골드 수치는 화면 검토용이다.
 
 ## 미동기화·검수 대기
+
+2026-12-03 하단 아이콘 변경은 기본 플레이 보드에 반영했다. `03 · 현재 모션`의 기존 수납 키프레임은 새 아이콘 배치와 병 도착 좌표의 연속 검수가 남아 있다.
 
 2026-11-27 연결된 편집기가 없고 지정 파일의 Chrome 편집 링크에서 로그인을 요구했다. 01 기본 플레이·순차 목표·완료 보드와 02 공통 자판기에 새 게임 목표·실습, 구매 가능 LCD와 투입구, 수색 포커스, 황금 음료 완료 카드를 반영하고 저장을 확인해야 한다. 01 기본 플레이의 목표명 ‘첫 음료’·‘음료 해금’, 하단 ‘음료’·‘시설’ 버튼과 02 자판기의 선반·결제부도 같은 원본에 반영해야 한다. 로컬에서 [하단 메뉴 원본](../src/features/play/play_design.tscn)과 [자판기 조립 원본](../src/features/play/vending_machine.tscn)을 편집할 수 있다. 편집 가능한 [결제판](../src/features/play/effects/coin_slot_plate.svg)과 [접지 그림자](../src/features/play/effects/cabinet_shadow.svg), [플레이 씬](../src/features/play/play.tscn), [목표 HUD](../src/features/quests/hud_design.tscn)를 같은 원본 갱신에 사용한다.
 

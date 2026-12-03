@@ -14,8 +14,13 @@ const PURCHASE_COMPLETION: float = 2.34
 const FEVER_COIN_SCALE: float = 2.5
 const BACKPACK_CLOSED = preload("res://src/shared/ui/icons/backpack_closed.png")
 const BACKPACK_OPEN = preload("res://src/shared/ui/icons/backpack_open.png")
+const FACILITIES_MACHINE = preload("res://src/shared/ui/icons/facilities_machine.png")
 const BACKPACK_CLOSED_REGION := Rect2(229, 88, 866, 1004)
 const BACKPACK_OPEN_REGION := Rect2(121, 19, 1046, 1242)
+const FACILITIES_MACHINE_REGION := Rect2(128, 108, 872, 1174)
+const NAVIGATION_ICON_SIZE := Vector2(72, 72)
+const BACKPACK_POSITION := Vector2(24, 560)
+const FACILITIES_POSITION := Vector2(112, 560)
 
 var session: SESSION = SESSION.new()
 var last_save_error: Error = OK
@@ -602,11 +607,8 @@ func _position_coin_slot() -> void:
 		ability_toast.position.y -= 22 * factor
 	$Navigation.position = Vector2.ZERO
 	$Navigation.scale = Vector2.ONE
-	# 공통 프레임의 투명 여백 4.8px를 제외한 화면 가장자리를 16px에 맞춘다.
-	$Navigation/AbilityButton.position = origin + Vector2(11.2, 582.4) * factor
-	$Navigation/AbilityButton.scale = (
-		Vector2.ONE * factor * $MenuButton.size.y / $Navigation/AbilityButton.size.y
-	)
+	$Navigation/AbilityButton.position = origin + BACKPACK_POSITION * factor
+	$Navigation/AbilityButton.scale = Vector2.ONE * factor
 	$MenuButton.position = origin + Vector2(1086.4, 582.4) * factor
 	$MenuButton.scale = Vector2.ONE * factor
 	_layout_quests()
@@ -643,22 +645,32 @@ func ability_receipt_position() -> Vector2:
 	)
 
 
-func _setup_backpack(artwork: Control) -> void:
-	artwork.get_node("Contents").hide()
-	backpack_closed_art = _backpack_atlas(BACKPACK_CLOSED, BACKPACK_CLOSED_REGION)
-	backpack_open_art = _backpack_atlas(BACKPACK_OPEN, BACKPACK_OPEN_REGION)
-	backpack_icon = TextureRect.new()
-	backpack_icon.name = "Backpack"
-	backpack_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	backpack_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	backpack_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backpack_icon.size = Vector2(70, 70)
-	backpack_icon.position = (artwork.size - backpack_icon.size) * 0.5
-	artwork.add_child(backpack_icon)
-	backpack_icon.texture = backpack_closed_art
+func _setup_navigation_icon(artwork: Control, texture: Texture2D) -> TextureRect:
+	# 원본의 조작 위치와 동작 연결을 재사용하고 평상시에는 아이콘만 보여 준다.
+	for child: Control in artwork.get_children():
+		child.hide()
+	artwork.size = NAVIGATION_ICON_SIZE
+	var icon := TextureRect.new()
+	icon.name = "NavigationIcon"
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.size = NAVIGATION_ICON_SIZE
+	icon.texture = texture
+	artwork.add_child(icon)
+	return icon
 
 
-func _backpack_atlas(image: Texture2D, bounds: Rect2) -> AtlasTexture:
+
+func _fit_navigation_action(button: Button, caption: String) -> void:
+	button.position = Vector2.ZERO
+	button.size = NAVIGATION_ICON_SIZE
+	button.accessibility_name = caption
+	button.tooltip_text = caption
+	button.add_theme_stylebox_override("focus", button.get_theme_stylebox("focus", "ActionButton"))
+
+
+func _icon_atlas(image: Texture2D, bounds: Rect2) -> AtlasTexture:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = image
 	atlas.region = bounds
@@ -1182,7 +1194,14 @@ func _setup_design() -> void:
 	]:
 		var previous: Button = entry[0]
 		var artwork := DESIGN.shape($Design, entry[1])
+		var is_backpack := previous.name == &"AbilityButton"
+		if is_backpack:
+			backpack_closed_art = _icon_atlas(BACKPACK_CLOSED, BACKPACK_CLOSED_REGION)
+			backpack_open_art = _icon_atlas(BACKPACK_OPEN, BACKPACK_OPEN_REGION)
+			backpack_icon = _setup_navigation_icon(artwork, backpack_closed_art)
 		var button := DESIGN.action($Design, entry[1], entry[2])
+		if is_backpack:
+			_fit_navigation_action(button, tr("가방"))
 		button.reparent(previous.get_parent(), false)
 		var button_name: String = previous.name
 		previous.get_parent().remove_child(previous)
@@ -1191,18 +1210,19 @@ func _setup_design() -> void:
 		artwork.reparent(button, false)
 		artwork.position = Vector2.ZERO
 		artwork.scale = Vector2.ONE
-		if button_name == "AbilityButton":
-			_setup_backpack(artwork)
 	var price_panel := DESIGN.shape($Design, "HUD / 가격 / 기본")
 	price_panel.reparent($VendingMachine, false)
 	price_panel.position = Vector2(220.25, 143.51)
 	$MenuButton.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	$Navigation.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	$Navigation.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var facilities_button := DESIGN.action($Design, "UI / 버튼 / 시설", _open_facilities)
-	facilities_button.accessibility_name = "시설"
-	$Navigation/AbilityButton.accessibility_name = tr("가방")
-	$Navigation/AbilityButton.tooltip_text = tr("가방")
+	var facilities_name := "UI / 버튼 / 시설"
+	var facilities_art := DESIGN.shape($Design, facilities_name)
+	_setup_navigation_icon(facilities_art, _icon_atlas(FACILITIES_MACHINE, FACILITIES_MACHINE_REGION))
+	facilities_art.scale = Vector2.ONE
+	facilities_art.position = FACILITIES_POSITION
+	var facilities_button := DESIGN.action($Design, facilities_name, _open_facilities)
+	_fit_navigation_action(facilities_button, tr("시설"))
 	$MenuButton.accessibility_name = "일시정지"
 	$MenuButton.tooltip_text = "일시정지"
 	wallet_tooltip = preload("res://src/features/play/wallet_tooltip_design.tscn").instantiate()

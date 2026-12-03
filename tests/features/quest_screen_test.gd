@@ -101,23 +101,22 @@ func run_checks() -> void:
 		root.size = resolution
 		await process_frame
 		await process_frame
+		var factor: float = minf(resolution.x / 1152.0, resolution.y / 648.0)
+		var origin: Vector2 = (Vector2(resolution) - Vector2(1152, 648) * factor) * 0.5
 		for entry: Array in [
-			[game.get_node("Navigation/AbilityButton"), "HUD / 능력 / normal"],
-			[game.get_node("MenuButton"), "HUD / 메뉴 / normal"],
-			[game.get_node("Design"), "UI / 버튼 / 시설"],
+			[game.get_node("Navigation/AbilityButton"), "HUD / 능력 / normal", Vector2(24, 560)],
+			[game.get_node("Design"), "UI / 버튼 / 시설", Vector2(112, 560)],
 		]:
 			var source: String = entry[1]
 			var artwork := DESIGN.shape(entry[0], source)
-			var reference := DESIGN.shape(game.get_node("MenuButton"), "HUD / 메뉴 / normal")
-			check(is_equal_approx(artwork.get_global_rect().size.y, reference.get_global_rect().size.y),
-				"HUD actions keep the same height after resizing: " + source)
+			var expected := Rect2(origin + Vector2(entry[2]) * factor, Vector2(72, 72) * factor)
+			check(artwork.get_global_rect().is_equal_approx(expected),
+				"The two icons keep their size, spacing and bottom margin: " + source)
 			var button: Button = artwork.get_parent() if artwork.get_parent() is Button else (
 				artwork.get_node("Action")
 			)
 			check(button.get_global_rect().is_equal_approx(artwork.get_global_rect()),
 				"The HUD artwork and input area keep the same bounds: " + source)
-		var factor: float = minf(resolution.x / 1152.0, resolution.y / 648.0)
-		var origin: Vector2 = (Vector2(resolution) - Vector2(1152, 648) * factor) * 0.5
 		check(hud.get_global_rect().end.is_equal_approx(origin + Vector2(1136, 60) * factor),
 			"The single row keeps the game area's upper-right margin")
 		check(hud.scale.is_equal_approx(Vector2.ONE * factor),
@@ -201,10 +200,15 @@ func _check_onboarding() -> void:
 	var drink_caption: Label = DESIGN.shape(drink_art, "Label / Action")
 	var facility_art := DESIGN.shape(game.get_node("Design"), "UI / 버튼 / 시설")
 	var facility_caption: Label = DESIGN.shape(facility_art, "Label / Action")
+	var facility_action: Button = facility_art.get_node("Action")
+	var facility_icon: TextureRect = facility_art.get_node("NavigationIcon")
 	check(not drink_caption.is_visible_in_tree() and game.backpack_icon.is_visible_in_tree()
 		and drink_button.accessibility_name == "가방"
-		and facility_caption.is_visible_in_tree() and facility_caption.text == "시설",
-		"The backpack replaces the old drink caption and keeps an accessible name")
+		and not DESIGN.shape(drink_art, "Frame").is_visible_in_tree()
+		and not DESIGN.shape(facility_art, "Frame / A / normal").is_visible_in_tree()
+		and not facility_caption.is_visible_in_tree() and facility_icon.is_visible_in_tree()
+		and facility_action.accessibility_name == "시설",
+		"Both frameless icons keep accessible names")
 	check(not drink_art.get_global_rect().intersects(facility_art.get_global_rect()),
 		"Each destination has a separate target")
 	var fx: Control
@@ -215,12 +219,12 @@ func _check_onboarding() -> void:
 			break
 	check(fx != null and fx.get_node("RewardAmount").text == "+4",
 		"Four reward cans fly to the can counter with their actual amount")
-	await tap(facility_caption.get_global_rect().get_center())
-	check(is_instance_valid(game.facilities_screen), "The facility caption opens facilities")
-	game.facilities_screen.go_back()
+	await tap(facility_action.get_global_rect().get_center())
+	check(is_instance_valid(game.facilities_screen), "Tapping the red machine opens facilities")
+	game._on_escape_requested()
 	await process_frame
-	await tap(drink_caption.get_global_rect().get_center())
-	check(game.info_overlay.visible, "The drink caption opens the first unlock destination")
+	await tap(drink_button.get_global_rect().get_center())
+	check(game.info_overlay.visible, "Tapping the backpack opens the first unlock destination")
 	game._on_unlock_drink_requested(2)
 	game._on_info_close_pressed()
 	var before: int = game.session.money
