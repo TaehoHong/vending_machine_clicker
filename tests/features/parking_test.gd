@@ -33,15 +33,19 @@ func run_checks() -> void:
 	var game = FIXTURE.create_game(root, session)
 	game.get_node("VendingInsert").stream = null
 	await process_frame
+	var backpack: Button = game.get_node("Navigation/AbilityButton")
+	var backpack_rect := backpack.get_global_rect()
 	game.stage_button.pressed.emit()
 	assert(session.stage == "parking" and game.parking_view.visible)
 	assert(not game.get_node("QuestHud").visible)
 	assert(game.parking_view._cups[0].visible and game.parking_view._cups[1].visible)
 	assert(not game.parking_view._cups[2].visible)
-	game.parking_menu.pressed.emit()
+	assert(backpack.is_visible_in_tree() and backpack.get_global_rect() == backpack_rect)
+	assert(game.backpack_icon.is_visible_in_tree() and backpack.tooltip_text == game.tr("컵라면"))
+	await tap(backpack_rect.get_center())
 	assert(game.info_overlay.visible and game.parking_view.catalog.text.contains("골드 라면"))
 	game._on_escape_requested()
-	assert(not game.info_overlay.visible)
+	assert(not game.info_overlay.visible and backpack.has_focus())
 	game.shop_button.pressed.emit()
 	assert(session.ramen_purchases == 0)
 	session.money = 10000
@@ -95,7 +99,20 @@ func run_checks() -> void:
 	assert(restored.parking_sale_remainder == 1)
 	game.stage_button.pressed.emit()
 	assert(session.stage == "alley" and not game.parking_view.visible)
+	assert(backpack.tooltip_text == game.tr("가방"))
+	await tap(backpack_rect.get_center())
+	assert(game.info_overlay.visible and game.get_node("InfoOverlay/Card/SkillTree").is_visible_in_tree())
 	assert(session.FACILITIES.production(session) == 10)
 	game.free()
 	print("Parking movement, catalog, Gold Ramen, search, sales and save passed.")
 	quit()
+
+
+func tap(point: Vector2) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = point
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		root.push_input(event, true)
+		await process_frame

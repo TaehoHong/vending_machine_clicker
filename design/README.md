@@ -96,6 +96,8 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 
 ## 스테이지 2 주차장 시안
 
+[주차장 · 컵라면 가방 배치](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=345adf98-6b85-80be-8009-10e16c59aedf)는 `05 · 향후 에셋·공통 원본`의 배치 보드다. 가방은 편집 가능한 이미지 레이어이며 [기존 게임 원화](../src/shared/ui/icons/backpack_closed.png)를 사용한다. 게임에서는 첫 골목과 같은 위치·크기·버튼을 공유하고 주차장에서 컵라면 목록을 연다.
+
 [컵라면 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 `02 · 에셋`의 메인 컴포넌트다. 게임은 [런타임 에셋](../assets/parking/)에서 배경·빈 본체·상품 시트를 읽고, 진열 상품을 각 칸에 표시한다. 주차장 게임 HUD와 컵라면 능력 패널의 Penpot 편집 보드는 반영 대기다.
 
 [RAMEN 빈 본체](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d5b4fb2d00)는 `02 · 에셋`의 메인 컴포넌트다. [투명 PNG](stage-two-parking/ramen_machine_empty.png)는 1086×1448이다. 내장 이미지 편집 도구에서 컵라면만 전부 제거하고 영어 간판, 빈 선반 3단, 선택 버튼 9개를 유지했다. Penpot 새로고침 후 저장을 확인했다.

@@ -48,7 +48,6 @@ var last_punch_point := Vector2.ZERO
 var punch_coin_phase: float = 0.0
 var parking_view: PARKING_VIEW
 var parking_catalog: PanelContainer
-var parking_menu: Button
 var stage_button: Button
 var alley_background: Texture2D
 
@@ -582,8 +581,6 @@ func _position_coin_slot() -> void:
 	if is_instance_valid(parking_view):
 		parking_view.position = origin
 		parking_view.scale = Vector2.ONE * factor
-		parking_menu.position = origin + Vector2(16, 582) * factor
-		parking_menu.scale = Vector2.ONE * factor
 		stage_button.position = origin + Vector2(506, 584) * factor
 		stage_button.scale = Vector2.ONE * factor
 		if session.stage == "parking":
@@ -983,7 +980,10 @@ func _refresh_quests() -> void:
 
 
 func _on_ability_button_pressed() -> void:
-	_on_skill_button_pressed()
+	if session.stage == "parking":
+		_open_parking_catalog()
+	else:
+		_on_skill_button_pressed()
 
 
 func _on_skill_button_pressed() -> void:
@@ -1110,10 +1110,7 @@ func _on_info_close_pressed() -> void:
 	info_overlay.hide()
 	_refresh_ui()
 	if not result_overlay.visible:
-		if session.stage == "parking":
-			parking_menu.grab_focus()
-		else:
-			$Navigation/AbilityButton.grab_focus()
+		$Navigation/AbilityButton.grab_focus()
 
 
 func _finish_action(message: String) -> void:
@@ -1290,8 +1287,6 @@ func _setup_parking() -> void:
 	parking_catalog.offset_top = -250
 	parking_catalog.offset_bottom = 250
 	stage_button = _parking_button(_change_stage)
-	parking_menu = _parking_button(_open_parking_catalog)
-	parking_menu.text = tr("컵라면")
 	_refresh_stage_art()
 
 
@@ -1310,11 +1305,12 @@ func _refresh_stage_art() -> void:
 	world_background.texture = PARKING_VIEW.BACKGROUND if in_parking else alley_background
 	$VendingMachine.visible = not in_parking
 	$QuestHud.visible = not in_parking
-	$Navigation/AbilityButton.visible = not in_parking
+	var backpack: Button = $Navigation/AbilityButton
+	backpack.tooltip_text = tr("컵라면") if in_parking else tr("가방")
+	backpack.accessibility_name = backpack.tooltip_text
 	$InfoOverlay/Card.visible = not in_parking
 	parking_view.visible = in_parking
 	parking_catalog.visible = in_parking
-	parking_menu.visible = in_parking
 	stage_button.text = tr("첫 골목으로") if in_parking else tr("주차장으로")
 	_position_coin_slot()
 
