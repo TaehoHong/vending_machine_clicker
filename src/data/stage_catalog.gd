@@ -43,6 +43,13 @@ const LOCAL_ART := {
 }
 
 
+static func item_at(place: String, slot: int) -> int:
+	match place:
+		"alley": return DRINK + DRINK_ORDER[slot]
+		"parking": return RAMEN + preload("res://src/data/ramen_catalog.gd").ORDER[slot]
+	return SHELVES[place][slot]
+
+
 static func category(item: int) -> int:
 	if item >= EXTRA:
 		if item in SHELVES.station:

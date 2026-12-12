@@ -20,7 +20,7 @@ theme_type_variation = &"QuestRow"
 metadata/penpot_name = "Surface / Cream"
 
 [node name="Gold" parent="." instance=ExtResource("gold")]
-position = Vector2(8, 10)
+position = Vector2(12, 9)
 scale = Vector2(0.9230769, 0.9230769)
 metadata/penpot_name = "Goal / Gold"
 
@@ -30,8 +30,7 @@ offset_top = 8.0
 offset_right = 168.0
 offset_bottom = 36.0
 mouse_filter = 2
-theme_type_variation = &"InfoTitle"
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"HudTitle"
 text = "동전 발견"
 vertical_alignment = 1
 metadata/penpot_name = "Text / Goal"
@@ -42,8 +41,7 @@ offset_top = 8.0
 offset_right = 220.0
 offset_bottom = 36.0
 mouse_filter = 2
-theme_type_variation = &"InfoTitle"
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"HudProgress"
 text = "0/10"
 horizontal_alignment = 2
 vertical_alignment = 1

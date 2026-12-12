@@ -1286,3 +1286,12 @@ msgstr "Gold item chance %.1f%%"
 
 msgid "황금 확률 +1%p · 최대 10%"
 msgstr "Gold item chance +1 point (up to 10%)"
+
+msgid "지도"
+msgstr "Map"
+
+msgid "현재 위치"
+msgstr "You are here"
+
+msgid "가방"
+msgstr "Backpack"

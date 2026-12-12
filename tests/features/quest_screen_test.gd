@@ -104,12 +104,12 @@ func run_checks() -> void:
 		var factor: float = minf(resolution.x / 1152.0, resolution.y / 648.0)
 		var origin: Vector2 = (Vector2(resolution) - Vector2(1152, 648) * factor) * 0.5
 		for entry: Array in [
-			[game.get_node("Navigation/AbilityButton"), "HUD / 능력 / normal", Vector2(24, 560)],
-			[game.get_node("Design"), "UI / 버튼 / 시설", Vector2(112, 560)],
+			[game.get_node("Navigation/AbilityButton"), "HUD / 능력 / normal", Vector2(16, 571)],
+			[game.get_node("Design"), "UI / 버튼 / 시설", Vector2(88, 571)],
 		]:
 			var source: String = entry[1]
 			var artwork := DESIGN.shape(entry[0], source)
-			var expected := Rect2(origin + Vector2(entry[2]) * factor, Vector2(72, 72) * factor)
+			var expected := Rect2(origin + Vector2(entry[2]) * factor, Vector2(60, 60) * factor)
 			check(artwork.get_global_rect().is_equal_approx(expected),
 				"The two icons keep their size, spacing and bottom margin: " + source)
 			var button: Button = artwork.get_parent() if artwork.get_parent() is Button else (
@@ -208,7 +208,7 @@ func _check_onboarding() -> void:
 		and not DESIGN.shape(facility_art, "Frame / A / normal").is_visible_in_tree()
 		and not facility_caption.is_visible_in_tree() and facility_icon.is_visible_in_tree()
 		and facility_action.accessibility_name == "시설",
-		"Both frameless icons keep accessible names")
+		"Both framed icons keep accessible names")
 	check(not drink_art.get_global_rect().intersects(facility_art.get_global_rect()),
 		"Each destination has a separate target")
 	var fx: Control

@@ -53,7 +53,7 @@ HUD 정렬은 기본 게임 영역의 보이는 가장자리·버튼 사이 간�
 
 [순차 진행·보상 수령 시연](https://design.penpot.app/#/view?file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&section=interactions&frame-id=790bd3fd-c08b-804e-8008-dc86c6a2af83&zoom=fit)에서 동전 진행 → 동전 받기 → 빈캔 진행 → 빈캔 받기 → HUD 숨김을 확인한다. [동전 보상 가능 화면](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&board-id=790bd3fd-c08b-804e-8008-dc86ccd331b6&layout=layers)은 같은 공통 HUD의 연결 인스턴스다. 진행 화면의 자동 전환은 시연용이며 실제 게임은 누적 진행과 수동 수령을 따른다.
 
-우측 상단의 304×44 한 줄에 현재 퀘스트 한 개만 표시한다. 공통 코인·빈캔 아이콘, 짧은 목표명, 현재/목표를 묶고 달성 후 ‘받기’를 표시한다. 동전 → 빈캔 순서로 수령 후 다음 미수령 목표로 교체하며 모두 수령하면 HUD를 숨긴다. 메모지 열기 버튼·목록창·배경 음영·퀘스트 모달은 사용하지 않는다. 기존 크림 패널·픽셀 버튼·공유 글자 스타일을 재사용하며 글자는 네이티브 Text로 유지한다. 게임 적용은 `src/features/quests/hud_design.tscn`·`hud_row_design.tscn`과 `quest_hud.gd`를 따른다. 목표·보상 수치는 기존 구현의 임시 견본이다.
+우측 상단에 224~304×44 한 줄로 현재 퀘스트 한 개만 표시한다. 공통 코인·빈캔 아이콘, 짧은 목표명, 현재/목표를 묶고 달성 후 ‘받기’를 표시한다. 동전 → 빈캔 순서로 수령 후 다음 미수령 목표로 교체하며 모두 수령하면 HUD를 숨긴다. 메모지 열기 버튼·목록창·배경 음영·퀘스트 모달은 사용하지 않는다. 기존 크림 패널·픽셀 버튼·공유 글자 스타일을 재사용하며 글자는 네이티브 Text로 유지한다. 게임 적용은 `src/features/quests/hud_design.tscn`·`hud_row_design.tscn`과 `quest_hud.gd`를 따른다. 목표·보상 수치는 기존 구현의 임시 견본이다.
 
 중앙 상단 퀘스트 달성 카드는 제거한다. 이전 카드 원본·사용 인스턴스는 삭제하고 관련 시연은 [중앙 알림 없는 보상 가능 화면](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&board-id=790bd3fd-c08b-804e-8008-dc86ccd331b6&layout=layers)으로 변경한다. 기존 골드 폭발 → 바닥 낙하·대기 → 골드 HUD 흡입은 유지하며 상시 HUD와 연출은 배경 수색·구매·피버를 차단하지 않는다.
 
@@ -94,7 +94,7 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 
 첫 골목의 [기본 플레이 보드](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=55aeaacb-aa46-80be-8008-cdca500ac9c3)에 닫힌 백팩을, [구매 수납 키프레임](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=fd623fec-3fc4-8008-8008-e6ff661fcc7b&layout=layers&board-id=fd623fec-3fc4-8008-8008-e700c61b638d)에 열린 백팩을 연결한다. 게임 원화는 [닫힘](../src/shared/ui/icons/backpack_closed.png)과 [열림](../src/shared/ui/icons/backpack_open.png) PNG다.
 
-기본 플레이 보드의 하단 가방을 높이 약 72px로 키우고, 오른쪽에 [빨간 시설 자판기 원화](../src/shared/ui/icons/facilities_machine.png)를 같은 바닥선에 배치한다. 두 아이콘은 각각 음료 창과 시설 구매 보드로 연결한다.
+기본 플레이 보드의 하단 가방은 60×60 크림색 버튼에 놓고, 오른쪽에 [빨간 시설 자판기 원화](../src/shared/ui/icons/facilities_machine.png)를 같은 바닥선에 배치한다. 두 아이콘은 각각 음료 창과 시설 구매 보드로 연결한다.
 
 ## 스테이지 2 주차장 시안
 
@@ -138,11 +138,17 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 - [지역 포장](../assets/stages/local_goods.png)의 앞 두 줄은 [부산 음료 11종](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b20d503949), 아래 한 줄은 [루체른 컵라면 2종과 피자 4종](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b20e8a97b1)이다. 02에서 각각 메인 컴포넌트로 관리하고 01의 지역별 구도에서 연결해 쓴다. 첫 골목 음료와 주차장 컵라면은 원래 그림을 유지한다.
 - [추가 컵라면 6종](../assets/parking/extra_cups.svg)과 [이후 지역 상품 58종](../assets/stages/extra_goods.svg)은 아래 전체 진열 보드의 개별 벡터와 대응한다. 도장 아이콘은 [stamp.svg](../src/shared/ui/icons/stamp.svg)다. 그림 순서와 진열 위치는 [컵라면](../src/data/ramen_catalog.gd)의 ORDER, [이후 지역](../src/data/stage_catalog.gd)의 SHELVES에서 연결한다.
 
+## 여행 지도
+
+[낮 거리의 여덟 장소](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=6791ee97-44a2-80ee-8009-161e5934d13e)에서 현재 위치 핀, 명패, 수집 수와 이동 영역을 편집한다. [낮 거리 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=6791ee97-44a2-80ee-8009-161e0d72663d)는 [게임 배경](../assets/stages/travel_map.png)과 같다. 상단 네 곳과 하단 네 곳의 진열창은 각각 5열 3단이다. [지도 화면](../src/features/play/travel_map.gd)에서 장소별 수집 기록을 읽고, 잠긴 곳을 가리키면 필요한 상품을 보여 준다.
+
+[지도 버튼](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=6791ee97-44a2-80ee-8009-161e0e449b1b)과 [기본·가리킴·누름·비활성 프레임](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=6791ee97-44a2-80ee-8009-161e0fb3b288)은 02의 HUD B 컴포넌트를 사용한다. [공통 테마](../src/shared/ui/themes/play_theme.tres)의 PlayHudButton과 QuestRow가 [크림 프레임](../src/shared/ui/icons/hud_buttons/frames/hud_normal.svg)을 공유한다. 하단은 가방·시설·지도 60×60, 일시정지 48×48이다. 상단은 재화 210×44와 오른쪽 정렬 목표 한 줄을 쓴다.
+
 ## 캠페인 조작 화면
 
 [공통 결제부 원본](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=6791ee97-44a2-80ee-8009-15e910703c51)은 01에서 LCD·강철판·투입구·표시등을 편집할 수 있다. [공통 결제와 수색](../src/features/play/play.gd), [가격창과 투입구](../src/features/play/effects/machine_controls_art.gd), [목표 한 줄](../src/features/quests/quest_hud.gd)을 8개 장소에서 공유한다. [주차장](../src/features/play/parking_view.gd)과 [이후 선반](../src/features/play/stage_view.gd)은 상품 배치와 진열 상태 표시를 담당한다.
 
-Penpot 01에서 각 장소의 첫 진열과 전체 진열을 나란히 비교한다. 1152×648 화면에서 재화와 한 줄 목표, 결제부·수색·가방·시설·이동·일시정지 위치를 공유한다. 표시 금액은 구성 예시다. 선반은 읽기 전용이고 해금은 [능력창 · 야시장 버섯 해금](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=6791ee97-44a2-80ee-8009-15fdc39f6ae5)에서 확인한다.
+Penpot 01에서 각 장소의 첫 진열과 전체 진열을 나란히 비교한다. 1152×648 화면에서 재화와 한 줄 목표, 결제부·수색·가방·시설·지도·일시정지 위치를 공유한다. 표시 금액은 구성 예시다. 선반은 읽기 전용이고 해금은 [능력창 · 야시장 버섯 해금](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=6791ee97-44a2-80ee-8009-15fdc39f6ae5)에서 확인한다.
 
 [첫 골목 능력창](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=0411243f-ff8c-8001-8008-e6ee0a6746a4)의 조작 방식과 상세 카드를 공유한다. [능력창](../src/features/drinks/drink_screen.gd)은 아래 각 지역의 플레이 본체와 선반을 확대해 해금 상태를 표시한다. 새 본체 이미지를 따로 관리하지 않는다.
 

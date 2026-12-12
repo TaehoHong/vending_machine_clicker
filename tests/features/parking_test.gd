@@ -41,6 +41,7 @@ func run_checks() -> void:
 	var backpack: Button = game.get_node("Navigation/AbilityButton")
 	var backpack_rect := backpack.get_global_rect()
 	game.stage_button.pressed.emit()
+	game.get_node("TravelMap").destinations.parking.pressed.emit()
 	assert(session.stage == "parking" and game.parking_view.visible)
 	assert(game.get_node("QuestHud").visible and game.get_node("QuestHud/Row/Count").text == "0/1")
 	assert(game.parking_view._cups[0].visible and game.parking_view._cups[1].visible)
@@ -169,6 +170,7 @@ func run_checks() -> void:
 		await process_frame
 	assert(game.backpack_icon.texture == game.backpack_closed_art)
 	game.stage_button.pressed.emit()
+	game.get_node("TravelMap").destinations.alley.pressed.emit()
 	await process_frame
 	assert(session.stage == "alley" and not game.parking_view.visible)
 	assert(backpack.tooltip_text == game.tr("가방"))

@@ -41,6 +41,35 @@ func run_checks() -> void:
 	await capture("alley-bag")
 	game._on_escape_requested()
 	await click(game.stage_button)
+	assert(state.stage == "alley", "지도 열기는 현재 장소를 바꾸지 않는다")
+	var travel = game.get_node("TravelMap")
+	assert(travel.visible and travel.destinations.size() == 8)
+	assert(travel.destinations.alley.disabled)
+	assert(travel.close_button.has_focus())
+	for step in 9:
+		var tab := InputEventKey.new()
+		tab.keycode = KEY_TAB
+		tab.pressed = true
+		root.push_input(tab, true)
+		assert(travel.is_ancestor_of(root.gui_get_focus_owner()))
+	assert(travel.destinations.alley.accessibility_name.contains("1 / 15"))
+	await capture("travel-early")
+	await click(travel.destinations.station)
+	assert(state.stage == "alley" and travel.visible, "잠긴 장소는 이동할 수 없다")
+	await capture("travel-locked")
+	for locale in ["en", "ja", "zh_CN", "zh_TW", "ko"]:
+		game._on_escape_requested()
+		TranslationServer.set_locale(locale)
+		await click(game.stage_button)
+		for target: Button in travel.destinations.values():
+			assert(travel.get_global_rect().encloses(target.get_global_rect()))
+		assert(travel.destinations.station.accessibility_name.contains(game.tr("잠김")))
+	await tap(payment.get_center())
+	assert(state.stage_serial() == 0 and travel.visible)
+	game._on_escape_requested()
+	assert(not travel.visible and game.stage_button.has_focus())
+	await click(game.stage_button)
+	await click(travel.destinations.parking)
 	for place: String in state.STAGES.IDS.slice(1):
 		assert(state.stage == place)
 		for child in game.get_children():
@@ -57,11 +86,14 @@ func run_checks() -> void:
 		await tap(view.shelf[0].get_global_rect().get_center())
 		assert(state.stage_serial() == 0)
 		# 가격창과 동전 투입부 모두 같은 구매를 시작한다.
-		var balance := state.money
+		# 지도에 머무는 동안에도 자동 매출은 들어오므로 결제액에서 분리한다.
+		var balance: int = state.money - state.stats.gold_facility
+		var spent: int = state.stats.spent_products
 		await tap(payment.position + payment.size * Vector2(0.5, 0.2))
 		await tap(payment.position + payment.size * Vector2(0.5, 0.8))
 		assert(state.stage_serial() == 2 and state.stage_material() == 2)
-		assert(state.money == balance - 202)
+		assert(state.money - state.stats.gold_facility == balance - 202)
+		assert(state.stats.spent_products == spent + 202)
 		assert(game.stage_button.disabled and state.stage_count(0) == 2)
 		var art: TextureRect = game._purchase_effects.values().back().drink.art
 		var product := view.shelf[0].texture as AtlasTexture
@@ -69,7 +101,8 @@ func run_checks() -> void:
 		await click(game.shop_button)
 		await click(game.shop_button)
 		await click(game.shop_button)
-		assert(state.money == balance - 523 and state.stage_material() == 5)
+		assert(state.money - state.stats.gold_facility == balance - 523)
+		assert(state.stats.spent_products == spent + 523 and state.stage_material() == 5)
 		await click(backpack)
 		assert(game.info_overlay.visible and bag.products.size() == 15)
 		var body := bag.canvas.find_child("StageCabinet", true, false) as TextureRect
@@ -106,6 +139,9 @@ func run_checks() -> void:
 		for slot in view.shelf:
 			assert(slot.visible and not slot.get_global_rect().intersects(payment))
 			assert(slot.texture.get_width() > 0 and slot.texture.atlas != null)
+		var target_icon: Texture2D = hud.get_node("Gold").texture
+		var golden: AtlasTexture = view.shelf[state.ROUTE.GOLD_SLOT].texture
+		assert(target_icon is AtlasTexture and target_icon.region == golden.region)
 		await capture(place + "-full")
 		if place == "market":
 			for locale in ["en", "ja", "zh_CN", "zh_TW", "ko"]:
@@ -115,7 +151,7 @@ func run_checks() -> void:
 			root.get_node("Preferences").values.reduce_motion = true
 		await click(game.shop_button)
 		assert(state.stage_complete() and not game.result_overlay.visible)
-		assert(not game.next_button.visible and state.stage_material() == 1)
+		assert(game.stage_button.disabled and state.stage_material() == 1)
 		var effect: Dictionary = game._purchase_effects.values().back()
 		assert(effect.drink.is_gold)
 		effect.animation.custom_step(3.0)
@@ -127,11 +163,24 @@ func run_checks() -> void:
 		await click(game.close_button)
 		assert(state.stage_confirmed[place] and not game.result_overlay.visible)
 		if place != "festival":
-			await click(game.next_button)
-	assert(state.campaign.ending and not game.next_button.visible)
-	for i in range(7, 0, -1):
+			await click(game.stage_button)
+			if place == "market":
+				await capture("travel")
+			await click(travel.destinations[state.STAGES.IDS[state.STAGES.IDS.find(place) + 1]])
+	assert(state.campaign.ending)
+	for target in ["alley", "river", "station", "festival", "alley"]:
 		await click(game.stage_button)
-		assert(state.stage == state.STAGES.IDS[i - 1])
+		assert(travel.destinations[state.stage].disabled)
+		if target == "river":
+			await capture("travel-full")
+			await click(travel.close_button)
+			assert(not travel.visible and state.stage == "alley")
+			await click(game.stage_button)
+		await click(travel.destinations[target])
+		assert(state.stage == target and not travel.visible)
+		var restored := SESSION.new()
+		FIXTURE.store_for(game).load_into(restored)
+		assert(restored.stage == target and restored.campaign.ending)
 		assert(not game.result_overlay.visible)
 		assert(game.shop_button.get_global_rect().is_equal_approx(payment))
 		assert(game.earn_button.get_global_rect().is_equal_approx(search))

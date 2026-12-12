@@ -22,9 +22,11 @@ const FACILITIES_MACHINE = preload("res://src/shared/ui/icons/facilities_machine
 const BACKPACK_CLOSED_REGION := Rect2(229, 88, 866, 1004)
 const BACKPACK_OPEN_REGION := Rect2(121, 19, 1046, 1242)
 const FACILITIES_MACHINE_REGION := Rect2(128, 108, 872, 1174)
-const NAVIGATION_ICON_SIZE := Vector2(72, 72)
-const BACKPACK_POSITION := Vector2(24, 560)
-const FACILITIES_POSITION := Vector2(112, 560)
+const NAVIGATION_ICON_SIZE := Vector2(60, 60)
+const BACKPACK_POSITION := Vector2(16, 571)
+const FACILITIES_POSITION := Vector2(88, 571)
+const MAP_POSITION := Vector2(160, 571)
+const TRAVEL_MAP = preload("res://src/features/play/travel_map.gd")
 
 var session: SESSION = SESSION.new()
 var last_save_error: Error = OK
@@ -52,7 +54,7 @@ var last_punch_point := Vector2.ZERO
 var punch_coin_phase: float = 0.0
 var parking_view: PARKING_VIEW
 var stage_button: Button
-var next_button: Button
+var travel_map: TRAVEL_MAP
 var local_view: STAGE_VIEW
 var alley_background: Texture2D
 
@@ -133,6 +135,7 @@ func _process(delta: float) -> void:
 	facility_world.advance(delta)
 	var blocked: bool = (
 		result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
+		or travel_map.visible
 	)
 	search_hint.set("blocked", blocked or session.punch_fever_remaining > 0)
 	search_hint.set("fever_active", session.search_fever_remaining > 0)
@@ -609,10 +612,7 @@ func _position_coin_slot() -> void:
 		DESIGN.fit(local_view, size)
 		parking_view.position = origin
 		parking_view.scale = Vector2.ONE * factor
-		var back_x := 754 if session.stage == "alley" else 214
-		stage_button.position = origin + Vector2(back_x, 576) * factor
-		next_button.position = origin + Vector2(754, 576) * factor
-		next_button.scale = Vector2.ONE * factor
+		stage_button.position = origin + MAP_POSITION * factor
 		stage_button.scale = Vector2.ONE * factor
 	# 투명 여백을 제외한 자판기 높이의 하단 2%부터 수색할 수 있다.
 	earn_button.position = origin + Vector2(458.5, 523.54) * factor
@@ -631,7 +631,7 @@ func _position_coin_slot() -> void:
 	$Navigation.scale = Vector2.ONE
 	$Navigation/AbilityButton.position = origin + BACKPACK_POSITION * factor
 	$Navigation/AbilityButton.scale = Vector2.ONE * factor
-	$MenuButton.position = origin + Vector2(1086.4, 582.4) * factor
+	$MenuButton.position = origin + Vector2(1088, 583) * factor
 	$MenuButton.scale = Vector2.ONE * factor
 	_layout_quests()
 	for entry: Dictionary in _purchase_effects.values():
@@ -674,7 +674,6 @@ func ability_receipt_position() -> Vector2:
 
 
 func _setup_navigation_icon(artwork: Control, texture: Texture2D) -> TextureRect:
-	# 원본의 조작 위치와 동작 연결을 재사용하고 평상시에는 아이콘만 보여 준다.
 	for child: Control in artwork.get_children():
 		child.hide()
 	artwork.size = NAVIGATION_ICON_SIZE
@@ -683,7 +682,8 @@ func _setup_navigation_icon(artwork: Control, texture: Texture2D) -> TextureRect
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	icon.size = NAVIGATION_ICON_SIZE
+	icon.size = Vector2(46, 46)
+	icon.position = Vector2(7, 5)
 	icon.texture = texture
 	artwork.add_child(icon)
 	return icon
@@ -695,7 +695,9 @@ func _fit_navigation_action(button: Button, caption: String) -> void:
 	button.size = NAVIGATION_ICON_SIZE
 	button.accessibility_name = caption
 	button.tooltip_text = caption
-	button.add_theme_stylebox_override("focus", button.get_theme_stylebox("focus", "ActionButton"))
+	button.theme_type_variation = &"PlayHudButton"
+	for state in ["normal", "hover", "pressed", "disabled", "focus"]:
+		button.remove_theme_stylebox_override(state)
 
 
 func _icon_atlas(image: Texture2D, bounds: Rect2) -> AtlasTexture:
@@ -815,7 +817,6 @@ func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -
 		drink.outlet = STAGE_VIEW.OUTLET
 		drink.is_cup = true
 		stage_button.disabled = true
-		next_button.disabled = true
 	elif session.stage == "parking":
 		parking_view.configure_draw(coin, drink_index)
 		texture = session.RAMEN.texture(drink_index)
@@ -823,7 +824,6 @@ func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -
 		drink.is_cup = true
 		drink.is_gold = session.RAMEN.DATA[drink_index][0] == session.RAMEN.GOLD
 		stage_button.disabled = true
-		next_button.disabled = true
 	else:
 		var data: Dictionary = DRINK_DATA[drink_index]
 		texture = load(data.asset)
@@ -995,7 +995,7 @@ func _refresh_ui() -> void:
 		_refresh_vending_display()
 	money_label.text = AMOUNTS.format_gold(session.money)
 	money_label.tooltip_text = ""
-	DESIGN.fit_text(money_label, 80)
+	DESIGN.fit_text(money_label, 80, 21)
 	var price := session.stage_price()
 	var empty := not session.stage_can_buy()
 	price_label.visible = not empty
@@ -1007,7 +1007,7 @@ func _refresh_ui() -> void:
 	_refresh_search_glow()
 	can_count_label.text = AMOUNTS.format_gold(session.stage_material())
 	can_count_label.tooltip_text = ""
-	DESIGN.fit_text(can_count_label, 36)
+	DESIGN.fit_text(can_count_label, 36, 21)
 	if wallet_tooltip.visible:
 		_show_wallet_tooltip()
 	_refresh_quests()
@@ -1036,8 +1036,6 @@ func _refresh_ui() -> void:
 			or session.search_fever_remaining > 0 or session.spicy_remaining > 0
 			or session.punch_fever_remaining > 0 or session.punch_purchase_delay > 0
 		)
-		next_button.disabled = stage_button.disabled
-		_refresh_travel()
 		if session.stage == "parking":
 			parking_view.refresh()
 		elif local_view.visible:
@@ -1246,6 +1244,9 @@ func _exit_tree() -> void:
 
 
 func _on_escape_requested() -> void:
+	if travel_map.visible:
+		_close_map()
+		return
 	if result_overlay.visible and not get_tree().paused:
 		_on_result_close_pressed()
 		return
@@ -1278,9 +1279,17 @@ func _setup_design() -> void:
 			backpack_closed_art = _icon_atlas(BACKPACK_CLOSED, BACKPACK_CLOSED_REGION)
 			backpack_open_art = _icon_atlas(BACKPACK_OPEN, BACKPACK_OPEN_REGION)
 			backpack_icon = _setup_navigation_icon(artwork, backpack_closed_art)
+		else:
+			var pause := _setup_navigation_icon(
+				artwork, preload("res://src/shared/ui/icons/hud_buttons/icons/pause.svg")
+			)
+			artwork.size = Vector2(48, 48)
+			pause.size = Vector2(28, 28)
+			pause.position = Vector2(10, 8)
+			pause.modulate = get_theme_color("font_color", "InfoTitle")
 		var button := DESIGN.action($Design, entry[1], entry[2])
-		if is_backpack:
-			_fit_navigation_action(button, tr("가방"))
+		_fit_navigation_action(button, "가방" if is_backpack else "일시정지")
+		button.size = artwork.size
 		button.reparent(previous.get_parent(), false)
 		var button_name: String = previous.name
 		previous.get_parent().remove_child(previous)
@@ -1302,9 +1311,7 @@ func _setup_design() -> void:
 	facilities_art.scale = Vector2.ONE
 	facilities_art.position = FACILITIES_POSITION
 	var facilities_button := DESIGN.action($Design, facilities_name, _open_facilities)
-	_fit_navigation_action(facilities_button, tr("시설"))
-	$MenuButton.accessibility_name = "일시정지"
-	$MenuButton.tooltip_text = "일시정지"
+	_fit_navigation_action(facilities_button, "시설")
 	wallet_tooltip = preload("res://src/features/play/wallet_tooltip_design.tscn").instantiate()
 	wallet_tooltip.name = "WalletTooltip"
 	wallet_tooltip.position = Vector2(16, 68)
@@ -1367,22 +1374,35 @@ func _setup_parking() -> void:
 	local_view.setup(session)
 	add_child(local_view)
 	move_child(local_view, facility_world.get_index() + 1)
-	stage_button = _parking_button(_change_stage.bind(-1))
-	next_button = _parking_button(_change_stage.bind(1))
-	next_button.theme_type_variation = &"PrimaryButton"
+	stage_button = Button.new()
+	stage_button.name = "MapButton"
+	stage_button.icon = preload("res://src/shared/ui/icons/hud_buttons/icons/map.svg")
+	stage_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stage_button.expand_icon = true
+	stage_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_fit_navigation_action(stage_button, "지도")
+	stage_button.pressed.connect(_open_map)
+	add_child(stage_button)
+	move_child(stage_button, result_overlay.get_index())
+	travel_map = TRAVEL_MAP.new()
+	travel_map.name = "TravelMap"
+	add_child(travel_map)
+	travel_map.selected.connect(_change_stage)
+	travel_map.closed.connect(_close_map)
 	_refresh_stage_art()
 
 
-func _parking_button(action: Callable) -> Button:
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(224, 64)
-	button.add_theme_font_size_override("font_size", 20)
-	button.clip_text = true
-	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	button.pressed.connect(action)
-	add_child(button)
-	move_child(button, result_overlay.get_index())
-	return button
+func _open_map() -> void:
+	if get_tree().paused or not stage_button.visible or stage_button.disabled or travel_map.visible:
+		return
+	focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+	travel_map.open(session)
+
+
+func _close_map() -> void:
+	travel_map.hide()
+	focus_behavior_recursive = Control.FOCUS_BEHAVIOR_INHERITED
+	stage_button.grab_focus()
 
 
 func _refresh_stage_art() -> void:
@@ -1406,34 +1426,14 @@ func _refresh_stage_art() -> void:
 	var view := parking_view if in_parking else local_view
 	var art := {} if session.stage == "alley" else view.catalog_art()
 	$InfoOverlay/Card/SkillTree.set_stage(session, world_background.texture, art)
-	_refresh_travel()
 	_position_coin_slot()
 
 
-func _refresh_travel() -> void:
-	var index := STAGES.IDS.find(session.stage)
-	var destination := 1 if index == 0 else index - 1
-	stage_button.text = ("<  " + tr(STAGES.NAMES[destination]) if index else tr("주차장") + "  >")
-	stage_button.theme_type_variation = &"SecondaryButton" if index else &"PrimaryButton"
-	var following := index + 1
-	var show_next: bool = index > 0 and following < STAGES.IDS.size() and (
-		session.stage_confirmed.get(session.stage, false) or following <= session.legacy_reached
-	)
-	if show_next:
-		next_button.text = tr(STAGES.NAMES[following]) + "  >"
-	if next_button.visible != show_next:
-		next_button.visible = show_next
-		_position_coin_slot()
-
-
-func _change_stage(direction: int = -1) -> void:
-	if get_tree().paused or stage_button.disabled:
+func _change_stage(destination: String) -> void:
+	if get_tree().paused or stage_button.disabled or not travel_map.visible:
 		return
-	var index := STAGES.IDS.find(session.stage)
-	var destination := 1 if index == 0 else index + direction
-	if destination < 0 or destination >= STAGES.IDS.size():
-		return
-	if session.change_stage(STAGES.IDS[destination]):
+	if session.change_stage(destination):
+		_close_map()
 		# 배출 완료 뒤에도 가방으로 이동한 잔광이 잠깐 남는다.
 		for child in get_children():
 			if child is DRINK_DISPENSE_FX:

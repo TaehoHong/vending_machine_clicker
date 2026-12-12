@@ -15,6 +15,8 @@ var current_id: String = ""
 var _bonus_drink: String = ""
 var _bonus_amount: int = 0
 var _last_seconds := -1
+var _target_place := ""
+var _target_icon: Texture2D
 
 @onready var icon: TextureRect = $Row/Gold
 @onready var goal: Label = $Row/Goal
@@ -57,19 +59,13 @@ func refresh() -> void:
 	claim_button.disabled = not ready
 	count.visible = has_quest
 	icon.visible = has_quest
-	goal.theme_type_variation = &"InfoTitle" if has_quest else &"InfoBody"
 	if has_quest:
-		$Row.position = Vector2.ZERO
-		$Row/Surface.size.x = $Row.size.x
 		icon.texture = _goal_icon(current_id)
 		goal.text = tr(quest.title)
 		if quest.resource == "stamp":
 			goal.text = goal.text % quest.reward
 		count.text = "%d/%d" % [quest.progress, quest.target]
-		count.size.x = count.get_minimum_size().x
-		count.position.x = (220.0 if ready else 296.0) - count.size.x
-		goal.offset_left = 40.0
-		DESIGN.fit_text(goal, count.offset_left - goal.offset_left - 4, 16)
+		_fit_row()
 		if ready:
 			var has_reward: bool = quest.reward > 0
 			claim_text.text = tr("받기") if has_reward else tr("다음")
@@ -85,8 +81,7 @@ func refresh() -> void:
 			goal.text = tr("%s · 발견 골드 +%d · 다시 수색") % [tr(_bonus_drink), _bonus_amount]
 		goal.offset_left = 12.0
 		DESIGN.fit_text(goal, 280, 16)
-		$Row/Surface.size.x = $Row.size.x
-		$Row.position = Vector2.ZERO
+		_set_width(size.x)
 	visible = not goal.text.is_empty()
 
 
@@ -99,11 +94,7 @@ func _stage_goal() -> void:
 	visible = true
 	claim.hide()
 	claim_button.disabled = true
-	$Row.position = Vector2.ZERO
-	$Row/Surface.size.x = $Row.size.x
 	icon.show()
-	goal.theme_type_variation = &"InfoTitle"
-	goal.offset_left = 40
 	count.show()
 	var place: String = session.stage
 	var slot: int = session.ROUTE.GOLD_SLOT
@@ -119,12 +110,12 @@ func _stage_goal() -> void:
 		hide()
 		return
 	elif session.stage_visible(slot):
-		var name_key: String
-		if place == "parking":
-			name_key = session.RAMEN.DATA[session.RAMEN.ORDER[slot]][1]
-		else:
-			name_key = STAGES.item_name(STAGES.SHELVES[place][slot])
-		goal.text = tr("%s 획득") % tr(name_key)
+		var item := STAGES.item_at(place, slot)
+		if _target_place != place:
+			_target_place = place
+			_target_icon = STAGES.texture(item, place)
+		icon.texture = _target_icon
+		goal.text = tr("%s 획득") % tr(STAGES.item_name(item))
 		if place == "parking" and session.stage_chance() == 1.0:
 			goal.text = tr("골드 라면 확정")
 	elif (
@@ -138,9 +129,26 @@ func _stage_goal() -> void:
 	else:
 		goal.text = tr("황금 해금")
 		count.text = "%d/%d" % [mini(session.stage_material(), target), target]
-	count.size.x = count.get_minimum_size().x
-	count.position.x = 292 - count.size.x
-	DESIGN.fit_text(goal, count.position.x - 44, 16)
+	_fit_row()
+
+
+func _fit_row() -> void:
+	var counter := count.get_minimum_size().x if count.visible else 0.0
+	var title := goal.get_theme_font("font").get_string_size(
+		goal.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20
+	).x
+	var width := size.x if claim.visible else clampf(72 + title + counter, 224, size.x)
+	_set_width(width)
+	count.size.x = counter
+	count.position.x = (claim.position.x - 8 if claim.visible else width - 14) - counter
+	goal.position.x = 44
+	DESIGN.fit_text(goal, count.position.x - 52, 20)
+
+
+func _set_width(width: float) -> void:
+	$Row.position.x = size.x - width
+	$Row.size.x = width
+	$Row/Surface.size.x = width
 
 
 func _goal_icon(id: String) -> Texture2D:

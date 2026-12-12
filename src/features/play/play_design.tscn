@@ -64,18 +64,6 @@ corner_radius_top_right = 0
 corner_radius_bottom_right = 0
 corner_radius_bottom_left = 0
 
-[sub_resource type="StyleBoxFlat" id="s1"]
-bg_color = Color(0.0745098, 0.1411765, 0.2, 1)
-border_color = Color(0.0627451, 0.0901961, 0.1137255, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 0
-corner_radius_top_right = 0
-corner_radius_bottom_right = 0
-corner_radius_bottom_left = 0
-
 [sub_resource type="StyleBoxFlat" id="s12"]
 bg_color = Color(0.0627451, 0.0901961, 0.1137255, 1)
 border_color = Color(0.2980392, 0.372549, 0.4392157, 1)
@@ -251,7 +239,7 @@ stretch_mode = 0
 layout_mode = 0
 offset_left = 16
 offset_top = 16
-offset_right = 232.0
+offset_right = 226.0
 offset_bottom = 60
 mouse_filter = 2
 metadata/penpot_name = "HUD / 재화 / 연결"
@@ -262,53 +250,55 @@ clip_contents = true
 layout_mode = 0
 offset_left = 0
 offset_top = 0
-offset_right = 216
+offset_right = 210
 offset_bottom = 44
 mouse_filter = 2
-metadata/penpot_name = "재화 / 작은 어두운 프레임"
+metadata/penpot_name = "재화 / 크림 프레임"
 metadata/penpot_id = "57cf90e6-1346-80ff-8008-d2e7fdafc8e4"
-theme_override_styles/panel = SubResource("s1")
+theme_type_variation = &"QuestRow"
+
+[node name="Separator" type="ColorRect" parent="Shape18"]
+offset_left = 129
+offset_top = 11
+offset_right = 130
+offset_bottom = 30
+mouse_filter = 2
+color = Color(0.831373, 0.682353, 0.466667, 1)
 
 [node name="Shape20" type="Label" parent="Shape18"]
 layout_mode = 0
-offset_left = 46
-offset_top = 7
-offset_right = 126
-offset_bottom = 37
+offset_left = 44
+offset_top = 6
+offset_right = 124
+offset_bottom = 36
 mouse_filter = 2
 metadata/penpot_name = "Amount / 골드 / 숫자"
 metadata/penpot_id = "5c99363e-0205-8089-8008-d26be42a1d19"
-theme_override_fonts/font = ExtResource("r10")
-theme_override_font_sizes/font_size = 24
-theme_override_constants/outline_size = 0
+theme_type_variation = &"InfoTitle"
 text = "1,250"
-theme_override_colors/font_color = Color(1.0, 0.9490196, 0.8509804, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Shape21" type="Label" parent="Shape18"]
 layout_mode = 0
-offset_left = 168
-offset_top = 7
-offset_right = 204.0
-offset_bottom = 37
+offset_left = 165
+offset_top = 6
+offset_right = 201.0
+offset_bottom = 36
 mouse_filter = 2
 metadata/penpot_name = "Amount / 빈캔 / 숫자"
 metadata/penpot_id = "5c99363e-0205-8089-8008-d26be42a1d1a"
-theme_override_fonts/font = ExtResource("r10")
-theme_override_font_sizes/font_size = 24
-theme_override_constants/outline_size = 0
+theme_type_variation = &"InfoTitle"
 text = "18"
-theme_override_colors/font_color = Color(1.0, 0.9490196, 0.8509804, 1)
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Shape22" type="TextureRect" parent="Shape18"]
 layout_mode = 0
 offset_left = 13.34679
-offset_top = 10
+offset_top = 9
 offset_right = 39.3468
-offset_bottom = 36
+offset_bottom = 35
 mouse_filter = 2
 metadata/penpot_name = "Icon / 골드 / 원본 연결"
 metadata/penpot_id = "57cf90e6-1346-80ff-8008-d2e7fdafc8e5"
@@ -320,9 +310,9 @@ stretch_mode = 5
 [node name="Shape30" type="TextureRect" parent="Shape18"]
 layout_mode = 0
 offset_left = 140.0391
-offset_top = 10
+offset_top = 9
 offset_right = 163.05549
-offset_bottom = 36
+offset_bottom = 35
 mouse_filter = 2
 metadata/penpot_name = "Icon / 빈캔 / 원본 연결"
 metadata/penpot_id = "57cf90e6-1346-80ff-8008-d2e7fdafc8ed"

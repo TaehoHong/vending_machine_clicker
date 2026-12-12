@@ -117,11 +117,11 @@ func stage_cost(slot: int) -> int:
 	return DRINK_DATA[STAGES.DRINK_ORDER[slot]].cost
 
 
-func stage_count(slot: int) -> int:
-	match stage:
+func stage_count(slot: int, place: String = stage) -> int:
+	match place:
 		"alley": return drink_count(STAGES.DRINK_ORDER[slot])
 		"parking": return ramen_count(RAMEN.DATA[RAMEN.ORDER[slot]][0])
-	return ROUTE.local_count(self, stage, STAGES.SHELVES[stage][slot])
+	return ROUTE.local_count(self, place, STAGES.SHELVES[place][slot])
 
 
 func stage_max(slot: int) -> int:

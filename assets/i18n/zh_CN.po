@@ -1286,3 +1286,12 @@ msgstr "黄金商品概率%.1f%%"
 
 msgid "황금 확률 +1%p · 최대 10%"
 msgstr "黄金商品概率+1个百分点（最高10%）"
+
+msgid "지도"
+msgstr "地图"
+
+msgid "현재 위치"
+msgstr "当前位置"
+
+msgid "가방"
+msgstr "背包"

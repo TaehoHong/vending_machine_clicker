@@ -187,6 +187,7 @@ func run_checks() -> void:
 	game._refresh_ui()
 	var alley_position := trash_body.get_global_rect().position
 	await tap(game.stage_button)
+	await tap(game.get_node("TravelMap").destinations.parking)
 	var parking_view: Control = game.parking_view
 	var parking_space := parking_view.get_global_transform_with_canvas().affine_inverse()
 	var shadow := DESIGN.shape(game.facility_world, "접지 / 자동 자판기")
@@ -199,20 +200,23 @@ func run_checks() -> void:
 	var can_right := still_drop.get_global_transform_with_canvas() * can_edge
 	assert(can_right.x < trash_body.get_global_rect().position.x,
 		"가장 오른쪽까지 굴러간 캔도 휴지통과 떨어져야 한다")
-	await tap(game.next_button)
-	assert(game.session.stage == "station" and game.next_button.visible)
+	await tap(game.stage_button)
+	await tap(game.get_node("TravelMap").destinations.station)
+	assert(game.session.stage == "station" and game.stage_button.visible)
 	var edge := still_drop.get_global_transform_with_canvas() * (still_drop.size * Vector2(0.05, 0.5))
 	var ground := shadow.get_global_rect().get_center()
 	var stage_space: Transform2D = game.local_view.get_global_transform_with_canvas().affine_inverse()
 	assert(absf((stage_space * ground).y - 530) < 5, "The machine must rest on the pavement")
 	assert(absf((stage_space * edge).y - 530) < 5, "The can must follow the new pavement")
-	assert(edge.y < game.next_button.get_global_rect().position.y)
+	assert(edge.y < game.stage_button.get_global_rect().position.y)
 	await tap(still_drop, Vector2(0.05, 0.5))
 	assert(game.session.stage == "station" and game.session.cans == 3)
 	await tap(game.stage_button)
+	await tap(game.get_node("TravelMap").destinations.parking)
 	var return_ground: Vector2 = parking_space * shadow.get_global_rect().get_center()
 	assert(return_ground.is_equal_approx(parking_ground))
 	await tap(game.stage_button)
+	await tap(game.get_node("TravelMap").destinations.alley)
 	assert(game.session.stage == "alley")
 	assert(trash_body.get_global_rect().position.is_equal_approx(alley_position))
 	can_preferences.values.reduce_motion = can_reduced_before

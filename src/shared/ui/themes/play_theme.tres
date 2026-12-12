@@ -38,6 +38,12 @@
 [ext_resource type="Texture2D" uid="uid://b4occ0c7e0w1t" path="res://src/shared/ui/icons/hud_buttons/frames/144x56_disabled.svg" id="price_disabled"]
 [ext_resource type="StyleBox" path="res://src/shared/ui/themes/purchase_style.tres" id="price_normal"]
 
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/hud_buttons/frames/hud_normal.svg" id="hud_normal"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/hud_buttons/frames/hud_hover.svg" id="hud_hover"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/hud_buttons/frames/hud_pressed.svg" id="hud_pressed"]
+[ext_resource type="Texture2D" path="res://src/shared/ui/icons/hud_buttons/frames/hud_disabled.svg" id="hud_disabled"]
+[ext_resource type="FontFile" path="res://assets/fonts/DoHyeon-Regular.ttf" id="hud_font"]
+
 [sub_resource type="StyleBoxTexture" id="f136x56_disabled"]
 content_margin_left = 18.0
 content_margin_top = 12.0
@@ -248,8 +254,42 @@ bg_color = Color(0.972549, 0.811765, 0.482353, 1)
 [sub_resource type="StyleBoxFlat" id="quest_fill"]
 bg_color = Color(0.333333, 0.619608, 0.603922, 1)
 
-[sub_resource type="StyleBoxFlat" id="quest_row"]
-bg_color = Color(1, 0.94902, 0.85098, 1)
+[sub_resource type="StyleBoxTexture" id="hud_normal"]
+texture = ExtResource("hud_normal")
+texture_margin_left = 8.0
+texture_margin_top = 12.0
+texture_margin_right = 8.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="hud_hover"]
+texture = ExtResource("hud_hover")
+texture_margin_left = 8.0
+texture_margin_top = 12.0
+texture_margin_right = 8.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="hud_pressed"]
+texture = ExtResource("hud_pressed")
+texture_margin_left = 8.0
+texture_margin_top = 12.0
+texture_margin_right = 8.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="hud_disabled"]
+texture = ExtResource("hud_disabled")
+texture_margin_left = 8.0
+texture_margin_top = 12.0
+texture_margin_right = 8.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="map_tag"]
+bg_color = Color(0.0627451, 0.109804, 0.180392, 1)
+border_width_bottom = 2
+border_color = Color(0.05098, 0.090196, 0.133333, 1)
+
+[sub_resource type="FontVariation" id="hud_title"]
+base_font = ExtResource("hud_font")
+fallbacks = [ExtResource("body_font")]
 
 [sub_resource type="StyleBoxFlat" id="quest_track"]
 bg_color = Color(0.741176, 0.8, 0.819608, 1)
@@ -369,7 +409,25 @@ QuestBadge/styles/panel = SubResource("quest_badge")
 QuestFill/base_type = &"Panel"
 QuestFill/styles/panel = SubResource("quest_fill")
 QuestRow/base_type = &"Panel"
-QuestRow/styles/panel = SubResource("quest_row")
+QuestRow/styles/panel = SubResource("hud_normal")
+HudTitle/base_type = &"InfoTitle"
+HudTitle/fonts/font = SubResource("hud_title")
+HudTitle/font_sizes/font_size = 20
+HudProgress/base_type = &"InfoTitle"
+HudProgress/colors/font_color = Color(0.57255, 0.21961, 0.07843, 1)
+HudProgress/font_sizes/font_size = 18
+MapCount/base_type = &"Label"
+MapCount/constants/outline_size = 0
+MapCount/font_sizes/font_size = 16
+MapCount/styles/normal = SubResource("map_tag")
+MapHint/base_type = &"MapCount"
+MapHint/fonts/font = SubResource("hud_title")
+PlayHudButton/base_type = &"Button"
+PlayHudButton/styles/focus = ExtResource("action_focus")
+PlayHudButton/styles/normal = SubResource("hud_normal")
+PlayHudButton/styles/hover = SubResource("hud_hover")
+PlayHudButton/styles/pressed = SubResource("hud_pressed")
+PlayHudButton/styles/disabled = SubResource("hud_disabled")
 QuestTrack/base_type = &"Panel"
 QuestTrack/styles/panel = SubResource("quest_track")
 RichTextLabel/colors/font_color = Color(1, 0.94902, 0.85098, 1)
