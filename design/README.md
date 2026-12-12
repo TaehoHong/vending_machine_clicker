@@ -104,15 +104,21 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 
 자동차 단독 원본: `02 · 에셋`의 [스테이지 2 / 자동차 / 크림 경차 / 투명 PNG](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d2c52b217e). [PNG](stage-two-parking/cream_car.png)는 1536×1024 투명 배경이며 잘린 차체를 복원했다. 2026-12-02 메인 컴포넌트 업로드와 새로고침 후 저장을 확인했다. 내장 이미지 편집 도구에 사용한 지시: “주차장 배경의 크림 경차만 분리하고 잘린 차체를 복원하며, 원래 방향·색·픽셀 화풍을 유지하고 배경·바닥·그림자를 제거해 투명 PNG로 출력.”
 
-[주차장 배경 · 벤치·차량 배치 · 자판기 제외](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d1c6d4ea1b)는 `05 · 향후 에셋·공통 원본`에 있다. 2026-12-02 PNG 원화(1671×941)를 별도 보드로 업로드하고 새로고침 후 이미지와 보드명이 유지되는 것을 확인했다. 왼쪽 벤치·주차선 안의 차량·중앙 빈 공간을 유지한다. 게임 적용과 아래 라멘 자판기·상품 시안의 미동기화는 별도다.
+[주차장 배경 · 벤치·차량 배치 · 자판기 제외](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d1c6d4ea1b)는 `05 · 향후 에셋·공통 원본`에 있다. 2026-12-02 PNG 원화(1671×941)를 별도 보드로 업로드하고 새로고침 후 이미지와 보드명이 유지되는 것을 확인했다. 왼쪽 벤치·주차선 안의 차량·중앙 빈 공간을 유지한다. 2026-12-12 이 보드의 배경을 게임에 적용한 1672×941 원화로 교체했다.
 
 주차장 라멘 자판기는 [A안 · 적갈색 개방형 본체](stage-two-parking/terracotta.png)를 채택했다. [주차장 시안 보드](stage-two-parking/concepts.html)에서 첫 진열 2종과 전체 진열 12종을 확인할 수 있다. B안은 비교용이다. 각 [라멘 PNG](stage-two-parking/menu)는 투명 배경이며 자판기 본체와 별도로 편집·배치할 수 있다. 보드의 배치 단위는 1152×648이며 퀘스트·골드 수치는 화면 검토용이다.
 
+## 여덟 장소의 배경과 진열
+
+2026-12-12 자판기 간판 뒤를 비우고 바닥의 반복 무늬를 줄였다. 게임 화면에서 수색 중인 손, 선택 상품과 투입구가 배경 소품과 구별되는지 점검한다. [시각적 우선순위](../DESIGN.md)를 따른다.
+
+- [첫 골목 메인](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=d7a10464-8e4d-803c-8008-ceb327376c4d)의 이미지와 [게임 적용 파일](../assets/penpot/cd444aaf-0d8c-801b-8008-ce975c423d25.png)을 교체했다. 게임에서는 기존 경로를 시작·플레이·음료 화면이 공유한다. 파일명에는 이전 이미지 ID가 남아 있다. 현재 Penpot 이미지 ID는 `683138aa-fa3f-805e-8009-15a4d75d15c2`다.
+- [주차장 메인](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a544ce7a72)과 05의 주차장 배경·가방 배치 보드는 [게임 배경](../assets/parking/background.png)을 쓴다. [주차장 구도](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a578b42c79)는 RAMEN 빈 본체와 컵라면 9종을 분리했다.
+- [역 앞 가판대부터](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a51c2377ec) [축제장까지](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5d5a3fd3b) 02의 [배경](../assets/stages/places.png)·[본체](../assets/stages/machines.png)·[상품](../assets/stages/items.png)은 게임과 같은 구획으로 잘라 쓰는 컴포넌트다. 01의 ‘배경·진열 구도’ 보드에서는 각 인스턴스와 수색 손을 분리해 배치를 확인할 수 있다. 조작 상태와 진행 패널은 이 구도 보드에서 제외했다.
+
 ## 미동기화·검수 대기
 
-2026-12-12 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650) 미동기화. 연결 도구가 응답하지 않았고 Chrome의 새 편집 탭은 로그인을 요청했다. 01의 장소 이동·여섯 장소 조작·도감·엔딩과 02의 배경·자판기·상품 원본 반영이 남았다. 게임에는 [배경](../assets/stages/places.png)·[자판기](../assets/stages/machines.png)·[상품](../assets/stages/items.png)을 사용한다.
-
-2026-12-12 Penpot 플러그인에 연결된 세션이 없어 대상 파일 ID를 대조하거나 편집하지 못했다. [주차장 가방 배치](#스테이지-2-주차장-시안)와 같은 파일의 플레이·음료·통계·모션 보드에 아래 변경을 반영하고 저장 후 확인해야 한다.
+2026-12-12 연결 복구 후 새 편집 탭에서 01의 구도 보드 일곱 개를 확인했다. 이전 연결 불가 시점에 남은 장소 이동·여섯 장소 조작 상태·도감·엔딩과 [주차장 가방 배치](#스테이지-2-주차장-시안)의 상세 상태, 음료·통계·모션 보드는 아직 아래 게임 동작과 대조해 반영해야 한다.
 
 - `src/features/play/parking_view.gd`에서 `assets/parking/machine.png`와 `cups.png`를 월드와 가방에 같은 순서로 배치한다. 도장 잔액은 재화 프레임을 쓰고 잠금·해금 가능·선택·첫 획득을 구분한다. 투입부 호버·초점·누름과 후보 소진 상태를 포함한다.
 - `src/features/play/play.gd`와 `effects/drink_dispense_fx.gd`의 컵 배출·가방 수납·골드 라면 강조·모션 감소, `src/features/drinks/drink_screen.gd`의 첫 획득 체크, `src/features/quests/quest_hud.gd`의 부족 도장 수령, `src/features/statistics/statistics_screen.gd`의 두 자판기 필터와 지출 구분이 대상이다.

@@ -2,13 +2,15 @@
 
 디자인 SSOT는 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650), 기획 SSOT는 Notion이다. 원본 링크는 [design/README.md](design/README.md)에서 찾는다.
 
-역 앞 가판대부터 축제장까지 자판기 윤곽과 조작 위치를 맞춘다. 큰 간판 그림과 본체 색으로 장소를 구분하고 배경에는 잔무늬를 줄인다. 상품 선택은 테두리와 밑줄, 결제 가능 상태는 투입구의 동전으로 표시한다. [게임 원화](assets/stages/)와 [편집 원본 안내](design/README.md#미동기화검수-대기)를 참고한다.
+수색 중에는 손과 동전, 구매 전에는 상품·가격·투입구, 구매 직후에는 배출 상품이 먼저 읽히게 한다. [Riot의 시각적 우선순위](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)와 [Valve의 배경 단순화 사례](https://cdn.steamstatic.com/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf#page=3)를 참고했다. 간판에 닿는 지붕선과 진열창에 이어지는 반복 무늬를 피한다. 장소를 알리는 소품은 가장자리에 두고 금색 강조와 움직임은 조작·보상에 남긴다. 흑백과 축소 보기에서도 본체와 바닥의 손이 구별되는지 확인한다.
 
-2026-12-12 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650) 미동기화. 연결 도구가 응답하지 않았고 Chrome의 새 편집 탭은 로그인을 요청했다. 01의 장소 이동·여섯 장소 조작·도감·엔딩과 02의 배경·자판기·상품 원본 반영이 남았다.
+역 앞 가판대부터 축제장까지 자판기 윤곽과 조작 위치를 맞춘다. 큰 간판 그림과 본체 색으로 장소를 구분한다. [여덟 장소 배경](design/README.md#여덟-장소의-배경과-진열)과 [축제장 구도](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5d5a3fd3b)를 참고한다. 상품 선택은 테두리와 밑줄, 결제 가능 상태는 투입구의 동전으로 표시한다.
+
+2026-12-12 여덟 장소 배경과 진열 구도를 Penpot에 반영했다. 이전 작업의 [조작 상태·도감·엔딩 등 미동기화 항목](design/README.md#미동기화검수-대기)은 별도로 관리한다.
 
 스테이지 2 주차장 라멘 자판기는 적갈색 본체에 넓은 배출구가 열린 A안을 채택했다. [채택 원화](design/stage-two-parking/terracotta.png)와 [첫 진열·전체 진열 및 편집 원본 반영 상태](design/README.md#스테이지-2-주차장-시안)를 따른다.
 
-주차장 배경은 벤치를 왼쪽에 두고 차량을 주차선 안에 배치한 자판기 제외 원화를 사용한다. 2026-12-02 Penpot `05 · 향후 에셋·공통 원본`에 업로드하고 새로고침 후 저장을 확인했다. [배경 원본 보드](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d1c6d4ea1b)는 자판기를 별도 오브젝트로 배치할 수 있도록 중앙을 비워 둔다. 이번 변경은 디자인 원본에 한정한다.
+주차장 배경은 벤치를 왼쪽에 두고 차량을 주차선 안에 배치한 자판기 제외 원화를 사용한다. 2026-12-12 벽의 명암과 바닥 무늬를 줄여 [게임 배경](assets/parking/background.png)과 Penpot `05 · 향후 에셋·공통 원본`에 반영했다. [배경 원본 보드](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d1c6d4ea1b)는 자판기를 별도 오브젝트로 배치할 수 있도록 중앙을 비워 둔다.
 
 주차장 자동차는 [독립 투명 에셋](design/stage-two-parking/cream_car.png)으로도 제공한다. `02 · 에셋`의 [크림 경차 메인 컴포넌트](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d2c52b217e)를 재사용한다. 배경에서 잘린 차체는 같은 화풍으로 복원했으며 기존 배경 원화는 유지한다.
 
