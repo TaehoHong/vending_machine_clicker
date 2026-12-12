@@ -102,18 +102,6 @@ region = Rect2(770, 960, 80, 140)
 [sub_resource type="StyleBoxTexture" id="s0"]
 texture = SubResource("vending_paint_surface")
 
-[sub_resource type="StyleBoxFlat" id="s1"]
-bg_color = Color(0.0627451, 0.0901961, 0.1137255, 1)
-border_color = Color(0.2980392, 0.372549, 0.4392157, 1)
-border_width_left = 2
-border_width_right = 2
-border_width_top = 2
-border_width_bottom = 2
-corner_radius_top_left = 0
-corner_radius_top_right = 0
-corner_radius_bottom_right = 0
-corner_radius_bottom_left = 0
-
 [sub_resource type="StyleBoxFlat" id="s2"]
 bg_color = Color(0.0745098, 0.1411765, 0.2, 1)
 corner_radius_top_left = 0
@@ -1818,17 +1806,6 @@ mouse_filter = 2
 metadata/penpot_name = "조작부 / 빨간 표면"
 metadata/penpot_id = "fd28cc9c-8ba4-8092-8008-d2edb5a0782e"
 theme_override_styles/panel = SubResource("s0")
-
-[node name="Shape11" type="Panel" parent="Shape2/Shape3"]
-layout_mode = 0
-offset_left = 220.252
-offset_top = 143.51312
-offset_right = 276.012
-offset_bottom = 174.87976
-mouse_filter = 2
-metadata/penpot_name = "가격 / 확대 표시창"
-metadata/penpot_id = "fd28cc9c-8ba4-8092-8008-d2edb5a07830"
-theme_override_styles/panel = SubResource("s1")
 
 [node name="Shape12" type="Control" parent="."]
 layout_mode = 0
@@ -6207,8 +6184,8 @@ metadata/penpot_id = "40ed21e3-4104-8010-8008-d4059fbac56c"
 theme_override_styles/panel = SubResource("s226")
 
 [node name="ControlsArt" type="Control" parent="."]
-offset_right = 365
-offset_bottom = 430
+offset_right = 60
+offset_bottom = 154
 mouse_filter = 2
 texture_filter = 1
 script = ExtResource("controls_art")

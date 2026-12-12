@@ -4,7 +4,10 @@ const PLATE = preload("res://src/features/play/effects/coin_slot_plate.svg")
 const COIN = preload("res://src/shared/ui/icons/coin_gold.svg")
 const REFLECTION = preload("res://src/features/play/effects/search_glow.svg")
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
-const PLATE_POSITION := Vector2(221, 176)
+const ORIGIN := Vector2(649, 226)
+const PAYMENT := Rect2(648, 238, 62, 76)
+const PLATE_POSITION := Vector2(4, 59)
+const INSERT := ORIGIN + PLATE_POSITION + Vector2(26, 10)
 
 var _purchase: Button
 var _search: Button
@@ -57,6 +60,14 @@ func _refresh_display() -> void:
 
 
 func _draw() -> void:
+	# 투입판의 무늬 없는 강철 면과 모서리를 본체 전체에 공용으로 쓴다.
+	draw_rect(Rect2(0, 4, 60, 146), _lcd_ink)
+	draw_rect(Rect2(4, 0, 52, 154), _lcd_ink)
+	draw_texture_rect_region(PLATE, Rect2(2, 6, 56, 142), Rect2(16, 4, 2, 10))
+	draw_texture_rect_region(PLATE, Rect2(5, 2, 50, 5), Rect2(4, 1, 42, 2))
+	draw_texture_rect_region(PLATE, Rect2(5, 148, 50, 4), Rect2(4, 17, 42, 2))
+	draw_rect(Rect2(14, 110, 32, 18), _lcd_ink)
+	draw_rect(Rect2(15, 128, 30, 2), get_theme_color("secondary_color", "Label"))
 	draw_texture(PLATE, PLATE_POSITION)
 	if not is_instance_valid(_purchase):
 		return
@@ -75,10 +86,10 @@ func _draw() -> void:
 			var reflection := accent if _affordable else light
 			draw_rect(Rect2(PLATE_POSITION + Vector2(23, 4), Vector2(2, 10)), reflection)
 			draw_rect(Rect2(PLATE_POSITION + Vector2(25, 4), Vector2(4, 2)), reflection)
-			draw_rect(Rect2(221, 174, 52, 2), Color(reflection, 0.86))
+			draw_rect(Rect2(4, 57, 52, 2), Color(reflection, 0.86))
 	if _search_enabled and (_search.is_hovered() or _search.has_focus() or _search.is_pressed()):
 		# 반사광은 발 사이와 그 바로 앞 바닥에만 붙인다.
-		var footprint := Rect2(67, 386, 144, 14)
+		var footprint := Rect2(-145, 294, 144, 14)
 		draw_texture_rect(REFLECTION, footprint, false, Color(light, 0.75))
-		draw_rect(Rect2(91, 390, 37, 2), Color(accent, 0.85))
-		draw_rect(Rect2(128, 390, 47, 2), light)
+		draw_rect(Rect2(-121, 298, 37, 2), Color(accent, 0.85))
+		draw_rect(Rect2(-84, 298, 47, 2), light)

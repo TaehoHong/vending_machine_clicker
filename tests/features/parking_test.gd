@@ -42,7 +42,7 @@ func run_checks() -> void:
 	var backpack_rect := backpack.get_global_rect()
 	game.stage_button.pressed.emit()
 	assert(session.stage == "parking" and game.parking_view.visible)
-	assert(not game.get_node("QuestHud").visible)
+	assert(game.get_node("QuestHud").visible and game.get_node("QuestHud/Row/Count").text == "0")
 	assert(game.parking_view._cups[0].visible and game.parking_view._cups[1].visible)
 	assert(not game.parking_view._cups[2].visible)
 	assert(backpack.is_visible_in_tree() and backpack.get_global_rect() == backpack_rect)
@@ -63,7 +63,7 @@ func run_checks() -> void:
 		assert(session.ramen_purchases == i + 1 and not session.station_unlocked())
 		assert(not view._cups[2].visible and session.ramen_stamps == i + 1)
 	assert(game._purchase_effects.size() == 8 and game.stage_button.disabled)
-	assert(game.shop_button.disabled and not view.price.visible)
+	assert(game.shop_button.disabled and not game.price_label.visible)
 	assert(not session.unlock_ramen(8) and session.buy_ramen().is_empty())
 	assert(session.ramen_stamps == 8 and session.cans == 0)
 	await tap(backpack_rect.get_center())
@@ -99,7 +99,7 @@ func run_checks() -> void:
 	}, true)
 	game._refresh_ui()
 	assert(session.gold_ramen_chance() == 1.0)
-	assert(view.status.text.contains(game.tr("골드 라면 확정")))
+	assert(game.get_node("QuestHud/Row/Goal").text.contains(game.tr("골드 라면 확정")))
 	while not game._purchase_effects.is_empty():
 		await process_frame
 	game.shop_button.grab_focus()
@@ -165,7 +165,7 @@ func run_checks() -> void:
 	var resumed := FIXTURE.create_game(root, restored)
 	await process_frame
 	assert(resumed.parking_view.visible and resumed.parking_view._cups[8].visible)
-	assert(resumed.parking_view.status.text.contains(resumed.tr("주문 도장 %d") % 2))
+	assert(resumed.get_node("QuestHud/Row/Count").text == "2")
 	assert(not resumed.shop_button.disabled and resumed._purchase_effects.is_empty())
 	resumed.free()
 	await process_frame

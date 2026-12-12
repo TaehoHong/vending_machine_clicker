@@ -16,15 +16,11 @@ var next_passer_direction: int = 1
 var pending: Dictionary = {}
 var next_variant: int = 0
 var next_direction: int = -1
-var _passer_layer := 1
 
 
 func set_local_stage(active: bool) -> void:
 	# 현지 보도에서는 스프라이트 아래 투명 여백만큼 발을 내리고 조작판 뒤로 통과한다.
 	position.y = 14.0 if active else 0.0
-	_passer_layer = 0 if active else 1
-	for entry: Dictionary in passers:
-		entry.actor.z_index = _passer_layer
 
 
 func _process(delta: float) -> void:
@@ -102,7 +98,6 @@ func _advance_passers(delta: float) -> void:
 		next_passer_variant = (next_passer_variant + 1) % ACTOR.APPEARANCES.size()
 		actor.position = Vector2(_exit_x(-next_passer_direction), 261)
 		actor.flip_h = next_passer_direction < 0
-		actor.z_index = _passer_layer
 		passers.append({"actor": actor, "elapsed": 0.0, "direction": next_passer_direction})
 		next_passer_direction *= -1
 		passer_remaining = randf_range(4.5, 7.5)

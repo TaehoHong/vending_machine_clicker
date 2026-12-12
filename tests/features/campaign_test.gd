@@ -134,15 +134,21 @@ func play_ui() -> bool:
 	var view := game.local_view
 	game.get_node("VendingInsert").stream = null
 	game.get_node("VendingDraw").stream = null
+	var payment := game.shop_button.get_global_rect() as Rect2
+	var search := game.earn_button.get_global_rect() as Rect2
+	var hud := game.get_node("QuestHud/Row") as Control
+	assert(hud.is_visible_in_tree())
 	await capture("parking-facilities")
 	await click(game.next_button)
 	assert(state.stage == "station")
+	assert(game.shop_button.get_global_rect().is_equal_approx(payment), "공통 투입구 위치")
+	assert(game.shop_button.disabled and not game.price_label.visible)
 	assert(not game.stage_button.get_global_rect().intersects(game.earn_button.get_global_rect()))
 	for locale: String in ["en", "ja", "zh_CN", "zh_TW", "ko"]:
 		TranslationServer.set_locale(locale)
 		await process_frame
-		assert(view._controls.get_child(0).text == tr("역 앞 가판대"))
-		assert(view._controls.size.x <= view.board.size.x)
+		assert(hud.is_visible_in_tree() and hud.get_node("Goal").text == tr("잡지 발행"))
+		assert(hud.get_node("Goal").get_rect().end.x <= hud.get_node("Count").position.x)
 	await capture("station")
 	view.shelf[1].grab_focus()
 	await press_key(KEY_ENTER)
@@ -159,7 +165,7 @@ func play_ui() -> bool:
 	await capture("bath")
 	for index: int in [0, 2, 4]:
 		await click(view.shelf[index])
-		await click(view._controls.get_node("Buy"))
+		await click(game.shop_button)
 		var art: TextureRect = game._purchase_effects.values().back().drink.art
 		assert(art.texture.atlas == view.shelf[index].icon.atlas)
 		assert(art.texture.region == view.shelf[index].icon.region)
@@ -171,7 +177,7 @@ func play_ui() -> bool:
 	await capture("market")
 	await click(view._controls.find_child("order1", true, false))
 	await process_frame
-	var target := view._controls.get_node("Buy").get_global_rect() as Rect2
+	var target := game.shop_button.get_global_rect() as Rect2
 	var repeat := target.position + target.size * Vector2(0.7, 0.5)
 	await tap(repeat)
 	await tap(repeat)
@@ -202,11 +208,11 @@ func play_ui() -> bool:
 	await click(view._controls.get_node("serve0"))
 	assert(view._controls.get_node("serve1").disabled)
 	await click(view.shelf[1])
-	await click(view._controls.get_node("Buy"))
+	await click(game.shop_button)
 	await click(view._controls.find_child("right41", true, false))
 	await click(view._controls.get_node("serve1"))
 	await click(view.shelf[2])
-	await click(view._controls.get_node("Buy"))
+	await click(game.shop_button)
 	await click(view._controls.find_child("left2", true, false))
 	await click(view._controls.get_node("serve2"))
 	await click(view.shelf[4])
@@ -222,17 +228,30 @@ func play_ui() -> bool:
 	root.get_node("Preferences").values.reduce_motion = true
 	for place: String in ["toys", "festival"]:
 		await travel(game, place)
+		assert(not has_group("search_coin_effects"), "이전 장소의 보상은 새 자판기를 가리지 않는다")
+		assert(hud.is_visible_in_tree())
+		assert(hud.get_node("Count").text == ("0/2" if place == "toys" else "2/5"))
 		await capture(place)
 		for index: int in [0, 2]:
+			var balance := state.money
 			await click(view.shelf[index])
 			await process_frame
-			var buy: Button = view._controls.get_node("Buy")
+			assert(state.money == balance and not view._controls.has_node("Buy"))
+			var buy: Button = game.shop_button
 			var price_area := buy.get_global_rect()
 			await click(buy)
 			await process_frame
-			assert(view._controls.get_node("Buy").get_global_rect() == price_area)
+			assert(game.shop_button.get_global_rect() == price_area)
 			assert(state.stage_buys.get(place, 0) == 1 + (index >> 1))
-			await click(view._controls.find_child("place*", true, false))
+			if place == "festival" and index == 0:
+				await capture("festival-draw")
+				await click(game.get_node("Navigation/AbilityButton"))
+				await click(game.collection.find_child("place*", true, false))
+				assert(state.campaign.display == 7 and not game.info_overlay.visible)
+			else:
+				await click(view._controls.find_child("place*", true, false))
+	await click(view.shelf[1])
+	assert(state.campaign.display == 15 and not state.campaign.ending)
 	await click(view._controls.get_node("finish14"))
 	assert(state.campaign.ending == 1 and game.result_overlay.visible)
 	assert(game.get_node("ResultOverlay/Card/Margin/Contents/Heading").text == "8 / 8")
@@ -247,11 +266,24 @@ func play_ui() -> bool:
 		assert(root.gui_get_focus_owner() == close and game.collection.is_ancestor_of(close))
 	game._on_escape_requested()
 	assert(not game.info_overlay.visible and game.get_node("Navigation/AbilityButton").has_focus())
+	# 두 장을 교환해도 진열한 한 장과 현재 잔액은 유지된다.
+	var owned: int = 10 if state.ROUTE.count(state, 10) else 11
+	state.stage_items.festival[owned] = 3
+	var prior := state.money
+	await click(game.get_node("Navigation/AbilityButton"))
+	await press_key(KEY_TAB)
+	var exchange := game.collection.find_child("exchange*", true, false) as Button
+	assert(exchange and exchange.has_focus())
+	await click(exchange)
+	assert(not game.info_overlay.visible and state.money == prior)
+	assert(state.ROUTE.count(state, owned) == 1 and state.ROUTE.count(state, owned ^ 1) == 1)
 	for i in range(7, 0, -1):
 		for effect: Dictionary in game._purchase_effects.values():
 			effect.animation.custom_step(3.0)
 		await click(game.stage_button)
 		assert(state.stage == state.STAGES.IDS[i - 1])
+		assert(game.shop_button.get_global_rect().is_equal_approx(payment))
+		assert(game.earn_button.get_global_rect().is_equal_approx(search))
 	await capture("alley-facilities")
 	game.free()
 	await process_frame
@@ -286,7 +318,7 @@ func click(button: Button) -> void:
 func capture(file: String) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	await create_timer(0.85).timeout
+	await create_timer(0.38 if file == "festival-draw" else 0.85).timeout
 	await RenderingServer.frame_post_draw
 	var folder := "res://.godot/campaign-verification"
 	DirAccess.make_dir_recursive_absolute(folder)

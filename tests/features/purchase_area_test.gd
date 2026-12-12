@@ -33,26 +33,26 @@ func run_checks() -> void:
 		await process_frame
 		game.session.click_stack = 0
 		var balance: int = game.session.money
-		for point in [Vector2(620, 323), Vector2(495, 175)]:
+		for point in [Vector2(620, 323), Vector2(495, 240)]:
 			await tap(design.get_global_transform() * point)
 			assert(
 				game.session.money == balance and game.session.drinks == 0,
 				"An empty shelf and a displayed bottle must not take payment"
 			)
-		await tap(design.get_global_transform() * Vector2(590, 458))
+		await tap(design.get_global_transform() * Vector2(590, 523))
 		assert(game.session.click_stack == 0, "Above the bottom 2% must not search")
-		await tap(design.get_global_transform() * Vector2(590, 459))
+		await tap(design.get_global_transform() * Vector2(590, 524))
 		assert(game.session.click_stack == 1, "The bottom 2% of the cabinet must search")
-		await tap(design.get_global_transform() * Vector2(590, 540))
+		await tap(design.get_global_transform() * Vector2(590, 605))
 		assert(game.session.click_stack == 2, "The existing floor region must still search")
-		await tap(design.get_global_transform() * Vector2(590, 542))
+		await tap(design.get_global_transform() * Vector2(590, 607))
 		assert(game.session.click_stack == 2, "Below the floor region must not search")
 	game.session.click_stack = 0
 	root.size = Vector2i(1152, 648)
 	await process_frame
 	await process_frame
 	# The displayed price and the opening directly below it are one payment control.
-	for point in [Vector2(675, 226), Vector2(675, 253)]:
+	for point in [Vector2(675, 254), Vector2(675, 295)]:
 		var before: int = game.session.drinks
 		await tap(design.get_global_transform() * point)
 		assert(game.session.inserting_coin and game.session.drinks == before + 1)
@@ -61,7 +61,7 @@ func run_checks() -> void:
 		assert(not game.result_overlay.visible and not game.session.inserting_coin)
 		assert(not game.ability_toast.visible, "Successful purchases have no acquisition toast")
 	var before: int = game.session.drinks
-	await tap(design.get_global_transform() * Vector2(570, 410))
+	await tap(design.get_global_transform() * Vector2(570, 466))
 	assert(
 		game.session.drinks == before and not game.session.inserting_coin,
 		"The dispensing tray must not purchase"
