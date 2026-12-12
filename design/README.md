@@ -98,7 +98,7 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 
 [주차장 · 컵라면 가방 배치](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=345adf98-6b85-80be-8009-10e16c59aedf)는 `05 · 향후 에셋·공통 원본`의 배치 보드다. 가방은 편집 가능한 이미지 레이어이며 [기존 게임 원화](../src/shared/ui/icons/backpack_closed.png)를 사용한다. 게임에서는 첫 골목과 같은 위치·크기·버튼을 공유하고 주차장에서 컵라면 3×3 진열과 선택 상세를 연다.
 
-[컵라면 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 `02 · 에셋`의 메인 컴포넌트다. 게임은 [런타임 에셋](../assets/parking/)에서 배경·빈 본체·상품 시트를 읽고, 진열 상품을 각 칸에 표시한다. 주차장 게임 HUD와 컵라면 능력 패널의 Penpot 편집 보드는 반영 대기다.
+[컵라면 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 `02 · 에셋`의 메인 컴포넌트다. 게임은 [런타임 에셋](../assets/parking/)에서 배경·빈 본체·상품 시트를 읽고, 진열 상품을 각 칸에 표시한다. 주차장 HUD와 컵라면 선택 상세는 [캠페인 조작 화면](#캠페인-조작-화면)에 있다.
 
 [RAMEN 빈 본체](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d5b4fb2d00)는 `02 · 에셋`의 메인 컴포넌트다. [투명 PNG](stage-two-parking/ramen_machine_empty.png)는 1086×1448이다. 내장 이미지 편집 도구에서 컵라면만 전부 제거하고 영어 간판, 빈 선반 3단, 선택 버튼 9개를 유지했다. Penpot 새로고침 후 저장을 확인했다.
 
@@ -135,18 +135,34 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 - [공용 상품 원화](../assets/stages/items.png)는 [런던 잡지](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5354870f5) 2종, 나폴리 화덕 피자 4종, 완구점과 축제장의 피규어 9종을 담는다. 축제 기념품은 날개 달린 고양이로 진열장과 엔딩에서 같은 그림을 쓴다.
 - [지역 포장](../assets/stages/local_goods.png)의 앞 두 줄은 [부산 음료 11종](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b20d503949), 아래 한 줄은 [루체른 컵라면 2종과 피자 4종](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b20e8a97b1)이다. 02에서 각각 메인 컴포넌트로 관리하고 01의 지역별 구도에서 연결해 쓴다. 첫 골목 음료와 주차장 컵라면은 원래 그림을 유지한다.
 
+## 캠페인 조작 화면
+
+Penpot 01에서 배경과 진열만 보려면 위 구도 보드를, 실제 문구와 조작 위치를 보려면 아래 캠페인 보드를 연다. 1152×648 기준으로 02의 상품·본체를 연결하고 수량·버튼은 편집할 수 있게 분리했다.
+
+| 장소 | 확인할 상태 |
+| --- | --- |
+| [주차장](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b7525a254e) | 첫 진열 2종과 도장 잔액, [가방의 선택·잠금·해금 비용](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b99a78c8b3), [역 앞 가판대 해금 후 이동](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b993f375f8) |
+| [역 앞 가판대](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b756ae296d) | 취재 주제와 실적, 발행 비활성 |
+| [동네 목욕탕](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b6afe084b4) | 음료 선택과 결제 가능 표시, 추천 비활성 |
+| [야시장](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b8b7dd263a) | 주문 전 진열과 두 주문표 |
+| [강변 휴게소](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b8c00ddfa8) | 왼쪽·오른쪽 진열과 영업 시작 |
+| [완구점](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b8cdb1ccbe) | 첫 테마와 미보유 피규어 |
+| [축제장](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b8d67f7282) | 기념품 잠금, [가운데 놓기](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b94817fd54) → [축제의 밤](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b96e844057) → [목표 달성](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b94ef4519c) → 가방에서 [진열장](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b9738d4864) 열기 |
+
+[보기 모드에서 엔딩 재생](https://design.penpot.app/?screen=viewer&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&section=interactions&frame-id=88ea9932-3cdd-80e0-8009-15b94817fd54&index=1)은 ‘가운데 놓기’로 시작한다. ‘계속하기’ 후 가방으로 진열장을 열고 닫을 수 있다. 장소별 화면은 진행 시점이 다른 예시다. 진열장은 장소 전용 포장과 별도로 기본 수집품 그림 15종과 상단 진열 5칸을 쓴다. 잔액·보유 수·완주 시간은 검사용 저장 상태의 표시 예시다.
+
 ## 미동기화·검수 대기
 
-2026-12-12 연결 복구 후 새 편집 탭에서 01의 구도 보드 일곱 개를 확인했다. 이전 연결 불가 시점에 남은 장소 이동·여섯 장소 조작 상태·도감·엔딩과 [주차장 가방 배치](#스테이지-2-주차장-시안)의 상세 상태, 음료·통계·모션 보드는 아직 아래 게임 동작과 대조해 반영해야 한다.
+2026-12-12 주차장과 이후 여섯 장소, 이동·진열장·엔딩의 대표 상태를 Penpot 01에 반영했다. 아래 세부 상태와 음료·통계·모션 원본의 추가 검수는 남아 있다.
 
-- `src/features/play/parking_view.gd`에서 `assets/parking/machine.png`와 `cups.png`를 월드와 가방에 같은 순서로 배치한다. 도장 잔액은 재화 프레임을 쓰고 잠금·해금 가능·선택·첫 획득을 구분한다. 투입부 호버·초점·누름과 후보 소진 상태를 포함한다.
+- `src/features/play/parking_view.gd`의 투입부 누름, 매운맛 피버와 구매 후보 소진, 가방에서 해금한 뒤의 상태 전환.
 - `src/features/play/play.gd`와 `effects/drink_dispense_fx.gd`의 컵 배출·가방 수납·골드 라면 강조·모션 감소, `src/features/drinks/drink_screen.gd`의 첫 획득 체크, `src/features/quests/quest_hud.gd`의 부족 도장 수령, `src/features/statistics/statistics_screen.gd`의 두 자판기 필터와 지출 구분이 대상이다.
 
 2026-12-03 하단 아이콘 변경은 기본 플레이 보드에 반영했다. `03 · 현재 모션`의 기존 수납 키프레임은 새 아이콘 배치와 병 도착 좌표의 연속 검수가 남아 있다.
 
 2026-11-27 연결된 편집기가 없고 지정 파일의 Chrome 편집 링크에서 로그인을 요구했다. 01 기본 플레이·순차 목표·완료 보드와 02 공통 자판기에 새 게임 목표·실습, 구매 가능 LCD와 투입구, 수색 포커스, 황금 음료 완료 카드를 반영하고 저장을 확인해야 한다. 01 기본 플레이의 목표명 ‘첫 음료’·‘음료 해금’, 하단 ‘음료’·‘시설’ 버튼과 02 자판기의 선반·결제부도 같은 원본에 반영해야 한다. 로컬에서 [하단 메뉴 원본](../src/features/play/play_design.tscn)과 [자판기 조립 원본](../src/features/play/vending_machine.tscn)을 편집할 수 있다. 편집 가능한 [결제판](../src/features/play/effects/coin_slot_plate.svg)과 [접지 그림자](../src/features/play/effects/cabinet_shadow.svg), [플레이 씬](../src/features/play/play.tscn), [목표 HUD](../src/features/quests/hud_design.tscn)를 같은 원본 갱신에 사용한다.
 
-채택한 A안 본체는 [02 · 에셋](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181)에, 상품 시안은 [05 · 향후 에셋·공통 원본](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers)에 반영 대기 중이다. 이 두 항목의 원격 저장은 확인하지 못했다. 주차장 배경은 2026-12-02 위 별도 보드에 업로드·저장 확인을 마쳤다.
+주차장의 초기 상품 비교 시안은 05의 원격 저장을 확인하지 못했다. 게임에 적용한 컵라면 9종과 A안 본체는 [02의 채택 원본](#스테이지-2-주차장-시안)을 사용한다.
 
 2026-11-18 승인한 일반 수색, 진열등·배출구 착지·능력 전달은 위 03 모션에, 퀘스트 금화·시설 자동 골드·빈캔 수령은 01 플레이·시설 보상 원본에 반영해야 한다. Penpot MCP에 편집 인스턴스가 연결되지 않았고 지정 파일을 브라우저로 열면 로그인이 필요했다. 게임과 Notion의 새 기준으로 원본 키프레임을 갱신한 후 저장·재생을 확인한다.
 
