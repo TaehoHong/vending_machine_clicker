@@ -102,6 +102,7 @@ func _initialize() -> void:
 	store.write(migrated)
 	store.load_into(migrated)
 	check(migrated.stats.spent_ramen == -1, "Unknown split stays unknown on reload")
+	_check_campaign_migration(store, path)
 	_check_quest_recovery(store, path)
 	_check_tutorial_and_stats(store)
 	_check_early_progress_and_ending(store, path)
@@ -110,6 +111,64 @@ func _initialize() -> void:
 	DirAccess.remove_absolute(path)
 	print("Progress store checks: %d failures" % failures)
 	quit(1 if failures else 0)
+
+
+func _check_campaign_migration(store: RefCounted, path: String) -> void:
+	var save := ConfigFile.new()
+	var progress := {
+		"money": 900, "stage": "festival", "click_stack": 4, "extra_counts": {7: 1},
+		"ramen_counts": {"gold_ramen": 1}, "ramen_stamps": 8,
+		"campaign": {"issues": 2, "taste": 3, "tickets": 3, "served": 2,
+			"display": 15, "traded": 1, "ending": 0},
+		"stage_items": {"market": {2: 2, 4: 1}, "river": {2: 1},
+			"toys": {6: 3, 7: 1, 8: 2}, "festival": {10: 1, 12: 1, 14: 1}},
+		"stage_buys": {"market": 3, "river": 1, "toys": 5, "festival": 2},
+		"stage_spent": {"festival": 19600},
+	}
+	for key: String in progress:
+		save.set_value("progress", key, progress[key])
+	save.save(path)
+	var state: RefCounted = SESSION.new()
+	store.load_into(state)
+	check(state.stage == "festival" and state.click_stack == 0 and state.stage_clicks.festival == 4,
+		"The active stage keeps the old search without duplicating it in the alley")
+	check(state.stage_stamps.festival == 2 and state.stage_stamps.toys == 5
+			and state.ramen_stamps == 8 and state.stage_spent.festival == 19600,
+		"Only paid purchases grant stamps, excluding trades and the free souvenir")
+	check(state.stage_confirmed.get("toys", false) and not state.stage_confirmed.get("festival", false)
+			and not state.campaign.ending and state.stage_items.festival[14] == 1,
+		"The earned souvenir still has its unread ending")
+	check(4 in state.stage_opened.market and 2 in state.stage_opened.river
+			and 4 not in state.stage_opened.river, "Acquired menus unlock only where earned")
+	check(state.confirm_stage() and state.change_stage("toys") and state.unlock_stage_item(3)
+			and state.change_stage("festival"), "Old access allows travel and a new unlock")
+	check(store.write(state) == OK, "Migrated progress saves")
+	state = SESSION.new()
+	store.load_into(state)
+	check(state.stage == "festival" and state.campaign.ending and not state.confirm_stage()
+			and state.stage_stamps.toys == 0 and state.money == 900,
+		"Reload does not replay the ending or replenish spent stamps")
+	check(state.change_stage("toys") and state.stage_visible(3) and state.stage_count(3) == 0,
+		"An opened but uncollected product remains on the shelf")
+	check(state.stage_items.toys[6] == 3 and state.stage_count(0) == 1,
+		"An old exchange deducts two once without changing lifetime acquisitions")
+	progress.campaign.ending = 1
+	save.set_value("progress", "campaign", progress.campaign)
+	save.save(path)
+	store.load_into(state)
+	check(state.stage == "festival" and state.campaign.ending and not state.confirm_stage(),
+		"An ending already seen in the previous release does not play again")
+	save.set_value("progress", "stage", "bath")
+	save.set_value("progress", "campaign", {"issues": 2, "taste": 3, "tickets": 1,
+		"order": 0, "slices": 1})
+	save.set_value("progress", "stage_items", {"market": {2: 1, 3: 1}})
+	save.set_value("progress", "stage_buys", {"market": 2})
+	save.save(path)
+	store.load_into(state)
+	check(state.stage == "bath" and state.change_stage("market") and not state.change_stage("river"),
+		"Returning to a prior stage preserves access but a partial order does not finish market")
+	check(state.stage_stamps.market == 2 and state.campaign.slices == 1,
+		"The free slice in an unfinished order grants no extra stamp")
 
 
 func _check_gold_round_trip(store: RefCounted, source: RefCounted, amount: int) -> void:

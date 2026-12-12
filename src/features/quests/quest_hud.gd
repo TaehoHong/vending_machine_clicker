@@ -3,7 +3,7 @@ extends Control
 signal claim_requested(quest_id: String)
 
 const STAGES = preload("res://src/data/stage_catalog.gd")
-const AMOUNTS = preload("res://src/shared/formatting/amount_format.gd")
+const STAMP = preload("res://src/shared/ui/icons/stamp.svg")
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
 const GOLD = preload("res://src/shared/ui/icons/coin_gold.svg")
 const CAN = preload("res://src/shared/ui/icons/can_icon.svg")
@@ -15,7 +15,6 @@ var current_id: String = ""
 var _bonus_drink: String = ""
 var _bonus_amount: int = 0
 var _last_seconds := -1
-var _items: Array[TextureRect] = []
 
 @onready var icon: TextureRect = $Row/Gold
 @onready var goal: Label = $Row/Goal
@@ -26,15 +25,6 @@ var _items: Array[TextureRect] = []
 
 func setup(game_session: RefCounted) -> void:
 	session = game_session
-	$Row/Surface.draw.connect(_draw_empty_slots)
-	for i in 5:
-		var item := TextureRect.new()
-		item.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		item.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		item.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		item.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		$Row.add_child(item)
-		_items.append(item)
 	claim_button = DESIGN.action($Row, "Action / Claim", _request_claim)
 	refresh()
 
@@ -58,9 +48,6 @@ func refresh() -> void:
 			current_id = id
 			break
 	_last_seconds = ceili(session.spicy_remaining)
-	for item in _items:
-		item.hide()
-	$Row/Surface.queue_redraw()
 	var has_quest := not current_id.is_empty()
 	if not has_quest and session.stage != "alley":
 		_stage_goal()
@@ -119,81 +106,47 @@ func _stage_goal() -> void:
 	goal.offset_left = 40
 	count.show()
 	var place: String = session.stage
-	var p: Dictionary = session.campaign
-	var done: int = session.ROUTE.progress(session, place)
-	var target: int = session.ROUTE.goal(place)
-	count.text = "%d/%d" % [done, target]
-	var width := 208
-	var products: Array = []
-	match place:
-		"parking":
-			icon.texture = session.RAMEN.texture(0)
-			goal.text = tr("주문 도장 %d").replace("%d", "").strip_edges()
-			count.text = str(session.ramen_stamps)
-			if not session.station_unlocked() and session.gold_ramen_chance() == 1.0:
-				goal.text = tr("골드 라면 확정")
-			if _last_seconds > 0:
-				goal.text += " · " + tr("매운맛 피버 %d초") % _last_seconds
-		"station":
-			icon.texture = STAGES.texture(p.topic)
-			goal.text = tr("잡지 발행")
-			var notes: int = p.search_notes if p.topic == 0 else p.sale_notes
-			count.text = "%s/%s    %d/%d" % [
-				AMOUNTS.format_amount(notes), AMOUNTS.format_amount(session.ROUTE.NOTES[p.topic]),
-				done, target
-			]
-		"bath":
-			icon.texture = BOTTLE
-			goal.text = tr(STAGES.TASTES[done]) if done < target else tr("목표 달성")
-		"market", "river":
-			icon.texture = preload("res://src/shared/ui/icons/hud_buttons/icons/map.svg")
-			goal.text = tr("주문 완성")
-			if done < target:
-				if place == "market":
-					products = session.ROUTE.order(session)
-					if products.is_empty():
-						goal.text = tr("주문표")
-				else:
-					products = STAGES.RIVER_ORDERS[done]
-					goal.text = tr(STAGES.VISITORS[floori(float(done) / STAGES.ORDERS_PER_GROUP)])
-		"toys", "festival":
-			icon.texture = STAGES.texture(6 if place == "toys" else 10)
-			goal.text = tr("피규어 진열")
-			for i in mini(target, 4):
-				if p.display & (1 << i):
-					products.append(6 + 2 * i + ((p.variants >> i) & 1))
-			if p.ending and place == "festival":
-				products.append(STAGES.SOUVENIR)
-			while products.size() < target:
-				products.append(-1)
+	var slot: int = session.ROUTE.GOLD_SLOT
+	var target: int = session.stage_cost(slot)
+	icon.texture = STAMP
+	count.text = "0/1"
+	if not session.stage_can_buy():
+		goal.text = tr("상품 해금")
+	elif _last_seconds > 0:
+		goal.text = tr("매운맛 피버 %d초") % _last_seconds
+		count.hide()
+	elif session.stage_complete() or STAGES.IDS.find(place) < session.legacy_reached:
+		hide()
+		return
+	elif session.stage_visible(slot):
+		var name_key: String
+		if place == "parking":
+			name_key = session.RAMEN.DATA[session.RAMEN.ORDER[slot]][1]
+		else:
+			name_key = STAGES.item_name(STAGES.SHELVES[place][slot])
+		goal.text = tr("%s 획득") % tr(name_key)
+		if place == "parking" and session.stage_chance() == 1.0:
+			goal.text = tr("골드 라면 확정")
+	elif (
+		session.unlocked_ramen.is_empty() if place == "parking"
+		else session.stage_opened.get(place, []).is_empty()
+	):
+		var category := tr("컵라면") if place == "parking" else tr(
+			STAGES.CATEGORIES[STAGES.category(STAGES.SHELVES[place][0])]
+		)
+		goal.text = tr("상품 해금") if place == "river" else tr("%s 해금") % category
+	else:
+		goal.text = tr("황금 해금")
+		count.text = "%d/%d" % [mini(session.stage_material(), target), target]
 	count.size.x = count.get_minimum_size().x
 	count.position.x = 292 - count.size.x
-	var step := 23 if products.size() > 2 else 34
-	for i in products.size():
-		var image := _items[i]
-		var item: int = products[i]
-		image.position = Vector2(249 - (products.size() - i) * step, 22 - step * 0.5)
-		image.size = Vector2(step, step)
-		image.texture = STAGES.texture(item, place) if item >= 0 else null
-		image.modulate.a = 0.4 if (place == "market" and i < p.slices
-			or place == "river" and item in [p.left, p.right]) else 1.0
-		image.show()
-	if not products.is_empty():
-		width = int(_items[0].position.x) - 44
-	DESIGN.fit_text(goal, minf(width, count.position.x - 44), 16)
-
-
-func _draw_empty_slots() -> void:
-	for image in _items:
-		if image.visible and not image.texture:
-			var bounds := Rect2(image.position + Vector2(3, image.size.y * 0.5 + 4), Vector2(17, 4))
-			$Row/Surface.draw_rect(bounds, Color(goal.get_theme_color("font_color"), 0.45))
+	DESIGN.fit_text(goal, count.position.x - 44, 16)
 
 
 func _goal_icon(id: String) -> Texture2D:
 	match id:
 		"rescue_stamp":
-			return session.RAMEN.texture(0)
+			return STAMP
 		"can", "rescue_can":
 			return CAN
 		"first_purchase", "first_unlock":

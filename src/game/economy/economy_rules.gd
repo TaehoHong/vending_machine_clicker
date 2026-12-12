@@ -11,12 +11,15 @@ static func current_draw_price(state: RefCounted, purchase_count: int = -1) -> i
 
 
 static func coin_bonus(state: RefCounted) -> int:
-	return drink_coin_bonus(state, 0) + drink_coin_bonus(state, 1) + drink_coin_bonus(state, 9)
+	var bonus := drink_coin_bonus(state, 0) + drink_coin_bonus(state, 1) + drink_coin_bonus(state, 9)
+	if state.stage == "parking":
+		bonus += 2 * state.ramen_level("egg_chicken") + 5 * state.ramen_level("miso_butter")
+	return bonus
 
 
 static func drink_coin_bonus(state: RefCounted, index: int) -> int:
 	var per_drink: int = {0: 1, 1: 3, 9: 5}.get(index, 0)
-	return state.enhancement_count(index) * per_drink
+	return state.effect_level(index) * per_drink
 
 
 static func reward_multiplier(state: RefCounted) -> float:
@@ -24,7 +27,10 @@ static func reward_multiplier(state: RefCounted) -> float:
 
 
 static func double_reward_chance(state: RefCounted) -> float:
-	return state.enhancement_count(10) * 0.02
+	var level: int = state.effect_level(10)
+	if state.stage == "parking":
+		level += state.ramen_level("tonkotsu")
+	return level * 0.02
 
 
 static func calculate_reward(state: RefCounted, base_amount: int) -> int:

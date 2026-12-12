@@ -49,8 +49,11 @@ func run_checks() -> void:
 		assert(drinks.detail_status.text == drinks.tr("빈캔이 %d개 부족합니다") % 3)
 		if locale != "ko":
 			assert(not drinks.detail_status.text.contains("빈캔"))
-			for key: String in STAGES.NAMES + STAGES.ITEMS + STAGES.TASTES + STAGES.THEMES:
+			for key: String in STAGES.NAMES + STAGES.ITEMS + STAGES.EXTRA_NAMES:
 				assert(drinks.tr(key) != key, "%s: %s" % [locale, key])
+			for item: Array in session.RAMEN.DATA:
+				for key: String in [item[1], item[2]]:
+					assert(drinks.tr(key) != key, "%s: %s" % [locale, key])
 			for data: Dictionary in DATA:
 				for field: String in ["name", "description"]:
 					assert(drinks.tr(data[field]) != data[field], "%s: %s" % [locale, data[field]])
@@ -67,7 +70,7 @@ func run_checks() -> void:
 	assert(drinks.get_unlock_button(2).has_focus() and purchases.is_empty())
 	await _press_key(KEY_ENTER)
 	assert(purchases == [2])
-	print("Five languages render menu actions, all drink names and descriptions, and live costs.")
+	print("Five languages cover menu actions, product names, drink/ramen effects and costs.")
 	quit()
 
 

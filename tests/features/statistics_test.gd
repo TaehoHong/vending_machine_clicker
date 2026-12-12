@@ -70,8 +70,8 @@ func run_checks() -> void:
 	var products: GridContainer = screen.body.get_node("Catalog")
 	var pictures := products.find_children("*", "TextureRect", true, false)
 	check(pictures.size() == game.session.DRINK_DATA.size(), "All product pictures are present")
-	for i in pictures.size():
-		check(pictures[i].texture.resource_path == game.session.DRINK_DATA[i].asset,
+	for drink: Dictionary in game.session.DRINK_DATA:
+		check(pictures[drink.display_slot].texture.resource_path == drink.asset,
 			"Each product uses its catalog artwork")
 	var filters: Array[Node] = screen.body.find_children("*", "OptionButton", true, false)
 	check(filters.size() == 2 and not filters[0].disabled and not filters[1].disabled,
@@ -123,10 +123,8 @@ func run_checks() -> void:
 	check(screen.body.has_node("Catalog") and not screen.body.has_node("RamenCatalog"),
 		"Drink category restores the beverage catalog")
 	game.session.ramen_counts["gold_ramen"] = 1
-	game.session.campaign.issues = 2
-	game.session.campaign.taste = 3
-	game.session.campaign.tickets = 3
-	game.session.stage_items = {"river": {40: 1, 2: 1}, "market": {2: 1}}
+	game.session.legacy_reached = 5
+	game.session.stage_items = {"river": {40: 1, 2: 1}, "market": {2: 1, 118: 1}}
 	game.session.stage_spent = {"river": 3600, "market": 3800}
 	game.session.stage_buys = {"river": 2, "market": 1}
 	game.session.stats.spent_products += 7400
@@ -134,7 +132,7 @@ func run_checks() -> void:
 	summary.clear()
 	for label: Label in screen.body.find_children("*", "Label", true, false):
 		summary.append(label.text)
-	check("118" in summary and "23종" in summary, "Repeat items across places count once")
+	check("118" in summary and "24종" in summary, "Repeat items across places count once")
 	await click(screen.tabs[1])
 	screen._filter_products(0, false)
 	prices.clear()
@@ -143,7 +141,7 @@ func run_checks() -> void:
 	check("300 Gold" in prices and "3,600 Gold" in prices, "Local costs stay out of alley totals")
 	screen._filter_products(6, true)
 	screen._filter_products(4, false)
-	check(screen.body.get_node("river").get_child_count() == 4, "Only river pizzas match")
+	check(screen.body.get_node("river").get_child_count() == 8, "Only river pizzas match")
 	var slices: Array[Node] = screen.body.get_node("river").find_children(
 		"*", "TextureRect", true, false
 	)
@@ -152,7 +150,7 @@ func run_checks() -> void:
 	check(shown.atlas == river_slice.atlas and shown.region == river_slice.region,
 		"Filtered pizza artwork follows the selected location")
 	screen._filter_products(2, false)
-	check(screen.body.get_node("river").get_child_count() == 2, "Only river ramen match")
+	check(screen.body.get_node("river").get_child_count() == 7, "Only river ramen match")
 	game.pause_menu.set_open(false)
 	game.queue_free()
 	await process_frame

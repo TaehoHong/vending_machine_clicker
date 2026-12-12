@@ -1001,3 +1001,288 @@ msgstr "展示公仔"
 
 msgid "중복 %d/2"
 msgstr "重複品%d/2"
+
+msgid "된장 버터"
+msgstr "味噌奶油麵"
+
+msgid "유부 소바"
+msgstr "豆皮蕎麥麵"
+
+msgid "탄탄면"
+msgstr "擔擔麵"
+
+msgid "소금 라면"
+msgstr "鹽味拉麵"
+
+msgid "돈코츠"
+msgstr "豚骨拉麵"
+
+msgid "마늘 간장"
+msgstr "蒜香醬油麵"
+
+msgid "지하철 산책"
+msgstr "地鐵漫遊"
+
+msgid "강변 시장"
+msgstr "河畔市集"
+
+msgid "공원 지도"
+msgstr "公園地圖"
+
+msgid "빨간 버스"
+msgstr "紅色巴士"
+
+msgid "골목 서점"
+msgstr "巷弄書店"
+
+msgid "축구 주간"
+msgstr "足球週刊"
+
+msgid "빗속의 런던"
+msgstr "雨中倫敦"
+
+msgid "록 클럽"
+msgstr "搖滾俱樂部"
+
+msgid "심야 열차"
+msgstr "午夜列車"
+
+msgid "시계탑 특집"
+msgstr "鐘樓特刊"
+
+msgid "황금 창간호"
+msgstr "黃金創刊號"
+
+msgid "거리 공연"
+msgstr "街頭表演"
+
+msgid "더비 특집"
+msgstr "德比特刊"
+
+msgid "식혜"
+msgstr "韓式甜米露"
+
+msgid "바나나 우유"
+msgstr "香蕉牛奶"
+
+msgid "황금 유자차"
+msgstr "黃金柚子茶"
+
+msgid "커피 우유"
+msgstr "咖啡牛奶"
+
+msgid "마리나라"
+msgstr "蒜香番茄"
+
+msgid "버섯"
+msgstr "蘑菇"
+
+msgid "올리브"
+msgstr "橄欖"
+
+msgid "멸치"
+msgstr "鯷魚"
+
+msgid "프로슈토"
+msgstr "義式生火腿"
+
+msgid "가지"
+msgstr "茄子"
+
+msgid "네 가지 치즈"
+msgstr "四種起司"
+
+msgid "루콜라"
+msgstr "芝麻葉"
+
+msgid "황금 화덕 피자"
+msgstr "黃金窯烤披薩"
+
+msgid "디아볼라"
+msgstr "魔鬼辣腸"
+
+msgid "살시차"
+msgstr "義式香腸"
+
+msgid "감자 수프면"
+msgstr "馬鈴薯湯麵"
+
+msgid "버섯 크림면"
+msgstr "奶油蘑菇麵"
+
+msgid "라클렛 피자"
+msgstr "瑞士烤起司披薩"
+
+msgid "뢰스티 피자"
+msgstr "瑞士薯餅披薩"
+
+msgid "치즈 수프면"
+msgstr "起司湯麵"
+
+msgid "허브 버터면"
+msgstr "香草奶油麵"
+
+msgid "황금 퐁뒤 피자"
+msgstr "黃金起司鍋披薩"
+
+msgid "칠리 피자"
+msgstr "辣椒披薩"
+
+msgid "후추 수프면"
+msgstr "胡椒湯麵"
+
+msgid "물병 목각"
+msgstr "木雕水瓶"
+
+msgid "녹차병 목각"
+msgstr "木雕綠茶瓶"
+
+msgid "목마"
+msgstr "搖搖木馬"
+
+msgid "꼬마 기차"
+msgstr "小火車"
+
+msgid "계란 치킨 모형"
+msgstr "雞蛋雞肉麵模型"
+
+msgid "해물 컵 모형"
+msgstr "海鮮杯麵模型"
+
+msgid "태엽 오리"
+msgstr "發條鴨"
+
+msgid "나무 곰"
+msgstr "木雕熊"
+
+msgid "회전목마"
+msgstr "旋轉木馬"
+
+msgid "굴뚝 청소부"
+msgstr "煙囪清掃工"
+
+msgid "호두까기 인형"
+msgstr "胡桃鉗娃娃"
+
+msgid "시계 장인"
+msgstr "鐘錶匠"
+
+msgid "황금 기관차"
+msgstr "黃金火車頭"
+
+msgid "팽이"
+msgstr "陀螺"
+
+msgid "북 치는 인형"
+msgstr "打鼓娃娃"
+
+msgid "동전 명소 미니북"
+msgstr "撿幣寶地迷你書"
+
+msgid "상권 미니북"
+msgstr "商圈迷你書"
+
+msgid "꽃 수레"
+msgstr "花車"
+
+msgid "기타 연주자"
+msgstr "吉他手"
+
+msgid "마르게리타 장식"
+msgstr "瑪格麗特披薩吊飾"
+
+msgid "페퍼로니 장식"
+msgstr "義式辣香腸吊飾"
+
+msgid "종이 등불"
+msgstr "紙燈籠"
+
+msgid "당나귀"
+msgstr "驢子"
+
+msgid "색종이 깃발"
+msgstr "彩紙旗"
+
+msgid "골목 악사"
+msgstr "街頭樂手"
+
+msgid "계단집"
+msgstr "階梯小屋"
+
+msgid "종탑"
+msgstr "鐘塔"
+
+msgid "꽃 장식 모자"
+msgstr "花帽"
+
+msgid "춤추는 인형"
+msgstr "跳舞娃娃"
+
+msgid "%s 해금"
+msgstr "解鎖%s"
+
+msgid "황금 해금"
+msgstr "解鎖黃金商品"
+
+msgid "상품 해금"
+msgstr "解鎖商品"
+
+msgid "%s 획득"
+msgstr "獲得%s"
+
+msgid "해금 도장"
+msgstr "解鎖印章"
+
+msgid "도장"
+msgstr "印章"
+
+msgid "%s 해금 완료"
+msgstr "已解鎖%s"
+
+msgid "상품과 능력"
+msgstr "商品與能力"
+
+msgid "도장 %d"
+msgstr "印章 %d"
+
+msgid "도장이 %d개 부족합니다"
+msgstr "還差%d枚印章"
+
+msgid "황금 획득 시 다음 장소 해금"
+msgstr "獲得黃金商品後解鎖下一區域"
+
+msgid "획득 시 엔딩"
+msgstr "獲得後進入結局"
+
+msgid "획득 완료 · 추첨 제외"
+msgstr "已獲得 · 不再抽出"
+
+msgid "황금 해금 후 %.1f%%"
+msgstr "黃金商品解鎖後機率 %.1f%%"
+
+msgid "매운맛 피버 %.0f초 / 펀치 %.0f초"
+msgstr "辣味狂熱 %.0f秒 / 敲擊 %.0f秒"
+
+msgid "수색 성공 골드 +5 · 최대 +50"
+msgstr "搜尋成功時金幣+5 · 最多+50"
+
+msgid "매운맛 피버 +1초 · 최대 18초"
+msgstr "辣味狂熱+1秒 · 最長18秒"
+
+msgid "펀치 피버 +1초 · 최대 15초"
+msgstr "敲擊狂熱+1秒 · 最長15秒"
+
+msgid "3개마다 수색 클릭 −1 · 최대 −2회"
+msgstr "每3個減少1次搜尋點擊 · 最多減2次"
+
+msgid "골드 2배 확률 +2%p · 최대 +20%p"
+msgstr "雙倍金幣機率+2個百分點 · 最多+20個百分點"
+
+msgid "획득 시 펀치 피버 발동"
+msgstr "獲得時觸發敲擊狂熱"
+
+msgid "황금 확률 %.1f%%"
+msgstr "黃金商品機率%.1f%%"
+
+msgid "황금 확률 +1%p · 최대 10%"
+msgstr "黃金商品機率+1個百分點（最高10%）"

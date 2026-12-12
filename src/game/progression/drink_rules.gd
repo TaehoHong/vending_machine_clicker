@@ -39,18 +39,22 @@ static func golden_chance(state: RefCounted) -> float:
 	return melon_chance(state)
 
 
-static func melon_chance(state: RefCounted) -> float:
-	return minf(0.10, 0.001 + enhancement_count(state, 13) * 0.01)
+static func melon_chance(state: RefCounted, extra_level: int = 0) -> float:
+	return minf(0.10, 0.001 + (state.effect_level(13) + extra_level) * 0.01)
 
 
 static func draw_for_roll(state: RefCounted, roll: float) -> int:
-	var pool: Array[int] = purchasable_drinks(state)
+	return pick(purchasable_drinks(state), 7, golden_chance(state), roll)
+
+
+static func pick(pool: Array[int], gold: int, chance: float, roll: float) -> int:
 	if pool.is_empty():
 		return -1
-	var chance: float = golden_chance(state)
 	if chance > 0.0 and (chance >= 1.0 or roll < chance):
-		return 7
-	pool.erase(7)
+		return gold
+	pool.erase(gold)
+	if pool.is_empty():
+		return 0
 	var normal_roll: float = (roll - chance) / (1.0 - chance)
 	var slot: int = clampi(floori(normal_roll * pool.size()), 0, pool.size() - 1)
 	return pool[slot]
@@ -80,4 +84,4 @@ static func drink_unlocked(state: RefCounted, index: int) -> bool:
 
 
 static func miss_chance(state: RefCounted) -> float:
-	return 0.15 - enhancement_count(state, 11) * 0.02
+	return 0.15 - state.effect_level(11) * 0.02

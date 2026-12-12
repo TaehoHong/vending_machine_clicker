@@ -51,11 +51,9 @@ var machine_hit_tween: Tween
 var last_punch_point := Vector2.ZERO
 var punch_coin_phase: float = 0.0
 var parking_view: PARKING_VIEW
-var parking_catalog: Control
 var stage_button: Button
 var next_button: Button
 var local_view: STAGE_VIEW
-var collection := Control.new()
 var alley_background: Texture2D
 
 @onready var controls: CONTROLS = $VendingMachine/ControlsArt
@@ -138,13 +136,13 @@ func _process(delta: float) -> void:
 	)
 	search_hint.set("blocked", blocked or session.punch_fever_remaining > 0)
 	search_hint.set("fever_active", session.search_fever_remaining > 0)
-	var search_was_active: bool = session.search_fever_remaining > 0
+	var search_was_active := session.search_fever_remaining > 0 or session.spicy_remaining > 0
 	var punch_was_active: bool = session.punch_fever_remaining > 0
 	var purchase_was_delayed: bool = session.punch_purchase_delay > 0
 	session.advance(delta, blocked)
 	if session.stage == "parking":
 		$QuestHud.refresh_timer()
-	if search_was_active and session.search_fever_remaining == 0:
+	if search_was_active and session.search_fever_remaining == 0 and session.spicy_remaining == 0:
 		_refresh_ui()
 	if punch_was_active and session.punch_fever_remaining == 0:
 		_restore_machine_position()
@@ -173,11 +171,23 @@ func _start_punch_fever() -> void:
 	_refresh_ui()
 
 
+func _active_machine() -> Control:
+	if session.stage == "parking":
+		return parking_view.cabinet
+	return local_view.cabinet if session.stage in STAGES.SHELVES else $VendingMachine
+
+
+func _active_home() -> Vector2:
+	if session.stage == "parking":
+		return PARKING_VIEW.MACHINE_RECT.position
+	return STAGE_VIEW.MACHINE.position if session.stage in STAGES.SHELVES else machine_home
+
+
 func _restore_machine_position() -> void:
 	if is_instance_valid(machine_hit_tween):
 		machine_hit_tween.kill()
-	$VendingMachine.position = machine_home
-	$VendingMachine.modulate = Color.WHITE
+	_active_machine().position = _active_home()
+	_active_machine().modulate = Color.WHITE
 
 
 func _on_punch_button_pressed() -> void:
@@ -195,21 +205,24 @@ func _on_punch_button_pressed() -> void:
 	$PunchHit.play()
 	punch_fever_fx.call("add_hit", last_punch_point)
 	_restore_machine_position()
-	machine_hit_tween = $VendingMachine.create_tween()
+	var body := _active_machine()
+	var home := _active_home()
+	var reduced: bool = get_node("/root/Preferences").values.reduce_motion
+	machine_hit_tween = body.create_tween()
 	machine_hit_tween.tween_property(
-		$VendingMachine, "position", machine_home + (
-			Vector2.ZERO if get_node("/root/Preferences").values.reduce_motion
+		body, "position", home + (
+			Vector2.ZERO if reduced
 			else Vector2(randf_range(-7, 7), -4)
 		), 0.035
 	)
 	machine_hit_tween.parallel().tween_property(
-		$VendingMachine, "modulate", Color(1.45, 1.3, 1.2), 0.035
+		body, "modulate", Color(1.45, 1.3, 1.2), 0.035
 	)
 	machine_hit_tween.tween_property(
-		$VendingMachine, "position", machine_home + Vector2(randf_range(-4, 4), 2), 0.045
+		body, "position", home if reduced else home + Vector2(randf_range(-4, 4), 2), 0.045
 	)
-	machine_hit_tween.tween_property($VendingMachine, "position", machine_home, 0.08)
-	machine_hit_tween.parallel().tween_property($VendingMachine, "modulate", Color.WHITE, 0.08)
+	machine_hit_tween.tween_property(body, "position", home, 0.08)
+	machine_hit_tween.parallel().tween_property(body, "modulate", Color.WHITE, 0.08)
 	var earned: int = session.punch()
 	if earned == 0:
 		$MissResult.play()
@@ -531,7 +544,11 @@ func _refresh_search_glow() -> void:
 func _search_progress() -> float:
 	if session.stage == "parking":
 		return clampf(float(session.parking_clicks) / session.parking_clicks_required(), 0, 1)
-	return clampf(float(session.click_stack) / session.clicks_required(), 0, 1)
+	var progress: int = (
+		session.click_stack if session.stage == "alley"
+		else session.stage_clicks.get(session.stage, 0)
+	)
+	return clampf(float(progress) / session.clicks_required(), 0, 1)
 
 
 func _claim_quest(quest_id: String) -> void:
@@ -552,7 +569,10 @@ func _claim_quest(quest_id: String) -> void:
 		and not session.quest_status("first_unlock").ready and session.cans >= DRINK_DATA[2].cost
 	):
 		$Navigation/AbilityButton.grab_focus()
-	if quest.reward <= 0 or quest.resource == "stamp":
+	if quest.resource == "stamp":
+		$Navigation/AbilityButton.grab_focus()
+		return
+	if quest.reward <= 0:
 		return
 	var effect := preload("res://src/features/quests/reward_fx.gd").new()
 	effect.name = "QuestRewardFX"
@@ -586,8 +606,6 @@ func _position_coin_slot() -> void:
 	shop_button.position = origin + CONTROLS.PAYMENT.position * factor
 	shop_button.size = CONTROLS.PAYMENT.size * factor
 	if is_instance_valid(parking_view):
-		DESIGN.fit(parking_catalog, size)
-		DESIGN.fit(collection, size)
 		DESIGN.fit(local_view, size)
 		parking_view.position = origin
 		parking_view.scale = Vector2.ONE * factor
@@ -728,15 +746,12 @@ func _on_shop_button_pressed() -> void:
 		or info_overlay.visible or is_instance_valid(facilities_screen)
 	):
 		return
-	if local_view.visible:
-		_buy_local()
-		return
-	if session.stage == "parking":
-		_buy_parking_ramen()
-		return
-	var price: int = session.current_draw_price()
+	var price := session.stage_price()
 	if session.money < price:
 		ability_toast.call("present_shortage", price, price - session.money)
+		return
+	if session.stage != "alley":
+		_buy_stage_product()
 		return
 	var prior_bonus: int = session.coin_bonus()
 	if not session.purchase():
@@ -749,20 +764,18 @@ func _on_shop_button_pressed() -> void:
 	_start_purchase_effect(session.purchase_count, session.last_drink, bonus)
 
 
-func _buy_parking_ramen() -> void:
-	var price := session.ramen_price()
-	if session.money < price:
-		ability_toast.call("present_shortage", price, price - session.money)
+func _buy_stage_product() -> void:
+	var slot := session.purchase_stage()
+	if slot < 0:
 		return
-	var key := session.buy_ramen()
-	if key.is_empty():
-		return
+	var parking := session.stage == "parking"
+	var item: int = session.RAMEN.ORDER[slot] if parking else STAGES.SHELVES[session.stage][slot]
+	var name_key: String = session.RAMEN.DATA[item][1] if parking else STAGES.item_name(item)
+	var bonus := ""
+	if slot < session.ROUTE.GOLD_SLOT and session.stage_count(slot) <= session.stage_max(slot):
+		bonus = tr("%s 강화 %d/%d") % [tr(name_key), session.stage_count(slot), session.stage_max(slot)]
 	_finish_action("")
-	for i in session.RAMEN.DATA.size():
-		if session.RAMEN.DATA[i][0] == key:
-			var bonus := tr("역 앞 가판대 해금") if key == session.RAMEN.GOLD else ""
-			_start_purchase_effect(session.ramen_purchases, i, bonus)
-			break
+	_start_purchase_effect(session.stage_serial(), item, bonus)
 
 
 func _purchase_bonus_label(drink_index: int, coin_bonus: int) -> String:
@@ -797,6 +810,7 @@ func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -
 	if local_view.visible:
 		local_view.configure_draw(coin, drink_index)
 		texture = STAGES.texture(drink_index, session.stage)
+		drink.is_gold = drink_index == STAGES.SHELVES[session.stage][session.ROUTE.GOLD_SLOT]
 		drink.art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		drink.outlet = STAGE_VIEW.OUTLET
 		drink.is_cup = true
@@ -877,8 +891,7 @@ func _finish_purchase_effect(purchase_id: int) -> void:
 	entry.coin.hide()
 	entry.coin.queue_free()
 	_update_purchase_machine()
-	if session.stage == "alley":
-		session.finish_purchase(purchase_id)
+	session.finish_purchase(purchase_id)
 	_process(0)
 	_refresh_ui()
 
@@ -927,7 +940,8 @@ func _on_result_close_pressed() -> void:
 	if not result_overlay.visible:
 		return
 	result_overlay.hide()
-	if session.acknowledge_parking():
+	var confirmed := session.confirm_stage()
+	if confirmed:
 		_save_progress()
 	_refresh_ui()
 	if shop_button.disabled:
@@ -936,29 +950,54 @@ func _on_result_close_pressed() -> void:
 		shop_button.grab_focus()
 
 
+func _stage_result() -> void:
+	if session.stage == "alley":
+		_update_result(7)
+		return
+	var index := STAGES.IDS.find(session.stage)
+	$ResultOverlay/Card/Margin/Contents/Heading.text = "%d / %d" % [index + 1, STAGES.IDS.size()]
+	close_button.text = tr("계속하기")
+	$ResultOverlay/Card/Margin/Contents/Halo.modulate = get_theme_color("accent_color", "Label")
+	var slot := session.ROUTE.GOLD_SLOT
+	var title: String
+	if session.stage == "parking":
+		var ramen: int = session.RAMEN.ORDER[slot]
+		title = session.RAMEN.DATA[ramen][1]
+		result_art.texture = session.RAMEN.texture(ramen)
+	else:
+		var item: int = STAGES.SHELVES[session.stage][slot]
+		title = STAGES.item_name(item)
+		result_art.texture = STAGES.texture(item, session.stage)
+	if session.stage == "festival":
+		result_title.text = tr("축제의 밤")
+		var minutes := int(session.stats.play_seconds / 60.0)
+		result_effect.text = "[center]%s[/center]" % (tr("%d시간 %d분") % [minutes / 60, minutes % 60])
+	else:
+		result_title.text = tr("%s 해금 완료") % tr(STAGES.NAMES[index + 1])
+		result_effect.text = "[center]%s[/center]" % (tr("%s 획득!") % tr(title))
+	DESIGN.fit_text(result_title, 360, 30)
+
+
 func _refresh_ui() -> void:
-	if (session.stage == "alley" and session.parking_unlocked() and not session.parking_acknowledged
-		and not session.inserting_coin and not result_overlay.visible
+	var alley := session.stage == "alley"
+	var confirmed: bool = (
+		session.parking_acknowledged if alley
+		else session.stage_confirmed.get(session.stage, false)
+	)
+	var pending := not confirmed and session.stage_complete()
+	if (pending and not session.inserting_coin and not result_overlay.visible
 		and not info_overlay.visible and not is_instance_valid(facilities_screen)
 		and not get_tree().paused):
-		_update_result(7)
+		_stage_result()
 		result_overlay.show()
 		close_button.grab_focus()
-	_refresh_vending_display()
+	if alley:
+		_refresh_vending_display()
 	money_label.text = AMOUNTS.format_gold(session.money)
 	money_label.tooltip_text = ""
 	DESIGN.fit_text(money_label, 80)
-	var price: int = session.current_draw_price()
-	var in_parking := session.stage == "parking"
-	var empty := (
-		session.purchasable_ramen().is_empty() if in_parking
-		else session.purchasable_drinks().is_empty()
-	)
-	if local_view.visible:
-		price = session.ROUTE.price(session, local_view.purchase_item())
-		empty = price == 0
-	elif in_parking:
-		price = session.ramen_price()
+	var price := session.stage_price()
+	var empty := not session.stage_can_buy()
 	price_label.visible = not empty
 	price_label.text = AMOUNTS.format_gold(price)
 	DESIGN.fit_text(price_label, 52, 19)
@@ -966,7 +1005,7 @@ func _refresh_ui() -> void:
 
 	earn_button.text = ""
 	_refresh_search_glow()
-	can_count_label.text = AMOUNTS.format_gold(session.cans)
+	can_count_label.text = AMOUNTS.format_gold(session.stage_material())
 	can_count_label.tooltip_text = ""
 	DESIGN.fit_text(can_count_label, 36)
 	if wallet_tooltip.visible:
@@ -977,10 +1016,7 @@ func _refresh_ui() -> void:
 		or empty
 		or session.punch_purchase_delay > 0
 	)
-	# 주문 완료 후 비활성 투입구를 다시 눌러도 주문표의 키보드 초점을 뺏지 않는다.
-	shop_button.focus_mode = (
-		Control.FOCUS_NONE if session.stage == "market" and empty else Control.FOCUS_ALL
-	)
+	shop_button.focus_mode = Control.FOCUS_NONE if empty else Control.FOCUS_ALL
 	earn_button.disabled = (
 		result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
 		or session.punch_fever_remaining > 0
@@ -997,13 +1033,17 @@ func _refresh_ui() -> void:
 		stage_button.disabled = (
 			result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
 			or not _purchase_effects.is_empty() or session.inserting_coin
-			or session.search_fever_remaining > 0
+			or session.search_fever_remaining > 0 or session.spicy_remaining > 0
 			or session.punch_fever_remaining > 0 or session.punch_purchase_delay > 0
 		)
 		next_button.disabled = stage_button.disabled
 		_refresh_travel()
-		if in_parking:
+		if session.stage == "parking":
 			parking_view.refresh()
+		elif local_view.visible:
+			local_view.rebuild()
+		var guide := empty and not info_overlay.visible and not result_overlay.visible
+		backpack_icon.modulate = get_theme_color("accent_color", "Label") if guide else Color.WHITE
 
 
 func _on_menu_button_pressed() -> void:
@@ -1030,15 +1070,7 @@ func _refresh_quests() -> void:
 
 
 func _on_ability_button_pressed() -> void:
-	if local_view.visible:
-		if get_tree().paused or is_instance_valid(facilities_screen) or result_overlay.visible:
-			return
-		info_overlay.show()
-		local_view.show_collection(collection, _on_info_close_pressed)
-		_refresh_ui()
-	elif session.stage == "parking":
-		_open_parking_catalog()
-	else:
+	if not is_instance_valid(facilities_screen):
 		_on_skill_button_pressed()
 
 
@@ -1056,6 +1088,9 @@ func _on_skill_button_pressed() -> void:
 
 
 func _refresh_skill_tree() -> void:
+	if session.stage != "alley":
+		$InfoOverlay/Card/SkillTree.refresh_stage()
+		return
 	var active: Array[int] = []
 	var candidates := session.purchasable_drinks()
 	var collected: Dictionary = {}
@@ -1068,21 +1103,7 @@ func _refresh_skill_tree() -> void:
 	for i in range(2, DRINK_DATA.size()):
 		if session.drink_unlocked(i):
 			active.append(i)
-	var summary := "\n".join([
-		tr("발견 보너스 +%d Gold") % session.coin_bonus(),
-		tr("수색 %d회 · 더블 클릭 %.0f%%") % [
-			session.clicks_required(), session.double_click_chance() * 100
-		],
-		tr("꽝 %.0f%% · 골드 2배 %.0f%%") % [
-			session.miss_chance() * 100, session.double_reward_chance() * 100
-		],
-		tr("수색 피버 %.0f초 / 펀치 %.0f초") % [
-			session.search_fever_duration(), session.punch_fever_duration()
-		],
-		tr("황금 %.1f%% · 주차장 %s") % [
-			session.golden_chance() * 100, tr("해금") if session.parking_unlocked() else tr("잠김")
-		],
-	])
+	var summary: String = $InfoOverlay/Card/SkillTree.summary_text()
 	$InfoOverlay/Card/SkillTree.update_state(
 		session.cans, active, collected, summary, effects, enhancements, candidates
 	)
@@ -1146,10 +1167,15 @@ func _on_unlock_ion_pressed() -> void:
 func _on_unlock_drink_requested(index: int) -> void:
 	if get_tree().paused or not info_overlay.visible or not $InfoOverlay/Card/SkillTree.visible:
 		return
-	if not session.unlock(index):
+	var unlocked := (
+		session.unlock(index) if session.stage == "alley"
+		else session.unlock_stage_item(index)
+	)
+	if not unlocked:
 		return
 	_refresh_ui()
 	_refresh_skill_tree()
+	$InfoOverlay/Card/SkillTree.products[index].grab_focus()
 	_save_progress()
 
 
@@ -1202,20 +1228,10 @@ func request_quit() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_ui()
-		if local_view.visible:
-			local_view.rebuild()
 		if info_overlay.visible:
-			if local_view.visible:
-				local_view.show_collection(collection, _on_info_close_pressed)
-			elif session.stage == "parking":
-				parking_view.refresh_catalog()
-			else:
-				_refresh_skill_tree()
+			_refresh_skill_tree()
 		if result_overlay.visible:
-			if local_view.visible:
-				_show_ending()
-			else:
-				_update_result(7)
+			_stage_result()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		_save_progress()
 
@@ -1344,19 +1360,13 @@ func _setup_parking() -> void:
 	alley_background = world_background.texture
 	parking_view = PARKING_VIEW.new()
 	parking_view.session = session
-	parking_view.unlock_requested.connect(_unlock_ramen)
 	add_child(parking_view)
 	move_child(parking_view, $VendingMachine.get_index())
-	parking_catalog = parking_view.create_catalog(_on_info_close_pressed)
-	info_overlay.add_child(parking_catalog)
 	local_view = STAGE_VIEW.new()
 	local_view.size = Vector2(1152, 648)
 	local_view.setup(session)
-	local_view.action_requested.connect(_local_action)
 	add_child(local_view)
 	move_child(local_view, facility_world.get_index() + 1)
-	collection.size = Vector2(1152, 648)
-	info_overlay.add_child(collection)
 	stage_button = _parking_button(_change_stage.bind(-1))
 	next_button = _parking_button(_change_stage.bind(1))
 	next_button.theme_type_variation = &"PrimaryButton"
@@ -1378,30 +1388,22 @@ func _parking_button(action: Callable) -> Button:
 func _refresh_stage_art() -> void:
 	var in_parking := session.stage == "parking"
 	local_view.visible = session.stage in STAGES.SHELVES
-	collection.visible = local_view.visible
 	world_background.texture = PARKING_VIEW.BACKGROUND if in_parking else alley_background
 	if local_view.visible:
 		world_background.texture = local_view.enter()
-	var body: Control = $VendingMachine
-	var home := MACHINE_HOME
-	if local_view.visible:
-		body = local_view.cabinet
-		home = STAGE_VIEW.MACHINE.position
-	elif in_parking:
-		body = parking_view.cabinet
-		home = PARKING_VIEW.MACHINE_RECT.position
+	var body := _active_machine()
 	if controls.get_parent() != body:
 		controls.reparent(body, false)
+	var home := MACHINE_HOME if session.stage == "alley" else _active_home()
 	controls.position = CONTROLS.ORIGIN - home
 	$VendingMachine.visible = session.stage == "alley"
-	var backpack: Button = $Navigation/AbilityButton
-	backpack.tooltip_text = tr("컵라면") if in_parking else tr("가방")
-	if local_view.visible:
-		backpack.tooltip_text = tr("도감")
-	backpack.accessibility_name = backpack.tooltip_text
-	$InfoOverlay/Card.visible = session.stage == "alley"
 	parking_view.visible = in_parking
-	parking_catalog.visible = in_parking
+	var wallet_icon: TextureRect = DESIGN.shape($Design, "Icon / 빈캔 / 원본 연결")
+	wallet_icon.texture = (
+		preload("res://src/shared/ui/icons/can_icon.svg") if session.stage == "alley"
+		else preload("res://src/shared/ui/icons/stamp.svg")
+	)
+	$InfoOverlay/Card/SkillTree.set_stage(session, world_background.texture)
 	_refresh_travel()
 	_position_coin_slot()
 
@@ -1413,7 +1415,7 @@ func _refresh_travel() -> void:
 	stage_button.theme_type_variation = &"SecondaryButton" if index else &"PrimaryButton"
 	var following := index + 1
 	var show_next: bool = index > 0 and following < STAGES.IDS.size() and (
-		session.ROUTE.unlocked(session, STAGES.IDS[following])
+		session.stage_confirmed.get(session.stage, false) or following <= session.legacy_reached
 	)
 	if show_next:
 		next_button.text = tr(STAGES.NAMES[following]) + "  >"
@@ -1430,86 +1432,17 @@ func _change_stage(direction: int = -1) -> void:
 	if destination < 0 or destination >= STAGES.IDS.size():
 		return
 	if session.change_stage(STAGES.IDS[destination]):
+		# 배출 완료 뒤에도 가방으로 이동한 잔광이 잠깐 남는다.
+		for child in get_children():
+			if child is DRINK_DISPENSE_FX:
+				child.hide()
+				child.queue_free()
+		if is_instance_valid(ability_receipt_tween):
+			ability_receipt_tween.kill()
+			_apply_ability_pulse(0.0, $Navigation/AbilityButton, true)
+		_set_backpack_open(false)
 		for group in ["coin_reward_popups", "empty_search_popups", "search_coin_effects"]:
 			_clear_search_popups(group)
 		_refresh_stage_art()
 		facility_world.refresh()
 		_finish_action("")
-
-
-func _local_action(action: String, item: int) -> void:
-	if (get_tree().paused or result_overlay.visible
-			or is_instance_valid(facilities_screen) or not local_view.visible):
-		return
-	if info_overlay.visible and action not in ["exchange", "place", "finish"]:
-		return
-	if action == "select":
-		local_view.selected = item
-		local_view.rebuild()
-		_refresh_ui()
-		return
-	var before := session.money
-	if not session.stage_action(action, item):
-		return
-	if info_overlay.visible:
-		_on_info_close_pressed()
-	if action == "serve":
-		_show_coin_reward(session.money - before, local_view.get_transform() * STAGE_VIEW.OUTLET)
-	if action == "order":
-		local_view.selected = session.ROUTE.order(session)[session.campaign.slices]
-	if action == "exchange":
-		local_view.selected = item
-	if action == "place" and session.campaign.display == 15:
-		local_view.selected = STAGES.SOUVENIR
-	if action == "finish":
-		local_view.selected = STAGES.SHELVES.festival[0]
-		_show_ending()
-	$VendingInsert.play()
-	local_view.rebuild()
-	_finish_action("")
-
-
-func _buy_local() -> void:
-	var price := session.ROUTE.price(session, local_view.purchase_item())
-	if price > session.money:
-		ability_toast.call("present_shortage", price, price - session.money)
-		return
-	var item := session.buy_local(local_view.purchase_item())
-	if item < 0:
-		return
-	if session.stage in ["toys", "festival"]:
-		local_view.selected = item
-	if session.stage == "market" and session.campaign.order >= 0:
-		local_view.selected = session.ROUTE.order(session)[session.campaign.slices]
-	local_view.rebuild()
-	_finish_action("")
-	_start_purchase_effect(session.stage_buys[session.stage], item, "")
-
-
-func _show_ending() -> void:
-	$ResultOverlay/Card/Margin/Contents/Heading.text = "8 / 8"
-	result_title.text = tr("축제의 밤")
-	result_art.texture = STAGES.texture(STAGES.SOUVENIR)
-	$ResultOverlay/Card/Margin/Contents/Halo.modulate = get_theme_color("accent_color", "Label")
-	var minutes := int(session.stats.play_seconds / 60.0)
-	result_effect.text = "[center]%s[/center]" % (tr("%d시간 %d분") % [minutes / 60, minutes % 60])
-	close_button.text = tr("계속하기")
-	result_overlay.show()
-	close_button.grab_focus()
-
-
-func _open_parking_catalog() -> void:
-	if get_tree().paused or is_instance_valid(facilities_screen):
-		return
-	parking_view.refresh_catalog()
-	info_overlay.show()
-	parking_view.slots[parking_view.selected].grab_focus()
-	_refresh_ui()
-
-
-func _unlock_ramen(index: int) -> void:
-	if get_tree().paused or not info_overlay.visible or not session.unlock_ramen(index):
-		return
-	parking_view.refresh_catalog()
-	parking_view.slots[index].grab_focus()
-	_finish_action("")

@@ -52,6 +52,14 @@ func enhancement_count(index: int) -> int:
 	return DRINKS.enhancement_count(self, index)
 
 
+# 3~8장 능력은 원상품 번호가 달라도 첫 골목과 같은 진열 칸에서 얻는다.
+func effect_level(drink_index: int) -> int:
+	if stage in STAGES.SHELVES:
+		var slot: int = DRINK_DATA[drink_index].display_slot
+		return mini(stage_count(slot), stage_max(slot))
+	return enhancement_count(drink_index)
+
+
 func enhancement_complete(index: int) -> bool:
 	return DRINKS.enhancement_complete(self, index)
 
@@ -68,21 +76,108 @@ func parking_unlocked() -> bool:
 func change_stage(destination: String) -> bool:
 	if destination == stage or not ROUTE.unlocked(self, destination):
 		return false
-	if not parking_unlocked() or inserting_coin:
+	if not parking_unlocked() or inserting_coin or spicy_remaining > 0:
 		return false
 	if search_fever_remaining > 0 or punch_fever_remaining > 0 or punch_purchase_delay > 0:
 		return false
 	stage = destination
-	spicy_remaining = 0.0
 	return true
 
 
-func stage_action(action: String, item: int) -> bool:
-	return ROUTE.act(self, action, item)
+func stage_serial() -> int:
+	match stage:
+		"alley": return purchase_count
+		"parking": return ramen_purchases
+	return int(stage_buys.get(stage, 0))
 
 
-func buy_local(item: int) -> int:
-	return ROUTE.purchase(self, item)
+func stage_price() -> int:
+	return ECONOMY.current_draw_price(self, stage_serial())
+
+
+func stage_material() -> int:
+	match stage:
+		"alley": return cans
+		"parking": return ramen_stamps
+	return int(stage_stamps.get(stage, 0))
+
+
+func stage_visible(slot: int) -> bool:
+	if slot < 0 or slot >= STAGES.DRINK_ORDER.size():
+		return false
+	match stage:
+		"alley": return drink_unlocked(STAGES.DRINK_ORDER[slot])
+		"parking": return ramen_visible(RAMEN.DATA[RAMEN.ORDER[slot]])
+	return slot < 2 or STAGES.SHELVES[stage][slot] in stage_opened.get(stage, [])
+
+
+func stage_cost(slot: int) -> int:
+	if stage == "parking":
+		return RAMEN.DATA[RAMEN.ORDER[slot]][4]
+	return DRINK_DATA[STAGES.DRINK_ORDER[slot]].cost
+
+
+func stage_count(slot: int) -> int:
+	match stage:
+		"alley": return drink_count(STAGES.DRINK_ORDER[slot])
+		"parking": return ramen_count(RAMEN.DATA[RAMEN.ORDER[slot]][0])
+	return ROUTE.local_count(self, stage, STAGES.SHELVES[stage][slot])
+
+
+func stage_max(slot: int) -> int:
+	if stage == "parking":
+		return RAMEN.DATA[RAMEN.ORDER[slot]][3]
+	return DRINK_DATA[STAGES.DRINK_ORDER[slot]].max_enhancements
+
+
+func stage_chance() -> float:
+	return golden_chance() if stage == "alley" else ROUTE.golden_chance(self)
+
+
+func unlock_stage_item(slot: int) -> bool:
+	if slot < 2 or slot >= STAGES.DRINK_ORDER.size():
+		return false
+	match stage:
+		"alley": return unlock(STAGES.DRINK_ORDER[slot])
+		"parking": return unlock_ramen(RAMEN.ORDER[slot])
+	var cost := stage_cost(slot)
+	if stage_visible(slot) or stage_material() < cost:
+		return false
+	stage_stamps[stage] = stage_material() - cost
+	var opened: Array = stage_opened.get_or_add(stage, [])
+	opened.append(STAGES.SHELVES[stage][slot])
+	return true
+
+
+func stage_can_buy() -> bool:
+	if stage == "alley":
+		return not purchasable_drinks().is_empty()
+	return not ROUTE.candidates(self).is_empty()
+
+
+func _stage_roll() -> float:
+	return randf()
+
+
+func purchase_stage() -> int:
+	if stage == "alley":
+		return DRINK_DATA[last_drink].display_slot if purchase() else -1
+	return ROUTE.purchase(self)
+
+
+func stage_complete() -> bool:
+	return ROUTE.complete(self, stage)
+
+
+func confirm_stage() -> bool:
+	if stage == "alley":
+		return acknowledge_parking()
+	if inserting_coin or stage_confirmed.get(stage, false) or not stage_complete():
+		return false
+	stage_confirmed[stage] = true
+	if stage == "festival":
+		campaign.ending = 1
+	return true
 
 
 func station_unlocked() -> bool:
@@ -116,52 +211,11 @@ func unlock_ramen(index: int) -> bool:
 
 
 func gold_ramen_chance() -> float:
-	if RAMEN.GOLD not in unlocked_ramen or station_unlocked():
-		return 0.0
-	for item: Array in RAMEN.DATA:
-		if item[0] != RAMEN.GOLD and ramen_count(item[0]) < item[3]:
-			return DRINKS.melon_chance(self)
-	return 1.0
-
-
-func purchasable_ramen() -> Array[String]:
-	var pool: Array[String] = []
-	for item: Array in RAMEN.DATA:
-		if ramen_visible(item) and (item[0] == "extra_hot" or ramen_count(item[0]) < item[3]):
-			pool.append(item[0])
-	return pool
-
-
-func ramen_price() -> int:
-	return ECONOMY.current_draw_price(self, ramen_purchases)
-
-
-func buy_ramen() -> String:
-	if stage != "parking" or money < ramen_price():
-		return ""
-	var candidates := purchasable_ramen()
-	if candidates.is_empty():
-		return ""
-	var chance := gold_ramen_chance()
-	var key := RAMEN.GOLD
-	if chance < 1.0 and randf() >= chance:
-		candidates.erase(RAMEN.GOLD)
-		key = "egg_chicken" if candidates.is_empty() else candidates.pick_random()
-	var price := ramen_price()
-	money -= price
-	stats.spent_products += price
-	if stats.spent_ramen >= 0:
-		stats.spent_ramen += price
-	ramen_stamps += 1
-	ramen_purchases += 1
-	ramen_counts[key] = ramen_count(key) + 1
-	if key == "extra_hot":
-		spicy_remaining += RAMEN.SPICY_SECONDS
-	return key
+	return stage_chance() if stage == "parking" else 0.0
 
 
 func parking_clicks_required() -> int:
-	var required := clicks_required()
+	var required := clicks_required() - ramen_level("salt") / 3
 	if parking_after_miss:
 		required -= ramen_level("seafood")
 	if spicy_remaining > 0:
@@ -266,20 +320,24 @@ func search() -> int:
 	stats.search_clicks += 1
 	if stage == "parking":
 		return _search_parking()
-	click_stack = mini(click_stack + (2 if _roll_double_click() else 1), clicks_required())
-	if click_stack < clicks_required():
+	var remaining := clicks_required()
+	var clicks: int = click_stack if stage == "alley" else stage_clicks.get(stage, 0)
+	clicks += 2 if _roll_double_click() else 1
+	if stage == "alley":
+		click_stack = clicks if clicks < remaining else 0
+	else:
+		stage_clicks[stage] = clicks if clicks < remaining else 0
+	if clicks < remaining:
 		return -1
-	click_stack = 0
 	stats.search_results += 1
-	if search_fever_remaining > 0:
+	if stage == "alley" and search_fever_remaining > 0:
 		fever_search_practiced = true
 	var earned := _discover_coin(1)
-	ROUTE.record_income(self, earned, 0)
 	if earned > 0:
 		stats.gold_search += earned
 		stats.search_wins += 1
 		stats.search_best = maxi(stats.search_best, earned)
-		if coin_bonus() > 0:
+		if stage == "alley" and coin_bonus() > 0:
 			bonus_search_practiced = true
 	return earned
 
@@ -295,7 +353,7 @@ func _search_parking() -> int:
 		parking_streak = 0
 		return 0
 	var base: int = SEARCH.coin_for_roll(self, randf())
-	var earned := calculate_reward(base) + 2 * ramen_level("egg_chicken")
+	var earned := calculate_reward(base)
 	if _roll_double_reward():
 		earned *= 2
 	parking_streak += 1
@@ -328,7 +386,8 @@ func _discover_coin(multiplier: int) -> int:
 	var doubled: int = 2 if _roll_double_reward() else 1
 	var earned: int = calculate_reward(base_amount) * doubled * multiplier
 	money += earned
-	quest_clicks = mini(quest_clicks + 1, QUEST_TARGET)
+	if stage == "alley":
+		quest_clicks = mini(quest_clicks + 1, QUEST_TARGET)
 	return earned
 
 
@@ -365,6 +424,9 @@ func practice_hint(context: String = "world") -> String:
 
 func start_search_fever(count: int = 1) -> void:
 	var duration: float = search_fever_duration() * count
+	if stage == "parking":
+		spicy_remaining += duration
+		return
 	search_fever_total = (search_fever_total if search_fever_remaining > 0 else 0.0) + duration
 	search_fever_remaining += duration
 
@@ -399,7 +461,7 @@ func _flush_fever_queue() -> void:
 	if queued_search_fevers > 0:
 		start_search_fever(queued_search_fevers)
 		queued_search_fevers = 0
-	if search_fever_remaining <= 0 and queued_punch_fevers > 0:
+	if search_fever_remaining <= 0 and spicy_remaining <= 0 and queued_punch_fevers > 0:
 		start_punch_fever(queued_punch_fevers)
 		queued_punch_fevers = 0
 
@@ -409,18 +471,18 @@ func advance(delta: float, blocked: bool) -> void:
 	stats.play_seconds += maxf(0.0, delta)
 	if blocked:
 		return
-	spicy_remaining = maxf(0.0, spicy_remaining - maxf(0.0, delta))
 	_flush_fever_queue()
 	var remaining_delta: float = maxf(delta, 0.0)
 	while remaining_delta > 0:
 		var step: float = remaining_delta
 		for timer: float in [
-			search_fever_remaining, punch_fever_remaining, punch_purchase_delay
+			search_fever_remaining, spicy_remaining, punch_fever_remaining, punch_purchase_delay
 		]:
 			if timer > 0:
 				step = minf(step, timer)
 		var punch_was_active: bool = punch_fever_remaining > 0
 		search_fever_remaining = maxf(0, search_fever_remaining - step)
+		spicy_remaining = maxf(0, spicy_remaining - step)
 		punch_fever_remaining = maxf(0, punch_fever_remaining - step)
 		punch_purchase_delay = maxf(0, punch_purchase_delay - step)
 		if punch_was_active and punch_fever_remaining == 0:
@@ -442,9 +504,7 @@ func upgrade_facility(key: String) -> bool:
 
 
 func collect_facility_gold(amount: int = -1) -> int:
-	var deposit: int = FACILITIES.collect_gold(self, amount)
-	ROUTE.record_income(self, deposit, 1)
-	return deposit
+	return FACILITIES.collect_gold(self, amount)
 
 
 func collect_facility_item(id: int) -> int:

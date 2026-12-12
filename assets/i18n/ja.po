@@ -1001,3 +1001,288 @@ msgstr "フィギュア展示"
 
 msgid "중복 %d/2"
 msgstr "ダブり%d/2"
+
+msgid "된장 버터"
+msgstr "味噌バター"
+
+msgid "유부 소바"
+msgstr "きつねそば"
+
+msgid "탄탄면"
+msgstr "担々麺"
+
+msgid "소금 라면"
+msgstr "塩ラーメン"
+
+msgid "돈코츠"
+msgstr "とんこつ"
+
+msgid "마늘 간장"
+msgstr "にんにく醤油"
+
+msgid "지하철 산책"
+msgstr "地下鉄さんぽ"
+
+msgid "강변 시장"
+msgstr "川辺の市場"
+
+msgid "공원 지도"
+msgstr "公園マップ"
+
+msgid "빨간 버스"
+msgstr "赤いバス"
+
+msgid "골목 서점"
+msgstr "路地裏の本屋"
+
+msgid "축구 주간"
+msgstr "週刊サッカー"
+
+msgid "빗속의 런던"
+msgstr "雨のロンドン"
+
+msgid "록 클럽"
+msgstr "ロッククラブ"
+
+msgid "심야 열차"
+msgstr "深夜列車"
+
+msgid "시계탑 특집"
+msgstr "時計塔特集"
+
+msgid "황금 창간호"
+msgstr "黄金の創刊号"
+
+msgid "거리 공연"
+msgstr "大道芸"
+
+msgid "더비 특집"
+msgstr "ダービー特集"
+
+msgid "식혜"
+msgstr "シッケ"
+
+msgid "바나나 우유"
+msgstr "バナナ牛乳"
+
+msgid "황금 유자차"
+msgstr "黄金のゆず茶"
+
+msgid "커피 우유"
+msgstr "コーヒー牛乳"
+
+msgid "마리나라"
+msgstr "マリナーラ"
+
+msgid "버섯"
+msgstr "きのこ"
+
+msgid "올리브"
+msgstr "オリーブ"
+
+msgid "멸치"
+msgstr "アンチョビ"
+
+msgid "프로슈토"
+msgstr "プロシュート"
+
+msgid "가지"
+msgstr "なす"
+
+msgid "네 가지 치즈"
+msgstr "4種のチーズ"
+
+msgid "루콜라"
+msgstr "ルッコラ"
+
+msgid "황금 화덕 피자"
+msgstr "黄金の窯焼きピザ"
+
+msgid "디아볼라"
+msgstr "ディアボラ"
+
+msgid "살시차"
+msgstr "サルシッチャ"
+
+msgid "감자 수프면"
+msgstr "ポテトスープ麺"
+
+msgid "버섯 크림면"
+msgstr "きのこクリーム麺"
+
+msgid "라클렛 피자"
+msgstr "ラクレットピザ"
+
+msgid "뢰스티 피자"
+msgstr "ロスティピザ"
+
+msgid "치즈 수프면"
+msgstr "チーズスープ麺"
+
+msgid "허브 버터면"
+msgstr "ハーブバター麺"
+
+msgid "황금 퐁뒤 피자"
+msgstr "黄金のフォンデュピザ"
+
+msgid "칠리 피자"
+msgstr "チリピザ"
+
+msgid "후추 수프면"
+msgstr "ペッパースープ麺"
+
+msgid "물병 목각"
+msgstr "木彫りの水ボトル"
+
+msgid "녹차병 목각"
+msgstr "木彫りの緑茶ボトル"
+
+msgid "목마"
+msgstr "木馬"
+
+msgid "꼬마 기차"
+msgstr "ミニ列車"
+
+msgid "계란 치킨 모형"
+msgstr "チキンたまご模型"
+
+msgid "해물 컵 모형"
+msgstr "シーフードカップ模型"
+
+msgid "태엽 오리"
+msgstr "ぜんまいアヒル"
+
+msgid "나무 곰"
+msgstr "木彫りのクマ"
+
+msgid "회전목마"
+msgstr "メリーゴーランド"
+
+msgid "굴뚝 청소부"
+msgstr "煙突掃除屋"
+
+msgid "호두까기 인형"
+msgstr "くるみ割り人形"
+
+msgid "시계 장인"
+msgstr "時計職人"
+
+msgid "황금 기관차"
+msgstr "黄金の機関車"
+
+msgid "팽이"
+msgstr "こま"
+
+msgid "북 치는 인형"
+msgstr "太鼓たたき人形"
+
+msgid "동전 명소 미니북"
+msgstr "小銭スポットの豆本"
+
+msgid "상권 미니북"
+msgstr "商店街の豆本"
+
+msgid "꽃 수레"
+msgstr "花車"
+
+msgid "기타 연주자"
+msgstr "ギタリスト"
+
+msgid "마르게리타 장식"
+msgstr "マルゲリータ飾り"
+
+msgid "페퍼로니 장식"
+msgstr "ペパロニ飾り"
+
+msgid "종이 등불"
+msgstr "紙ちょうちん"
+
+msgid "당나귀"
+msgstr "ロバ"
+
+msgid "색종이 깃발"
+msgstr "色紙の旗飾り"
+
+msgid "골목 악사"
+msgstr "路地の楽師"
+
+msgid "계단집"
+msgstr "階段の家"
+
+msgid "종탑"
+msgstr "鐘楼"
+
+msgid "꽃 장식 모자"
+msgstr "花飾りの帽子"
+
+msgid "춤추는 인형"
+msgstr "踊る人形"
+
+msgid "%s 해금"
+msgstr "%sを解放"
+
+msgid "황금 해금"
+msgstr "黄金商品を解放"
+
+msgid "상품 해금"
+msgstr "商品を解放"
+
+msgid "%s 획득"
+msgstr "%sを入手"
+
+msgid "해금 도장"
+msgstr "解放スタンプ"
+
+msgid "도장"
+msgstr "スタンプ"
+
+msgid "%s 해금 완료"
+msgstr "%sを解放しました"
+
+msgid "상품과 능력"
+msgstr "商品と能力"
+
+msgid "도장 %d"
+msgstr "スタンプ %d"
+
+msgid "도장이 %d개 부족합니다"
+msgstr "スタンプがあと%d個必要です"
+
+msgid "황금 획득 시 다음 장소 해금"
+msgstr "黄金商品を入手すると次の場所を解放"
+
+msgid "획득 시 엔딩"
+msgstr "入手するとエンディングへ"
+
+msgid "획득 완료 · 추첨 제외"
+msgstr "入手済み · 抽選対象外"
+
+msgid "황금 해금 후 %.1f%%"
+msgstr "黄金商品解放後 %.1f%%"
+
+msgid "매운맛 피버 %.0f초 / 펀치 %.0f초"
+msgstr "激辛フィーバー %.0f秒 / パンチ %.0f秒"
+
+msgid "수색 성공 골드 +5 · 최대 +50"
+msgstr "探索成功時にゴールド+5（最大+50）"
+
+msgid "매운맛 피버 +1초 · 최대 18초"
+msgstr "激辛フィーバー+1秒 · 最大18秒"
+
+msgid "펀치 피버 +1초 · 최대 15초"
+msgstr "パンチフィーバー+1秒 · 最大15秒"
+
+msgid "3개마다 수색 클릭 −1 · 최대 −2회"
+msgstr "3個ごとに探索クリック数−1 · 最大−2回"
+
+msgid "골드 2배 확률 +2%p · 최대 +20%p"
+msgstr "ゴールド2倍の確率+2ポイント（最大+20）"
+
+msgid "획득 시 펀치 피버 발동"
+msgstr "入手時にパンチフィーバー発動"
+
+msgid "황금 확률 %.1f%%"
+msgstr "黄金商品の確率%.1f%%"
+
+msgid "황금 확률 +1%p · 최대 10%"
+msgstr "黄金商品の確率+1ポイント（最大10%）"

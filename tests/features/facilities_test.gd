@@ -182,7 +182,8 @@ func run_checks() -> void:
 	game.session.extra_counts[7] = 1
 	game.session.acknowledge_parking()
 	game.session.ramen_counts["gold_ramen"] = 1
-	game.session.campaign.issues = 2
+	game.session.stage_confirmed.parking = true
+	game.session.legacy_reached = 3
 	game._refresh_ui()
 	var alley_position := trash_body.get_global_rect().position
 	await tap(game.stage_button)

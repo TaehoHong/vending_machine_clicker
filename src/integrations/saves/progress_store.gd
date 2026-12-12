@@ -1,6 +1,10 @@
 extends RefCounted
 
 const FACILITIES = preload("res://src/game/automation/facility_rules.gd")
+const AUTO_SHELF_PURCHASES := {
+	"hot_kimchi": 1, "tempura_udon": 2, "yakisoba": 3, "curry": 4,
+	"cheese": 5, "extra_hot": 6, "gold_ramen": 10,
+}
 
 var path: String
 
@@ -64,6 +68,11 @@ func write(state: RefCounted) -> Error:
 		"stage_items",
 		"stage_buys",
 		"stage_spent",
+		"stage_stamps",
+		"stage_opened",
+		"stage_clicks",
+		"stage_confirmed",
+		"legacy_reached",
 		"ramen_counts",
 		"ramen_stamps",
 		"unlocked_ramen",
@@ -88,13 +97,22 @@ func write(state: RefCounted) -> Error:
 	var facilities: Dictionary = state.facilities.duplicate(true)
 	facilities[FACILITIES.STAGE].erase("remaining")
 	save.set_value("progress", "facilities", facilities)
-	return save.save(path)
+	# 새 원장과 이관 표식을 함께 기록한 뒤에만 이전 저장을 교체한다.
+	var temporary := path + ".tmp"
+	var error := save.save(temporary)
+	if error != OK:
+		return error
+	error = DirAccess.rename_absolute(temporary, path)
+	if error != OK:
+		DirAccess.remove_absolute(temporary)
+	return error
 
 
 func load_into(state: RefCounted) -> void:
 	var save := ConfigFile.new()
 	if save.load(path) != OK:
 		return
+	state.stage = "alley"
 	for key in ["money", "click_stack", "quest_clicks", "drinks", "cans", "machine_level"]:
 		var value: Variant = save.get_value("progress", key, 0)
 		if value is int:
@@ -212,7 +230,6 @@ func load_into(state: RefCounted) -> void:
 
 
 func _load_parking(save: ConfigFile, state: RefCounted) -> void:
-	state.stage = "alley"
 	state.ramen_counts.clear()
 	state.unlocked_ramen.clear()
 	state.ramen_stamps = 0
@@ -239,10 +256,9 @@ func _load_parking(save: ConfigFile, state: RefCounted) -> void:
 	var opened: Variant = save.get_value("progress", "unlocked_ramen", [])
 	for i in range(2, state.RAMEN.DATA.size()):
 		var key: String = state.RAMEN.DATA[i][0]
-		# 이전 자동 진열은 일반 1~6회, 골드 10회였다.
-		var threshold := 10 if key == state.RAMEN.GOLD else i - 1
-		if (state.ramen_count(key) > 0 or (opened is Array and key in opened)
-				or (legacy and state.ramen_purchases >= threshold)):
+		var auto_shelf: bool = (legacy and key in AUTO_SHELF_PURCHASES
+			and state.ramen_purchases >= AUTO_SHELF_PURCHASES[key])
+		if auto_shelf or state.ramen_count(key) > 0 or (opened is Array and key in opened):
 			state.unlocked_ramen.append(key)
 	state.parking_streak = mini(state.parking_streak, 2)
 	state.parking_sale_remainder = mini(state.parking_sale_remainder, 4)
@@ -255,14 +271,23 @@ func _load_campaign(save: ConfigFile, state: RefCounted) -> void:
 	state.stage_items.clear()
 	state.stage_buys.clear()
 	state.stage_spent.clear()
+	state.stage_stamps.clear()
+	state.stage_opened.clear()
+	state.stage_clicks.clear()
+	state.stage_confirmed.clear()
+	var legacy := not save.has_section_key("progress", "legacy_reached")
+	var reached: Variant = save.get_value("progress", "legacy_reached", int(state.parking_unlocked()))
+	state.legacy_reached = clampi(reached, 0, state.STAGES.IDS.size() - 1) if reached is int else 0
 	if not state.station_unlocked():
+		state.legacy_reached = mini(state.legacy_reached, int(state.parking_unlocked()))
 		return
+	# 아래 상한은 구 캠페인 저장 형식의 값이다.
 	var data: Variant = save.get_value("progress", "campaign", {})
 	var p: Dictionary = state.campaign
 	var limits := {
-		"topic": 1, "search_notes": state.ROUTE.NOTES[0], "sale_notes": state.ROUTE.NOTES[1],
+		"topic": 1, "search_notes": 9500, "sale_notes": 850,
 		"issues": 2, "taste": 3, "order": 1, "slices": 1, "tickets": 3, "left": 41,
-		"right": 41, "river_orders": state.ROUTE.goal("river"), "display": 15, "variants": 15,
+		"right": 41, "river_orders": 6, "display": 15, "variants": 15,
 		"traded": 255, "ending": 1,
 	}
 	if data is Dictionary:
@@ -273,33 +298,71 @@ func _load_campaign(save: ConfigFile, state: RefCounted) -> void:
 		# 기존 저장은 완료한 손님 무리 수만 기록했다. 보상은 다시 지급하지 않는다.
 		var groups: Variant = data.get("served")
 		if not data.has("river_orders") and groups is int and groups in [1, 2]:
-			p.river_orders = groups * state.STAGES.ORDERS_PER_GROUP
+			p.river_orders = groups * 3
 	if p.order < 0 or p.tickets == 3:
 		p.order = -1
 		p.slices = 0
+	_load_stage_ledger(save, state)
+	if legacy:
+		_migrate_route(state)
+	else:
+		var confirmed: Variant = save.get_value("progress", "stage_confirmed", {})
+		if confirmed is Dictionary:
+			for id: String in state.STAGES.IDS:
+				if id != "alley" and confirmed.get(id) == true:
+					state.stage_confirmed[id] = true
+	var place: Variant = save.get_value("progress", "stage", "alley")
+	if place is String and state.ROUTE.unlocked(state, place):
+		state.stage = place
+		if legacy and place in state.STAGES.SHELVES:
+			state.stage_clicks[place] = state.click_stack
+			state.click_stack = 0
+
+
+func _load_stage_ledger(save: ConfigFile, state: RefCounted) -> void:
 	var inventory: Variant = save.get_value("progress", "stage_items", {})
+	var opened: Variant = save.get_value("progress", "stage_opened", {})
 	for place: String in state.STAGES.SHELVES:
-		for key: String in ["stage_buys", "stage_spent"]:
+		for key: String in ["stage_buys", "stage_spent", "stage_clicks", "stage_stamps"]:
 			var ledger: Variant = save.get_value("progress", key, {})
 			if ledger is Dictionary and ledger.get(place) is int:
 				state.get(key)[place] = maxi(0, ledger[place])
+		var record := {}
+		var unlocked: Array[int] = []
+		var shelf: Array = state.STAGES.SHELVES[place]
 		if inventory is Dictionary and inventory.get(place) is Dictionary:
-			var record := {}
-			for item: int in state.STAGES.SHELVES[place]:
+			for item: int in shelf:
 				var count: Variant = inventory[place].get(item)
 				if count is int and count > 0:
 					record[item] = count
 			state.stage_items[place] = record
-	for slot: String in ["left", "right"]:
-		if p[slot] not in state.STAGES.SHELVES.river or state.ROUTE.count(state, p[slot]) == 0:
-			p[slot] = -1
+		var keys: Variant = opened.get(place) if opened is Dictionary else null
+		for item: int in shelf.slice(2):
+			if item in record or (keys is Array and item in keys):
+				unlocked.append(item)
+		if not unlocked.is_empty():
+			state.stage_opened[place] = unlocked
+
+
+func _migrate_route(state: RefCounted) -> void:
+	var p: Dictionary = state.campaign
+	state.stage_stamps = state.stage_buys.duplicate()
 	for i in 4:
 		var chosen: int = 6 + i * 2 + ((p.variants >> i) & 1)
-		if state.ROUTE.count(state, chosen) == 0:
+		var place := "toys" if i < 2 else "festival"
+		if chosen not in state.stage_items.get(place, {}):
 			p.display &= ~(1 << i)
 	p.variants &= p.display
 	if p.display != 15:
 		p.ending = 0
-	var place: Variant = save.get_value("progress", "stage", "alley")
-	if place is String and state.ROUTE.unlocked(state, place):
-		state.stage = place
+	# 옛 목표를 연속해서 마친 지점까지만 열고 새 황금 상품은 지급하지 않는다.
+	state.legacy_reached = 2
+	state.stage_confirmed.parking = true
+	for complete: bool in [p.issues == 2, p.taste == 3, p.tickets == 3,
+			p.river_orders == 6, (p.display & 3) == 3]:
+		if not complete:
+			break
+		state.stage_confirmed[state.STAGES.IDS[state.legacy_reached]] = true
+		state.legacy_reached += 1
+	if p.ending:
+		state.stage_confirmed.festival = true

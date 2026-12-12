@@ -191,8 +191,8 @@ func _summary() -> void:
 	for i in session.RAMEN.DATA.size():
 		if session.ROUTE.count(session, C.RAMEN + i) > 0:
 			species += 1
-	for i in C.ITEMS.size():
-		if session.ROUTE.count(session, i) > 0:
+	for item: int in range(C.ITEMS.size()) + range(C.EXTRA, C.EXTRA + C.EXTRA_NAMES.size()):
+		if session.ROUTE.count(session, item) > 0:
 			species += 1
 	var metrics := _columns(body, 32)
 	var total := _metric(metrics, "누적 획득 골드", AMOUNTS.format_gold(gold))
@@ -310,9 +310,9 @@ func _product_group(place: String) -> void:
 	body.add_child(grid)
 	var items: Array = C.SHELVES.get(place, [])
 	if not local:
-		var size_of_catalog: int = session.RAMEN.DATA.size() if ramen else session.DRINK_DATA.size()
 		var start := C.RAMEN if ramen else C.DRINK
-		items = range(start, start + size_of_catalog)
+		for index: int in (session.RAMEN.ORDER if ramen else C.DRINK_ORDER):
+			items.append(start + index)
 	for item: int in items:
 		if category_filter != 0 and C.category(item) != category_filter - 1:
 			continue
@@ -394,6 +394,13 @@ func _activity() -> void:
 	_gold_row(materials, "골드 수령", stats.gold_facility)
 	_row(materials, "빈캔 직접 수령", AMOUNTS.format_amount(stats.manual_cans))
 	_row(materials, "빈캔 자동 수집", AMOUNTS.format_amount(stats.auto_cans))
+	if session.parking_unlocked():
+		_heading(materials, "해금 도장")
+		_row(materials, C.NAMES[1], AMOUNTS.format_amount(session.ramen_stamps))
+		for place: String in C.SHELVES:
+			if session.ROUTE.unlocked(session, place):
+				var stamps := AMOUNTS.format_amount(session.stage_stamps.get(place, 0))
+				_row(materials, C.NAMES[C.IDS.find(place)], stamps)
 	var actions := _column(groups)
 	_heading(actions, "수색·펀치")
 	_row(actions, "수색 클릭", AMOUNTS.format_amount(stats.search_clicks))

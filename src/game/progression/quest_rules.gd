@@ -33,22 +33,23 @@ static func rescue_cans(state: RefCounted) -> int:
 
 
 static func rescue_stamps(state: RefCounted) -> int:
-	if not state.purchasable_ramen().is_empty():
+	if state.stage == "alley" or state.stage_can_buy():
 		return 0
 	var least := -1
-	for item: Array in state.RAMEN.DATA:
-		if not state.ramen_visible(item) and (least < 0 or item[4] < least):
-			least = item[4]
-	return maxi(0, least - state.ramen_stamps)
+	for slot in state.STAGES.DRINK_ORDER.size():
+		if state.stage_visible(slot) or not state.ROUTE.drawable(state, slot):
+			continue
+		var cost: int = state.stage_cost(slot)
+		if least < 0 or cost < least:
+			least = cost
+	return maxi(0, least - state.stage_material())
 
 
 static func ids(state: RefCounted) -> Array[String]:
 	var result: Array[String] = []
-	if state.stage == "parking":
+	if state.stage != "alley":
 		if rescue_stamps(state) > 0:
 			result.append("rescue_stamp")
-		return result
-	if state.stage != "alley":
 		return result
 	if rescue_cans(state) > 0:
 		result.append("rescue_can")
@@ -65,15 +66,13 @@ static func status(state: RefCounted, id: String) -> Dictionary:
 	var resource := "gold"
 	var claimed := false
 	var available := true
-	if state.stage == "parking":
+	if state.stage != "alley":
 		if id != "rescue_stamp":
 			return {}
 		reward = rescue_stamps(state)
 		progress = int(reward > 0)
 		title = "도장 %d개 받기"
 		resource = "stamp"
-	elif state.stage != "alley":
-		return {}
 	elif id == "coin" or id == "can":
 		if not state.legacy_quests:
 			return {}
@@ -127,7 +126,10 @@ static func claim(state: RefCounted, id: String) -> bool:
 				return false
 			state.can_quest_reward_claimed = true
 		"rescue_stamp":
-			state.ramen_stamps += int(quest.reward)
+			if state.stage == "parking":
+				state.ramen_stamps += int(quest.reward)
+			else:
+				state.stage_stamps[state.stage] = state.stage_material() + int(quest.reward)
 			return true
 		"rescue_can":
 			pass

@@ -1001,3 +1001,288 @@ msgstr "Show Figurines"
 
 msgid "중복 %d/2"
 msgstr "Extras %d/2"
+
+msgid "된장 버터"
+msgstr "Miso Butter"
+
+msgid "유부 소바"
+msgstr "Kitsune Soba"
+
+msgid "탄탄면"
+msgstr "Dan Dan Noodles"
+
+msgid "소금 라면"
+msgstr "Shio Ramen"
+
+msgid "돈코츠"
+msgstr "Tonkotsu"
+
+msgid "마늘 간장"
+msgstr "Garlic Soy"
+
+msgid "지하철 산책"
+msgstr "Tube Walks"
+
+msgid "강변 시장"
+msgstr "Riverside Market"
+
+msgid "공원 지도"
+msgstr "Park Map"
+
+msgid "빨간 버스"
+msgstr "Red Bus"
+
+msgid "골목 서점"
+msgstr "Backstreet Books"
+
+msgid "축구 주간"
+msgstr "Football Weekly"
+
+msgid "빗속의 런던"
+msgstr "London in the Rain"
+
+msgid "록 클럽"
+msgstr "Rock Club"
+
+msgid "심야 열차"
+msgstr "Midnight Train"
+
+msgid "시계탑 특집"
+msgstr "Clock Tower Special"
+
+msgid "황금 창간호"
+msgstr "Gold First Issue"
+
+msgid "거리 공연"
+msgstr "Street Shows"
+
+msgid "더비 특집"
+msgstr "Derby Special"
+
+msgid "식혜"
+msgstr "Sikhye"
+
+msgid "바나나 우유"
+msgstr "Banana Milk"
+
+msgid "황금 유자차"
+msgstr "Gold Yuzu Tea"
+
+msgid "커피 우유"
+msgstr "Coffee Milk"
+
+msgid "마리나라"
+msgstr "Marinara"
+
+msgid "버섯"
+msgstr "Mushroom"
+
+msgid "올리브"
+msgstr "Olive"
+
+msgid "멸치"
+msgstr "Anchovy"
+
+msgid "프로슈토"
+msgstr "Prosciutto"
+
+msgid "가지"
+msgstr "Eggplant"
+
+msgid "네 가지 치즈"
+msgstr "Four Cheese"
+
+msgid "루콜라"
+msgstr "Arugula"
+
+msgid "황금 화덕 피자"
+msgstr "Gold Oven Pizza"
+
+msgid "디아볼라"
+msgstr "Diavola"
+
+msgid "살시차"
+msgstr "Salsiccia"
+
+msgid "감자 수프면"
+msgstr "Potato Soup Noodles"
+
+msgid "버섯 크림면"
+msgstr "Creamy Mushroom"
+
+msgid "라클렛 피자"
+msgstr "Raclette Pizza"
+
+msgid "뢰스티 피자"
+msgstr "Rösti Pizza"
+
+msgid "치즈 수프면"
+msgstr "Cheese Soup Noodles"
+
+msgid "허브 버터면"
+msgstr "Herb Butter Noodles"
+
+msgid "황금 퐁뒤 피자"
+msgstr "Gold Fondue Pizza"
+
+msgid "칠리 피자"
+msgstr "Chili Pizza"
+
+msgid "후추 수프면"
+msgstr "Pepper Soup Noodles"
+
+msgid "물병 목각"
+msgstr "Wooden Water Bottle"
+
+msgid "녹차병 목각"
+msgstr "Wooden Tea Bottle"
+
+msgid "목마"
+msgstr "Rocking Horse"
+
+msgid "꼬마 기차"
+msgstr "Little Train"
+
+msgid "계란 치킨 모형"
+msgstr "Chicken & Egg Model"
+
+msgid "해물 컵 모형"
+msgstr "Seafood Cup Model"
+
+msgid "태엽 오리"
+msgstr "Wind-Up Duck"
+
+msgid "나무 곰"
+msgstr "Wooden Bear"
+
+msgid "회전목마"
+msgstr "Carousel"
+
+msgid "굴뚝 청소부"
+msgstr "Chimney Sweep"
+
+msgid "호두까기 인형"
+msgstr "Nutcracker"
+
+msgid "시계 장인"
+msgstr "Clockmaker"
+
+msgid "황금 기관차"
+msgstr "Gold Locomotive"
+
+msgid "팽이"
+msgstr "Spinning Top"
+
+msgid "북 치는 인형"
+msgstr "Drummer Doll"
+
+msgid "동전 명소 미니북"
+msgstr "Coin Hotspots Mini"
+
+msgid "상권 미니북"
+msgstr "Vending District Mini"
+
+msgid "꽃 수레"
+msgstr "Flower Cart"
+
+msgid "기타 연주자"
+msgstr "Guitarist"
+
+msgid "마르게리타 장식"
+msgstr "Margherita Charm"
+
+msgid "페퍼로니 장식"
+msgstr "Pepperoni Charm"
+
+msgid "종이 등불"
+msgstr "Paper Lantern"
+
+msgid "당나귀"
+msgstr "Donkey"
+
+msgid "색종이 깃발"
+msgstr "Paper Bunting"
+
+msgid "골목 악사"
+msgstr "Street Musician"
+
+msgid "계단집"
+msgstr "Hillside House"
+
+msgid "종탑"
+msgstr "Bell Tower"
+
+msgid "꽃 장식 모자"
+msgstr "Flower Hat"
+
+msgid "춤추는 인형"
+msgstr "Dancing Doll"
+
+msgid "%s 해금"
+msgstr "Unlock %s"
+
+msgid "황금 해금"
+msgstr "Unlock gold item"
+
+msgid "상품 해금"
+msgstr "Unlock an item"
+
+msgid "%s 획득"
+msgstr "Get %s"
+
+msgid "해금 도장"
+msgstr "Unlock Stamps"
+
+msgid "도장"
+msgstr "Stamps"
+
+msgid "%s 해금 완료"
+msgstr "%s unlocked"
+
+msgid "상품과 능력"
+msgstr "Items & Abilities"
+
+msgid "도장 %d"
+msgstr "Stamps: %d"
+
+msgid "도장이 %d개 부족합니다"
+msgstr "Need %d more stamps"
+
+msgid "황금 획득 시 다음 장소 해금"
+msgstr "Get the gold item to unlock the next area"
+
+msgid "획득 시 엔딩"
+msgstr "Get this item to see the ending"
+
+msgid "획득 완료 · 추첨 제외"
+msgstr "Collected · Out of draw pool"
+
+msgid "황금 해금 후 %.1f%%"
+msgstr "Gold drop rate after unlock %.1f%%"
+
+msgid "매운맛 피버 %.0f초 / 펀치 %.0f초"
+msgstr "Spicy Fever %.0fs / Punch %.0fs"
+
+msgid "수색 성공 골드 +5 · 최대 +50"
+msgstr "+5 gold per successful search (up to +50)"
+
+msgid "매운맛 피버 +1초 · 최대 18초"
+msgstr "Spicy Fever +1s · Max 18s"
+
+msgid "펀치 피버 +1초 · 최대 15초"
+msgstr "Punch Fever +1s · Max 15s"
+
+msgid "3개마다 수색 클릭 −1 · 최대 −2회"
+msgstr "Every 3 items reduce search clicks by 1 · Max −2"
+
+msgid "골드 2배 확률 +2%p · 최대 +20%p"
+msgstr "Double gold chance +2 points (up to +20)"
+
+msgid "획득 시 펀치 피버 발동"
+msgstr "Triggers Punch Fever on pickup"
+
+msgid "황금 확률 %.1f%%"
+msgstr "Gold item chance %.1f%%"
+
+msgid "황금 확률 +1%p · 최대 10%"
+msgstr "Gold item chance +1 point (up to 10%)"

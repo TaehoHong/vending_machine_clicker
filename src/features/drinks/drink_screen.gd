@@ -3,6 +3,10 @@ extends Control
 signal unlock_requested(drink_index: int)
 signal close_requested
 const DATA = preload("res://src/data/drink_catalog.gd").DATA
+const STAGES = preload("res://src/data/stage_catalog.gd")
+const RAMEN = preload("res://src/data/ramen_catalog.gd")
+const CAN = preload("res://src/shared/ui/icons/can_icon.svg")
+const STAMP = preload("res://src/shared/ui/icons/stamp.svg")
 const ORDER: Array[int] = [2,9,4,10,11,8,12,5,3,13,6,14,7]
 const DESIGN_SIZE = Vector2(1152,648)
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
@@ -38,6 +42,10 @@ var cumulative_effects: Dictionary = {}
 var applied_counts: Dictionary = {}
 var _draw_candidates: Array[int] = []
 var recently_unlocked_index: int = -1
+var _session: RefCounted
+var _place: String = "alley"
+var _catalog: Array[Dictionary] = DATA
+var _drink_art: Dictionary[int, Rect2] = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -62,6 +70,11 @@ func _ready() -> void:
 	for i in DATA.size():
 		var slot: int = DATA[i].display_slot
 		slot_states[i] = DESIGN.shape(machine, "진열 상태 / %02d" % (slot + 1))
+		# 체크와 잠금을 같은 모서리에 놓아 작은 상품의 중심 그림을 가리지 않는다.
+		var lock := DESIGN.shape(slot_states[i], "State / 미해금")
+		var check := DESIGN.shape(slot_states[i], "State / 해금됨")
+		lock.scale = Vector2.ONE * (check.size.y / lock.size.y)
+		lock.position = check.position
 		var selected: Control = DESIGN.shape(slot_states[i], "State / 선택")
 		selected.z_index = 2
 		for corner in selected.get_children():
@@ -81,10 +94,11 @@ func _ready() -> void:
 				for state in ["normal", "hover", "pressed", "disabled"]:
 					product.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 				product.accessibility_name = DATA[i].name
-				product.pressed.connect(select_drink.bind(i))
+				product.pressed.connect(func() -> void: select_drink(_index(i)))
 				machine.add_child(product)
 				products[i] = product
 				product_artwork[i] = child
+				_drink_art[i] = child.get_child(0).get_rect()
 				locked_opacity[i] = child.modulate.a
 				break
 	detail_panel = _panel(Rect2(680, 160, 400, 430), "DrinkDetail", &"InfoPanel")
@@ -134,7 +148,7 @@ func _ready() -> void:
 		artwork.position = Vector2(98, 348)
 		detail_panel.add_child(artwork)
 		var unlock := DESIGN.action(
-			artwork, "음료 추가 / normal", func() -> void: unlock_requested.emit(i)
+			artwork, "음료 추가 / normal", func() -> void: unlock_requested.emit(_index(i))
 		)
 		buttons[i] = unlock
 		unlock_labels[i] = DESIGN.shape(artwork, "Label")
@@ -151,6 +165,114 @@ func _ready() -> void:
 	_layout()
 	update_state(0, [])
 	reset_selection()
+
+
+func _index(drink: int) -> int:
+	return drink if _place == "alley" else DATA[drink].display_slot
+
+
+func set_stage(session: RefCounted, background: Texture2D) -> void:
+	_session = session
+	if _place == session.stage:
+		return
+	var alley: bool = session.stage == "alley"
+	# 첫 골목의 기존 버튼 번호만 음료 ID이며, 나머지 장소에서는 진열 순서로 접근한다.
+	if alley or _place == "alley":
+		for controls: Dictionary in [
+			products, product_artwork, slot_states, locked_opacity, buttons, unlock_labels,
+		]:
+			var old := controls.duplicate()
+			for i: int in old:
+				var key: int = STAGES.DRINK_ORDER[i] if alley else DATA[i].display_slot
+				controls[key] = old[i]
+	_place = session.stage
+	var page := DESIGN.shape(canvas, "음료와 능력")
+	DESIGN.shape(page, "일본풍 골목길 / image").texture = background
+	DESIGN.shape(page, "제목 / 음료와 능력").text = "음료와 능력" if alley else "상품과 능력"
+	var material := CAN if alley else STAMP
+	DESIGN.shape(DESIGN.shape(page, "HUD / 빈캔 / 연결"), "Icon").texture = material
+	for button: Button in buttons.values():
+		DESIGN.shape(button.get_parent(), "Icon").texture = material
+	_catalog = []
+	for i in DATA.size():
+		var art: TextureRect = product_artwork[i].get_child(0)
+		var data := _slot_data(i, art)
+		if alley:
+			art.position = _drink_art[i].position
+			art.size = _drink_art[i].size
+		else:
+			# 지역 상품은 원화의 가로세로 비율을 유지하고 선반 하단에 맞춘다.
+			var slot_size := product_artwork[i].size
+			var source := art.texture.get_size()
+			var height := _drink_art[STAGES.DRINK_ORDER[i]].size.y
+			var scale_factor := minf(slot_size.x / source.x, height / source.y)
+			art.size = source * scale_factor
+			art.position = (slot_size - art.size) * Vector2(0.5, 1.0)
+		_catalog.append(data)
+		products[i].accessibility_name = data.name
+	reset_selection()
+
+
+func _slot_data(index: int, art: TextureRect) -> Dictionary:
+	if _place == "alley":
+		art.texture = load(DATA[index].asset)
+		return DATA[index]
+	if _place == "parking":
+		var cup: Array = RAMEN.DATA[RAMEN.ORDER[index]]
+		art.texture = RAMEN.texture(RAMEN.ORDER[index])
+		return {
+			"name": cup[1], "description": "", "effect": cup[2],
+			"cost": cup[4], "max_enhancements": cup[3], "display_slot": index,
+		}
+	var item: int = STAGES.SHELVES[_place][index]
+	art.texture = STAGES.texture(item, _place)
+	var data: Dictionary = DATA[STAGES.DRINK_ORDER[index]].duplicate()
+	data.name = STAGES.item_name(item)
+	match index:
+		10:
+			data.effect = "3개마다 수색 클릭 −1 · 최대 −2회"
+		11:
+			data.description = ""
+			data.effect = "황금 확률 +1%p · 최대 10%"
+		12:
+			data.description = ""
+			data.effect = "획득 시 엔딩" if _place == "festival" else "황금 획득 시 다음 장소 해금"
+	return data
+
+
+func summary_text() -> String:
+	var parking := _place == "parking"
+	var clicks: int = _session.parking_clicks_required() if parking else _session.clicks_required()
+	var fever := tr("매운맛 피버 %.0f초 / 펀치 %.0f초") if parking else tr("수색 피버 %.0f초 / 펀치 %.0f초")
+	var chance := tr("황금 확률 %.1f%%") % (_session.stage_chance() * 100)
+	if _place == "alley":
+		chance = tr("황금 %.1f%% · 주차장 %s") % [
+			_session.stage_chance() * 100, tr("해금") if _session.parking_unlocked() else tr("잠김"),
+		]
+	return "\n".join([
+		tr("발견 보너스 +%d Gold") % _session.coin_bonus(),
+		tr("수색 %d회 · 더블 클릭 %.0f%%") % [clicks, _session.double_click_chance() * 100],
+		tr("꽝 %.0f%% · 골드 2배 %.0f%%") % [
+			_session.miss_chance() * 100, _session.double_reward_chance() * 100,
+		],
+		fever % [_session.search_fever_duration(), _session.punch_fever_duration()],
+		chance,
+	])
+
+
+func refresh_stage() -> void:
+	var active: Array[int] = []
+	var collected := {}
+	var levels := {}
+	for slot in _catalog.size():
+		if _session.stage_visible(slot):
+			active.append(slot)
+		collected[slot] = _session.stage_count(slot)
+		levels[slot] = mini(collected[slot], _session.stage_max(slot))
+	update_state(
+		_session.stage_material(), active, collected, summary_text(), {}, levels,
+		_session.ROUTE.candidates(_session)
+	)
 
 func _panel(bounds: Rect2, title: String, style: StringName = &"") -> Panel:
 	var panel := Panel.new()
@@ -235,14 +357,15 @@ func update_state(
 	cumulative_effects = effects.duplicate()
 	applied_counts = enhancements.duplicate()
 	_draw_candidates = candidates.duplicate()
-	balance.text = tr("빈캔 %d") % cans
+	balance.text = (tr("빈캔 %d") if _place == "alley" else tr("도장 %d")) % cans
+	DESIGN.fit_text(balance, 126)
 	summary_label.text = summary
 	_refresh_selection()
 
 func _refresh_selection() -> void:
 	var guide := DESIGN.shape(canvas, "수색 / 픽셀 장갑 / 최초 안내")
 	if guide != null:
-		guide.visible = not has_selected_drink
+		guide.visible = _place == "alley" and not has_selected_drink
 	for i in products:
 		var acquired: bool = i < 2 or unlocked_indices.has(i)
 		product_artwork[i].modulate.a = (
@@ -253,6 +376,10 @@ func _refresh_selection() -> void:
 			var locked := DESIGN.shape(badge, "State / 미해금")
 			var unlocked := DESIGN.shape(badge, "State / 해금됨")
 			locked.visible = not acquired
+			locked.modulate = (
+				get_theme_color("accent_color", "Label")
+				if current_cans >= _catalog[i].cost else Color.WHITE
+			)
 			unlocked.visible = int(counts.get(i, 0)) > 0
 			DESIGN.shape(badge, "State / 선택").visible = selected_index == i
 	for i in buttons:
@@ -260,17 +387,19 @@ func _refresh_selection() -> void:
 		if acquired and buttons[i].has_focus():
 			products[i].grab_focus()
 		buttons[i].get_parent().visible = selected_index == i and not acquired
-		buttons[i].disabled = acquired or current_cans < DATA[i].cost
-		var label: Label = DESIGN.shape(buttons[i].get_parent(), "Label")
-		label.text = tr("%d개로 해금") % DATA[i].cost
+		buttons[i].disabled = acquired or current_cans < _catalog[i].cost
+		var label: Label = unlock_labels[i]
+		label.text = tr("%d개로 해금") % _catalog[i].cost
+		DESIGN.fit_text(label, 148, 22)
+		buttons[i].accessibility_name = label.text
 		buttons[i].get_parent().modulate.a = 0.55 if buttons[i].disabled else 1.0
 	detail_panel.visible = selected_index >= 0
 	_link_focus_order()
 	if selected_index < 0: return
-	var data: Dictionary = DATA[selected_index]
+	var data: Dictionary = _catalog[selected_index]
 	var acquired: bool = selected_index < 2 or unlocked_indices.has(selected_index)
 	detail_title.text = tr(data.name)
-	detail_art.texture = load(data.asset)
+	detail_art.texture = product_artwork[selected_index].get_child(0).texture
 	DESIGN.fit_text(detail_title, 246, 24, 16)
 	detail_count.text = "미해금"
 	if acquired:
@@ -279,7 +408,7 @@ func _refresh_selection() -> void:
 			int(data.max_enhancements),
 		]
 	detail_count.tooltip_text = detail_count.text
-	detail_effect.text = data.description
+	detail_effect.text = tr(data.description) if not data.description.is_empty() else ""
 	var probability_rows: PackedStringArray = (
 		str(data.effect).split("\n") if data.has("effect_heading") else PackedStringArray()
 	)
@@ -293,13 +422,13 @@ func _refresh_selection() -> void:
 			label.text = probability_rows[index / 2].rsplit(" ", true, 1)[index % 2]
 	if acquired:
 		detail_status.size.y = 76
-		detail_status.text = str(cumulative_effects.get(selected_index,"획득한 음료의 능력이 적용됩니다"))
+		detail_status.text = str(cumulative_effects.get(selected_index, ""))
 	else:
 		detail_status.size.y = 26
-		detail_status.text = (
-			tr("빈캔이 %d개 부족합니다") % (int(data.cost) - current_cans)
-			if current_cans < int(data.cost) else "해금 후 자판기에서 등장"
-		)
+		detail_status.text = "해금 후 자판기에서 등장"
+		if current_cans < int(data.cost):
+			var shortage := tr("빈캔이 %d개 부족합니다") if _place == "alley" else tr("도장이 %d개 부족합니다")
+			detail_status.text = shortage % (int(data.cost) - current_cans)
 	if (
 		acquired and int(data.max_enhancements) > 1
 		and int(applied_counts.get(selected_index, 0)) >= int(data.max_enhancements)
@@ -307,9 +436,13 @@ func _refresh_selection() -> void:
 		detail_status.text = detail_count.text
 		detail_count.text = "MAX · 최대 강화"
 		detail_effect.text = ""
-		detail_rules.text = str(cumulative_effects.get(selected_index, "")).replace(
-			"\n" + tr("최대 강화 · 추첨 제외"), ""
-		)
+		if _place == "alley":
+			detail_rules.text = str(cumulative_effects.get(selected_index, "")).replace(
+				"\n" + tr("최대 강화 · 추첨 제외"), ""
+			)
+		else:
+			detail_rules.text = tr(data.effect)
+			detail_rules.size.y = 130
 		for label in detail_rule_rows:
 			label.hide()
 		if selected_index not in _draw_candidates:
@@ -320,12 +453,39 @@ func _refresh_selection() -> void:
 	elif selected_index == recently_unlocked_index:
 		detail_count.text = "해금 완료 · 등장 대상"
 		detail_status.text = "이제 구매 결과로 등장합니다"
+	_show_gold_chance()
+
+
+func _show_gold_chance() -> void:
+	if _session == null:
+		return
+	var slot: int = _catalog[selected_index].display_slot
+	if slot == 12:
+		var source := tr(_catalog[_index(13)].name)
+		if _place == "parking":
+			source = tr("첫 골목") + " · " + tr(DATA[13].name)
+		detail_effect.text = "%s\n%s" % [
+			source, tr("추첨 확률 %s") % ("%.1f%%" % (_session.stage_chance() * 100)),
+		]
+		if _session.stage_complete():
+			detail_rules.text = tr("획득 완료 · 추첨 제외")
+			detail_status.text = ""
+	elif slot == 11 and _place != "parking":
+		var chance: float = _session.DRINKS.melon_chance(_session)
+		if _session.stage_visible(12):
+			chance = _session.stage_chance()
+		var text := tr("황금 확률 %.1f%%") if _session.stage_visible(12) else tr("황금 해금 후 %.1f%%")
+		detail_effect.text = text % (chance * 100)
+		if _session.stage_complete():
+			detail_effect.text = tr("획득 완료 · 추첨 제외")
+		elif _session.stage_count(slot) < _session.stage_max(slot):
+			detail_effect.text += " → %.1f%%" % (_session.DRINKS.melon_chance(_session, 1) * 100)
 
 func _link_focus_order() -> void:
 	var slots: Array[Button] = []
 	slots.resize(DATA.size())
 	for i: int in products:
-		slots[DATA[i].display_slot] = products[i]
+		slots[_catalog[i].display_slot] = products[i]
 	var order: Array[Button] = []
 	for product: Button in slots:
 		order.append(product)
