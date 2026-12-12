@@ -110,6 +110,8 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 
 ## 미동기화·검수 대기
 
+2026-12-12 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650) 미동기화. 연결 도구가 응답하지 않았고 Chrome의 새 편집 탭은 로그인을 요청했다. 01의 장소 이동·여섯 장소 조작·도감·엔딩과 02의 배경·자판기·상품 원본 반영이 남았다. 게임에는 [배경](../assets/stages/places.png)·[자판기](../assets/stages/machines.png)·[상품](../assets/stages/items.png)을 사용한다.
+
 2026-12-12 Penpot 플러그인에 연결된 세션이 없어 대상 파일 ID를 대조하거나 편집하지 못했다. [주차장 가방 배치](#스테이지-2-주차장-시안)와 같은 파일의 플레이·음료·통계·모션 보드에 아래 변경을 반영하고 저장 후 확인해야 한다.
 
 - `src/features/play/parking_view.gd`에서 `assets/parking/machine.png`와 `cups.png`를 월드와 가방에 같은 순서로 배치한다. 도장 잔액은 재화 프레임을 쓰고 잠금·해금 가능·선택·첫 획득을 구분한다. 투입부 호버·초점·누름과 후보 소진 상태를 포함한다.

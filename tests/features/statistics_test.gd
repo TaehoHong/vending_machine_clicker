@@ -122,6 +122,30 @@ func run_checks() -> void:
 	filters[1].item_selected.emit(1)
 	check(screen.body.has_node("Catalog") and not screen.body.has_node("RamenCatalog"),
 		"Drink category restores the beverage catalog")
+	game.session.ramen_counts["gold_ramen"] = 1
+	game.session.campaign.issues = 2
+	game.session.campaign.taste = 3
+	game.session.campaign.tickets = 3
+	game.session.stage_items = {"river": {40: 1, 2: 1}, "market": {2: 1}}
+	game.session.stage_spent = {"river": 3600, "market": 3800}
+	game.session.stage_buys = {"river": 2, "market": 1}
+	game.session.stats.spent_products += 7400
+	await click(screen.tabs[0])
+	summary.clear()
+	for label: Label in screen.body.find_children("*", "Label", true, false):
+		summary.append(label.text)
+	check("118" in summary and "23종" in summary, "Repeat items across places count once")
+	await click(screen.tabs[1])
+	screen._filter_products(0, false)
+	prices.clear()
+	for label: Label in screen.body.find_children("*", "Label", true, false):
+		prices.append(label.tooltip_text)
+	check("300 Gold" in prices and "3,600 Gold" in prices, "Local costs stay out of alley totals")
+	screen._filter_products(6, true)
+	screen._filter_products(4, false)
+	check(screen.body.get_node("river").get_child_count() == 4, "Only river pizzas match")
+	screen._filter_products(2, false)
+	check(screen.body.get_node("river").get_child_count() == 2, "Only river ramen match")
 	game.pause_menu.set_open(false)
 	game.queue_free()
 	await process_frame

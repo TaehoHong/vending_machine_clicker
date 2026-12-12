@@ -2,6 +2,10 @@
 
 디자인 SSOT는 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650), 기획 SSOT는 Notion이다. 원본 링크는 [design/README.md](design/README.md)에서 찾는다.
 
+역 앞 가판대부터 축제장까지 자판기 윤곽과 조작 위치를 맞춘다. 큰 간판 그림과 본체 색으로 장소를 구분하고 배경에는 잔무늬를 줄인다. 상품 선택은 테두리와 밑줄, 결제 가능 상태는 투입구의 동전으로 표시한다. [게임 원화](assets/stages/)와 [편집 원본 안내](design/README.md#미동기화검수-대기)를 참고한다.
+
+2026-12-12 [Penpot](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650) 미동기화. 연결 도구가 응답하지 않았고 Chrome의 새 편집 탭은 로그인을 요청했다. 01의 장소 이동·여섯 장소 조작·도감·엔딩과 02의 배경·자판기·상품 원본 반영이 남았다.
+
 스테이지 2 주차장 라멘 자판기는 적갈색 본체에 넓은 배출구가 열린 A안을 채택했다. [채택 원화](design/stage-two-parking/terracotta.png)와 [첫 진열·전체 진열 및 편집 원본 반영 상태](design/README.md#스테이지-2-주차장-시안)를 따른다.
 
 주차장 배경은 벤치를 왼쪽에 두고 차량을 주차선 안에 배치한 자판기 제외 원화를 사용한다. 2026-12-02 Penpot `05 · 향후 에셋·공통 원본`에 업로드하고 새로고침 후 저장을 확인했다. [배경 원본 보드](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08d1c6d4ea1b)는 자판기를 별도 오브젝트로 배치할 수 있도록 중앙을 비워 둔다. 이번 변경은 디자인 원본에 한정한다.

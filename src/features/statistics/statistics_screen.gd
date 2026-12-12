@@ -6,6 +6,7 @@ const DESIGN = preload("res://src/shared/ui/design_view.gd")
 const AMOUNTS = preload("res://src/shared/formatting/amount_format.gd")
 const COIN = preload("res://src/shared/ui/icons/coin_gold.svg")
 const CAN = preload("res://src/shared/ui/icons/can_icon.svg")
+const C = preload("res://src/data/stage_catalog.gd")
 const TAB_TITLES = ["요약", "상품", "재화·활동"]
 const GOLD_SOURCES = [
 	["수색", "gold_search"], ["펀치", "gold_punch"],
@@ -185,15 +186,20 @@ func _summary() -> void:
 		gold += int(stats[source[1]])
 	var species: int = 0
 	for i in session.DRINK_DATA.size():
-		if session.drink_count(i) > 0:
+		if session.ROUTE.count(session, C.DRINK + i) > 0:
 			species += 1
-	for item: Array in session.RAMEN.DATA:
-		if session.ramen_count(item[0]) > 0:
+	for i in session.RAMEN.DATA.size():
+		if session.ROUTE.count(session, C.RAMEN + i) > 0:
+			species += 1
+	for i in C.ITEMS.size():
+		if session.ROUTE.count(session, i) > 0:
 			species += 1
 	var metrics := _columns(body, 32)
 	var total := _metric(metrics, "누적 획득 골드", AMOUNTS.format_gold(gold))
 	_exact_gold(total, gold)
 	var purchases: int = session.purchase_count + session.ramen_purchases
+	for n: int in session.stage_buys.values():
+		purchases += n
 	_metric(metrics, "상품 구매 횟수", AMOUNTS.format_amount(purchases))
 	_metric(metrics, "획득 상품 종수", tr("%d종") % species)
 	var seconds := int(stats.play_seconds)
@@ -242,53 +248,88 @@ func _metric(parent: Control, title: String, value: String) -> Label:
 
 func _products() -> void:
 	var filters := _columns(body, 16)
-	var stages := ["전체 스테이지", "첫 골목"]
-	var categories := ["전체 분류", "음료"]
-	if session.parking_unlocked():
-		stages.append("주차장")
-		categories.append("컵라면")
+	var stages := ["전체 스테이지"]
+	var categories := ["전체 분류"]
+	for place: String in C.IDS:
+		if not session.ROUTE.unlocked(session, place):
+			break
+		stages.append(C.NAMES[C.IDS.find(place)])
+		for category in C.CATEGORIES.size():
+			if _has_category(place, category) and C.CATEGORIES[category] not in categories:
+				categories.append(C.CATEGORIES[category])
 	_filter(filters, "스테이지", stages, stage_filter, true)
 	_filter(filters, "분류", categories, category_filter, false)
 	for index in range(1, stages.size()):
-		if stage_filter in [0, index] and category_filter in [0, index]:
-			_product_group(index == 2)
+		var place: String = C.IDS[index - 1]
+		if stage_filter not in [0, index]:
+			continue
+		if category_filter == 0 or _has_category(place, category_filter - 1):
+			_product_group(place)
 
 
-func _product_group(ramen: bool) -> void:
+func _has_category(place: String, category: int) -> bool:
+	if place in ["alley", "parking"]:
+		return C.IDS.find(place) == category
+	for item: int in C.SHELVES[place]:
+		if C.category(item) == category:
+			return true
+	return false
+
+
+func _product_group(place: String) -> void:
+	var local := place in C.SHELVES
+	var ramen := place == "parking"
 	var machine := _columns(body, 16)
 	machine.custom_minimum_size.y = 32
 	var title := tr("컵라면") if ramen else tr("음료 자판기")
+	if local:
+		title = tr(C.NAMES[C.IDS.find(place)])
 	_label(machine, title).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label(machine, tr("구매 횟수"), &"MenuCaption")
 	var count: int = session.ramen_purchases if ramen else session.purchase_count
+	if local:
+		count = session.stage_buys.get(place, 0)
 	_label(machine, AMOUNTS.format_amount(count))
 	_label(machine, tr("지출 골드"), &"MenuCaption")
 	var spent: int = session.stats.spent_ramen
+	if local:
+		spent = session.stage_spent.get(place, 0)
+	elif not ramen and spent >= 0:
+		spent = session.stats.spent_products - spent
+		for amount: int in session.stage_spent.values():
+			spent -= amount
 	if spent < 0:
 		_label(machine, "—")
 	else:
-		if not ramen:
-			spent = session.stats.spent_products - spent
 		_exact_gold(_label(machine, AMOUNTS.format_gold(spent)), spent)
 	var grid := GridContainer.new()
-	grid.name = "RamenCatalog" if ramen else "Catalog"
+	grid.name = place if local else ("RamenCatalog" if ramen else "Catalog")
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 8)
 	body.add_child(grid)
-	var items: Array = session.RAMEN.DATA if ramen else session.DRINK_DATA
-	for i in items.size():
+	var items: Array = C.SHELVES.get(place, [])
+	if not local:
+		var size_of_catalog: int = session.RAMEN.DATA.size() if ramen else session.DRINK_DATA.size()
+		var start := C.RAMEN if ramen else C.DRINK
+		items = range(start, start + size_of_catalog)
+	for item: int in items:
+		if category_filter != 0 and C.category(item) != category_filter - 1:
+			continue
 		var row := _columns(grid, 8)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.custom_minimum_size.y = 48
+		_icon(row, C.texture(item), Vector2(32 if C.category(item) == 0 else 48, 48))
+		var name_label := _label(row, tr(C.item_name(item)))
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.clip_text = true
+		name_label.tooltip_text = name_label.text
+		var quantity: int = session.stage_items.get(place, {}).get(item, 0)
 		if ramen:
-			_icon(row, session.RAMEN.texture(i), Vector2(48, 48))
-			_label(row, tr(items[i][1])).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_label(row, AMOUNTS.format_amount(session.ramen_count(items[i][0])))
-		else:
-			_icon(row, load(items[i].asset), Vector2(32, 48))
-			_label(row, tr(items[i].name)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_label(row, AMOUNTS.format_amount(session.drink_count(i)))
+			quantity = session.ramen_count(session.RAMEN.DATA[item - C.RAMEN][0])
+		elif not local:
+			quantity = session.drink_count(item - C.DRINK)
+		_label(row, AMOUNTS.format_amount(quantity))
 
 
 func _filter(
@@ -309,11 +350,11 @@ func _filter(
 func _filter_products(index: int, stage: bool) -> void:
 	if stage:
 		stage_filter = index
-		if index != 0 and category_filter != index:
+		if index and category_filter and not _has_category(C.IDS[index - 1], category_filter - 1):
 			category_filter = 0
 	else:
 		category_filter = index
-		if index != 0 and stage_filter != index:
+		if index and stage_filter and not _has_category(C.IDS[stage_filter - 1], index - 1):
 			stage_filter = 0
 	_show_tab(1)
 	body.get_child(0).get_child(0 if stage else 1).grab_focus()

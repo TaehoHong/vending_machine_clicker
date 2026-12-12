@@ -60,6 +60,10 @@ func write(state: RefCounted) -> Error:
 		"fever_search_practiced",
 		"parking_acknowledged",
 		"stage",
+		"campaign",
+		"stage_items",
+		"stage_buys",
+		"stage_spent",
 		"ramen_counts",
 		"ramen_stamps",
 		"unlocked_ramen",
@@ -162,6 +166,7 @@ func load_into(state: RefCounted) -> void:
 		"progress", "parking_acknowledged", true
 	) == true
 	_load_parking(save, state)
+	_load_campaign(save, state)
 	var history: Variant = save.get_value("progress", "stats", false)
 	state.stats = state.INITIAL_STATS.duplicate()
 	state.stats.partial = not history is Dictionary
@@ -243,3 +248,54 @@ func _load_parking(save: ConfigFile, state: RefCounted) -> void:
 	state.parking_sale_remainder = mini(state.parking_sale_remainder, 4)
 	state.parking_after_miss = save.get_value("progress", "parking_after_miss", false) == true
 	state.parking_clicks = mini(state.parking_clicks, state.parking_clicks_required())
+
+
+func _load_campaign(save: ConfigFile, state: RefCounted) -> void:
+	state.campaign = state.ROUTE.DEFAULT.duplicate()
+	state.stage_items.clear()
+	state.stage_buys.clear()
+	state.stage_spent.clear()
+	if not state.station_unlocked():
+		return
+	var data: Variant = save.get_value("progress", "campaign", {})
+	var p: Dictionary = state.campaign
+	var limits := {
+		"topic": 1, "search_notes": state.ROUTE.NOTES[0], "sale_notes": state.ROUTE.NOTES[1],
+		"issues": 2, "taste": 3, "order": 1, "slices": 1, "tickets": 3, "left": 41,
+		"right": 41, "served": 2, "display": 15, "variants": 15,
+		"traded": 255, "ending": 1,
+	}
+	if data is Dictionary:
+		for key: String in p:
+			var value: Variant = data.get(key)
+			if value is int and value >= p[key] and value <= limits[key]:
+				p[key] = value
+	if p.order < 0 or p.tickets == 3:
+		p.order = -1
+		p.slices = 0
+	var inventory: Variant = save.get_value("progress", "stage_items", {})
+	for place: String in state.STAGES.SHELVES:
+		for key: String in ["stage_buys", "stage_spent"]:
+			var ledger: Variant = save.get_value("progress", key, {})
+			if ledger is Dictionary and ledger.get(place) is int:
+				state.get(key)[place] = maxi(0, ledger[place])
+		if inventory is Dictionary and inventory.get(place) is Dictionary:
+			var record := {}
+			for item: int in state.STAGES.SHELVES[place]:
+				var count: Variant = inventory[place].get(item)
+				if count is int and count > 0:
+					record[item] = count
+			state.stage_items[place] = record
+	for slot: String in ["left", "right"]:
+		if p[slot] not in state.STAGES.SHELVES.river or state.ROUTE.count(state, p[slot]) == 0:
+			p[slot] = -1
+	for i in 4:
+		var chosen: int = 6 + i * 2 + ((p.variants >> i) & 1)
+		if state.ROUTE.count(state, chosen) == 0:
+			p.display &= ~(1 << i)
+	p.variants &= p.display
+	if p.display != 15:
+		p.ending = 0
+	var place: Variant = save.get_value("progress", "stage", "alley")
+	if place is String and state.ROUTE.unlocked(state, place):
+		state.stage = place

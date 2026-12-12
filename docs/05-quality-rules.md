@@ -11,6 +11,9 @@ godot --headless --editor --path . --import
 godot --headless --editor --path . --quit
 
 godot --headless --path . --script res://tests/features/first_alley_test.gd
+godot --headless --path . --script res://tests/features/parking_test.gd
+godot --headless --path . --script res://tests/features/campaign_test.gd
+godot --headless --path . --script res://tests/features/campaign_playthrough_test.gd
 godot --headless --path . --script res://tests/features/statistics_test.gd
 godot --headless --path . --script res://tests/features/localization_test.gd
 godot --headless --path . --script res://tests/features/gameplay_test.gd
@@ -41,6 +44,10 @@ git diff --check
 종료 코드와 함께 `SCRIPT ERROR`·assertion·리소스 읽기 오류·완료 출력을 확인한다. Godot은 스크립트 오류가 있어도 0을 반환할 수 있으므로 종료 코드만으로 통과를 판단하지 않는다. 각 테스트를 독립 프로세스로 실행하고 타임아웃도 실패로 처리한다.
 
 ## 첫 골목 플레이 검증
+
+`campaign_test`는 골드 라면 이전 잠금과 이후 여섯 장소의 입력·중간 저장·엔딩·왕복을 검사한다. 창 모드에서는 `--headless` 대신 `--resolution 1280x720` 또는 `--resolution 1600x900`을 사용한다. 결과 화면은 `.godot/campaign-verification/`에 저장한다.
+
+`campaign_playthrough_test`는 시드 2403, 수색 0.4초 간격으로 초기 재화 지급 없이 수동 경로와 자동 자판기 경로를 각각 진행한다. 출력은 누적 게임 초와 구매 수다. 의사결정·화면 이동·구매 연출 시간은 제외하므로 사람의 첫 완주 중앙값과 구분한다. 로그의 SCRIPT ERROR도 실패로 처리한다.
 
 게임 씬의 마우스 입력으로 새 게임 → 첫 동전 → 잔액 100 → 유료 구매 → 빈캔 5개 → 이온음료 해금 → 보상 수령을 검증한다. `first_alley_test`는 진행 도중 종료해도 첫 완료 안내와 지급이 구분되는지 확인한다. 저장에 이미 황금 음료 기록이 있는 이전 버전과 다음 구매 후보가 비는 경우는 `progress_store_test`가 보호한다. 심각한 진행 막힘의 실제 조건은 [복구 기록](troubleshooting/2026-11-27-empty-draw-pool.md)을 따른다.
 

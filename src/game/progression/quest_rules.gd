@@ -48,6 +48,8 @@ static func ids(state: RefCounted) -> Array[String]:
 		if rescue_stamps(state) > 0:
 			result.append("rescue_stamp")
 		return result
+	if state.stage != "alley":
+		return result
 	if rescue_cans(state) > 0:
 		result.append("rescue_can")
 	result.append_array(state.QUEST_IDS if state.legacy_quests else TUTORIAL)
@@ -70,6 +72,8 @@ static func status(state: RefCounted, id: String) -> Dictionary:
 		progress = int(reward > 0)
 		title = "도장 %d개 받기"
 		resource = "stamp"
+	elif state.stage != "alley":
+		return {}
 	elif id == "coin" or id == "can":
 		if not state.legacy_quests:
 			return {}
@@ -151,7 +155,7 @@ static func _grant_gold(state: RefCounted, amount: int) -> void:
 
 
 static func practice_hint(state: RefCounted, context: String) -> String:
-	if state.stage == "parking":
+	if state.stage != "alley":
 		return ""
 	if state.legacy_quests:
 		if not (state.quest_reward_claimed and state.can_quest_reward_claimed):

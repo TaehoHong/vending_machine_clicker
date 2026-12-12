@@ -1,0 +1,223 @@
+extends SceneTree
+
+const SESSION = preload("res://src/game/game_session.gd")
+const FIXTURE = preload("res://tests/support/game_fixture.gd")
+
+
+func _initialize() -> void:
+	call_deferred("run_checks")
+	create_timer(30).timeout.connect(func() -> void: quit(1))
+
+
+func run_checks() -> void:
+	var state := SESSION.new()
+	state.extra_counts[7] = 1
+	state.acknowledge_parking()
+	assert(not state.change_stage("station"))
+	state.ramen_counts["gold_ramen"] = 1
+	if not state.change_stage("station"):
+		push_error("Gold Ramen must open the station")
+		quit(1)
+		return
+	assert(not state.change_stage("bath"))
+	var store := FIXTURE.STORE.new("res://.godot/route_%d.cfg" % Time.get_ticks_usec())
+	assert(state.buy_local(0) == -1)
+	state.money = 100000
+	assert(state.stage_action("topic", 1))
+	assert(state.buy_local(1) == -1 and state.money == 100000)
+	state.facilities.alley.gold = 3000
+	assert(state.collect_facility_gold() == 3000)
+	assert(state.buy_local(1) == 1 and state.buy_local(1) == -1)
+	assert(not state.change_stage("bath"))
+	assert(state.stage_action("topic", 0))
+	state.campaign.search_notes = state.ROUTE.NOTES[0] - 1
+	while state.search() <= 0:
+		pass
+	assert(store.write(state) == OK)
+	state = SESSION.new()
+	store.load_into(state)
+	assert(state.stage == "station" and state.campaign.issues == 1)
+	assert(state.buy_local(0) == 0 and state.change_stage("bath"))
+	var gold := state.money
+	assert(not state.stage_action("recommend", 20))
+	assert(state.buy_local(20) == 20 and state.money < gold)
+	state.extra_counts[6] = 1
+	assert(state.stage_action("recommend", 20))
+	assert(not state.stage_action("recommend", 20))
+	assert(state.stage_action("recommend", 26))
+	assert(state.buy_local(24) == 24 and state.stage_action("recommend", 24))
+	assert(state.change_stage("market"))
+	assert(state.buy_local(4) == -1)
+	assert(state.stage_action("order", 0))
+	assert(state.buy_local(2) == 2)
+	assert(not state.stage_action("order", 1))
+	assert(store.write(state) == OK)
+	state = SESSION.new()
+	store.load_into(state)
+	assert(state.campaign.slices == 1 and state.buy_local(3) == 3)
+	assert(state.stage_action("order", 1))
+	assert(state.buy_local(3) == 3 and state.buy_local(4) == 4)
+	assert(state.stage_action("order", 1))
+	assert(state.buy_local(4) == 4 and state.buy_local(5) == 5)
+	assert(state.change_stage("river"))
+	assert(state.stage_action("left", 2) and not state.stage_action("serve", 0))
+	assert(state.buy_local(40) == 40 and state.stage_action("right", 40))
+	assert(state.stage_action("serve", 0) and not state.stage_action("serve", 0))
+	assert(state.stage_action("serve", 1) and state.change_stage("toys"))
+	state.money = 100000
+	var first := state.buy_local(6)
+	assert(state.stage_action("place", first) and not state.stage_action("place", first))
+	state.stage_items.toys[first] = 3
+	assert(state.stage_action("exchange", first ^ 1))
+	assert(state.ROUTE.count(state, first) == 1 and state.stage_items.toys[first] == 3)
+	assert(not state.stage_action("exchange", first ^ 1))
+	assert(state.stage_action("place", state.buy_local(8)))
+	assert(state.change_stage("festival") and state.campaign.display == 3)
+	assert((state.campaign.variants & 1) == first % 2)
+	assert(not state.stage_action("finish", 14))
+	assert(state.stage_action("place", state.buy_local(10)))
+	assert(state.stage_action("place", state.buy_local(12)))
+	assert(state.ROUTE.count(state, 14) == 1)
+	assert(store.write(state) == OK)
+	state = SESSION.new()
+	store.load_into(state)
+	assert(state.ROUTE.count(state, first) == 1)
+	assert(not state.stage_action("finish", 10))
+	assert(state.stage == "festival" and state.stage_action("finish", 14))
+	assert(not state.stage_action("finish", 14))
+	assert(state.change_stage("alley") and state.change_stage("festival"))
+	assert(state.buy_local(10) >= 10 and state.ROUTE.count(state, 14) == 1)
+	DirAccess.remove_absolute(store.path)
+	if not await play_ui():
+		quit(1)
+		return
+	print("Campaign checks passed.")
+	quit()
+
+
+func play_ui() -> bool:
+	var state := SESSION.new()
+	state.extra_counts[7] = 1
+	state.acknowledge_parking()
+	state.ramen_counts = {"gold_ramen": 1, "egg_chicken": 1}
+	state.money = 180000
+	assert(state.change_stage("parking"))
+	var game := FIXTURE.create_game(root, state)
+	var view := game.local_view
+	game.get_node("VendingInsert").stream = null
+	game.get_node("VendingDraw").stream = null
+	await click(game.next_button)
+	assert(state.stage == "station")
+	assert(not game.stage_button.get_global_rect().intersects(game.earn_button.get_global_rect()))
+	for locale: String in ["en", "ja", "zh_CN", "zh_TW", "ko"]:
+		TranslationServer.set_locale(locale)
+		await process_frame
+		assert(view._controls.get_child(0).text == tr("역 앞 가판대"))
+		assert(view._controls.size.x <= view.board.size.x)
+	await capture("station")
+	view.shelf[1].grab_focus()
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_ENTER
+		key.pressed = down
+		root.push_input(key, true)
+		await process_frame
+	assert(state.campaign.topic == 1 and not state.stage_buys.has("station"))
+	await click(view.shelf[0])
+	for i in 2:
+		state.campaign.search_notes = state.ROUTE.NOTES[0]
+		game._refresh_ui()
+		await click(game.shop_button)
+	assert(state.campaign.issues == 2 and game.stage_button.disabled)
+	await travel(game, "bath")
+	await capture("bath")
+	for index: int in [0, 2, 4]:
+		await click(view.shelf[index])
+		await click(view._controls.get_node("Buy"))
+		await click(view._controls.get_node("recommend%d" % view.selected))
+	assert(state.campaign.taste == 3)
+	await travel(game, "market")
+	await capture("market")
+	for i in 3:
+		await click(view._controls.find_child("order1", true, false))
+		await click(game.shop_button)
+		await click(game.shop_button)
+	assert(state.campaign.tickets == 3)
+	await travel(game, "river")
+	await click(view._controls.find_child("left40", true, false))
+	await click(view.shelf[3])
+	await click(view._controls.find_child("right3", true, false))
+	await capture("river")
+	await click(view._controls.get_node("serve0"))
+	await click(view._controls.get_node("serve1"))
+	assert(state.campaign.served == 2)
+	root.get_node("Preferences").values.reduce_motion = true
+	for place: String in ["toys", "festival"]:
+		await travel(game, place)
+		await capture(place)
+		for index: int in [0, 2]:
+			await click(view.shelf[index])
+			await process_frame
+			var buy: Button = view._controls.get_node("Buy")
+			var price_area := buy.get_global_rect()
+			await click(buy)
+			await process_frame
+			assert(view._controls.get_node("Buy").get_global_rect() == price_area)
+			assert(state.stage_buys.get(place, 0) == 1 + (index >> 1))
+			await click(view._controls.find_child("place*", true, false))
+	await click(view._controls.get_node("finish14"))
+	assert(state.campaign.ending == 1 and game.result_overlay.visible)
+	assert(game.get_node("ResultOverlay/Card/Margin/Contents/Heading").text == "8 / 8")
+	await capture("ending")
+	await click(game.close_button)
+	await click(game.get_node("Navigation/AbilityButton"))
+	assert(game.info_overlay.visible)
+	await capture("collection")
+	game._on_escape_requested()
+	assert(not game.info_overlay.visible)
+	for i in range(7, 0, -1):
+		for effect: Dictionary in game._purchase_effects.values():
+			effect.animation.custom_step(3.0)
+		await click(game.stage_button)
+		assert(state.stage == state.STAGES.IDS[i - 1])
+	game.free()
+	await process_frame
+	return true
+
+
+func travel(game: Control, place: String) -> void:
+	for effect: Dictionary in game._purchase_effects.values():
+		effect.animation.custom_step(3.0)
+	await process_frame
+	assert(game.next_button.visible and not game.next_button.disabled)
+	await click(game.next_button)
+	assert(game.session.stage == place)
+
+
+func click(button: Button) -> void:
+	await process_frame
+	assert(button and button.is_visible_in_tree() and not button.disabled)
+	await tap(button.get_global_rect().get_center())
+
+
+func capture(file: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	await create_timer(0.85).timeout
+	await RenderingServer.frame_post_draw
+	var folder := "res://.godot/campaign-verification"
+	DirAccess.make_dir_recursive_absolute(folder)
+	root.get_texture().get_image().save_png(folder.path_join("%s.png" % file))
+
+
+func tap(point: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	root.push_input(motion, true)
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.position = point
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		root.push_input(event, true)
+	await process_frame

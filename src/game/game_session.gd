@@ -66,7 +66,7 @@ func parking_unlocked() -> bool:
 
 
 func change_stage(destination: String) -> bool:
-	if destination == stage or destination not in ["alley", "parking"]:
+	if destination == stage or not ROUTE.unlocked(self, destination):
 		return false
 	if not parking_unlocked() or inserting_coin:
 		return false
@@ -75,6 +75,14 @@ func change_stage(destination: String) -> bool:
 	stage = destination
 	spicy_remaining = 0.0
 	return true
+
+
+func stage_action(action: String, item: int) -> bool:
+	return ROUTE.act(self, action, item)
+
+
+func buy_local(item: int) -> int:
+	return ROUTE.purchase(self, item)
 
 
 func station_unlocked() -> bool:
@@ -266,6 +274,7 @@ func search() -> int:
 	if search_fever_remaining > 0:
 		fever_search_practiced = true
 	var earned := _discover_coin(1)
+	ROUTE.record_income(self, earned, 0)
 	if earned > 0:
 		stats.gold_search += earned
 		stats.search_wins += 1
@@ -433,7 +442,9 @@ func upgrade_facility(key: String) -> bool:
 
 
 func collect_facility_gold(amount: int = -1) -> int:
-	return FACILITIES.collect_gold(self, amount)
+	var deposit: int = FACILITIES.collect_gold(self, amount)
+	ROUTE.record_income(self, deposit, 1)
+	return deposit
 
 
 func collect_facility_item(id: int) -> int:

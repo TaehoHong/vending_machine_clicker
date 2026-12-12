@@ -10,6 +10,8 @@ const DESIGN = preload("res://src/shared/ui/design_view.gd")
 const COIN_INSERT_FX = preload("res://src/features/play/effects/coin_insert_fx.gd")
 const DRINK_DISPENSE_FX = preload("res://src/features/play/effects/drink_dispense_fx.gd")
 const PARKING_VIEW = preload("res://src/features/play/parking_view.gd")
+const STAGE_VIEW = preload("res://src/features/play/stage_view.gd")
+const STAGES = preload("res://src/data/stage_catalog.gd")
 const PURCHASE_COMPLETION: float = 2.34
 const FEVER_COIN_SCALE: float = 2.5
 const BACKPACK_CLOSED = preload("res://src/shared/ui/icons/backpack_closed.png")
@@ -49,6 +51,9 @@ var punch_coin_phase: float = 0.0
 var parking_view: PARKING_VIEW
 var parking_catalog: Control
 var stage_button: Button
+var next_button: Button
+var local_view: STAGE_VIEW
+var collection := Control.new()
 var alley_background: Texture2D
 
 @onready var world_background: TextureRect = $Design/Shape2/Shape3/Shape4
@@ -579,13 +584,21 @@ func _position_coin_slot() -> void:
 	shop_button.size = Vector2(64, 63) * factor
 	if is_instance_valid(parking_view):
 		DESIGN.fit(parking_catalog, size)
+		DESIGN.fit(collection, size)
+		DESIGN.fit(local_view, size)
 		parking_view.position = origin
 		parking_view.scale = Vector2.ONE * factor
-		stage_button.position = origin + Vector2(506, 584) * factor
+		var back_x := 466 if session.stage == "alley" else 214
+		stage_button.position = origin + Vector2(back_x, 576) * factor
+		next_button.position = origin + Vector2(754, 576) * factor
+		next_button.scale = Vector2.ONE * factor
 		stage_button.scale = Vector2.ONE * factor
 		if session.stage == "parking":
 			shop_button.position = origin + PARKING_VIEW.PURCHASE_RECT.position * factor
 			shop_button.size = PARKING_VIEW.PURCHASE_RECT.size * factor
+		elif local_view.visible:
+			shop_button.position = origin + STAGE_VIEW.SLOT.position * factor
+			shop_button.size = STAGE_VIEW.SLOT.size * factor
 	# 투명 여백을 제외한 자판기 높이의 하단 2%부터 수색할 수 있다.
 	earn_button.position = origin + Vector2(458.5, 458.54) * factor
 	earn_button.size = Vector2(276.48, 82.54) * factor
@@ -597,10 +610,11 @@ func _position_coin_slot() -> void:
 	punch_fever_fx.size = size
 	ability_toast.position = origin + Vector2(319, 100) * factor
 	ability_toast.scale = Vector2.ONE * factor
-	if session.stage == "parking":
-		earn_button.position.y += 38 * factor
-		search_glow.position.y += 38 * factor
-		search_hint.position.y += 38 * factor
+	if session.stage != "alley":
+		var offset := 38 if session.stage == "parking" else 65
+		earn_button.position.y += offset * factor
+		search_glow.position.y += offset * factor
+		search_hint.position.y += offset * factor
 		ability_toast.position.y -= 22 * factor
 	$Navigation.position = Vector2.ZERO
 	$Navigation.scale = Vector2.ONE
@@ -626,8 +640,8 @@ func _update_purchase_machine() -> void:
 		coin.queue_redraw()
 	var machine: Control = $VendingMachine
 	var relative_scale := Vector2(pose.x, pose.y)
-	if session.stage == "parking":
-		var cabinet := parking_view.cabinet
+	if session.stage != "alley":
+		var cabinet := parking_view.cabinet if session.stage == "parking" else local_view.cabinet
 		cabinet.pivot_offset = cabinet.size * Vector2(0.5, 1.0)
 		cabinet.scale = relative_scale
 		cabinet.rotation = pose.z
@@ -721,6 +735,9 @@ func _on_shop_button_pressed() -> void:
 		or info_overlay.visible or is_instance_valid(facilities_screen)
 	):
 		return
+	if local_view.visible:
+		_buy_local()
+		return
 	if session.stage == "parking":
 		_buy_parking_ramen()
 		return
@@ -783,13 +800,21 @@ func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -
 	coin.position = design.position
 	coin.scale = design.scale
 	coin.reduced = reduced
-	if session.stage == "parking":
+	if local_view.visible:
+		local_view.configure_draw(coin, drink_index)
+		texture = STAGES.texture(drink_index)
+		drink.outlet = STAGE_VIEW.OUTLET
+		drink.is_cup = true
+		stage_button.disabled = true
+		next_button.disabled = true
+	elif session.stage == "parking":
 		parking_view.configure_draw(coin, drink_index)
 		texture = session.RAMEN.texture(drink_index)
 		drink.outlet = PARKING_VIEW.MACHINE_RECT.position + Vector2(112, 272)
 		drink.is_cup = true
 		drink.is_gold = session.RAMEN.DATA[drink_index][0] == session.RAMEN.GOLD
 		stage_button.disabled = true
+		next_button.disabled = true
 	else:
 		var data: Dictionary = DRINK_DATA[drink_index]
 		texture = load(data.asset)
@@ -935,6 +960,9 @@ func _refresh_ui() -> void:
 		session.purchasable_ramen().is_empty() if in_parking
 		else session.purchasable_drinks().is_empty()
 	)
+	if local_view.visible:
+		empty = session.ROUTE.price(session, local_view.purchase_item()) == 0
+		local_view.refresh()
 	price_label.visible = not empty
 	price_label.text = AMOUNTS.format_gold(price)
 	DESIGN.fit_text(price_label, 56)
@@ -971,6 +999,8 @@ func _refresh_ui() -> void:
 			or session.search_fever_remaining > 0
 			or session.punch_fever_remaining > 0 or session.punch_purchase_delay > 0
 		)
+		next_button.disabled = stage_button.disabled
+		_refresh_travel()
 		if in_parking:
 			parking_view.refresh("" if empty else AMOUNTS.format_gold(session.ramen_price()))
 
@@ -1001,7 +1031,13 @@ func _refresh_quests() -> void:
 
 
 func _on_ability_button_pressed() -> void:
-	if session.stage == "parking":
+	if local_view.visible:
+		if get_tree().paused or is_instance_valid(facilities_screen) or result_overlay.visible:
+			return
+		info_overlay.show()
+		local_view.show_collection(collection, _on_info_close_pressed)
+		_refresh_ui()
+	elif session.stage == "parking":
 		_open_parking_catalog()
 	else:
 		_on_skill_button_pressed()
@@ -1167,13 +1203,20 @@ func _on_pause_quit_requested() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_ui()
+		if local_view.visible:
+			local_view.rebuild()
 		if info_overlay.visible:
-			if session.stage == "parking":
+			if local_view.visible:
+				local_view.show_collection(collection, _on_info_close_pressed)
+			elif session.stage == "parking":
 				parking_view.refresh_catalog()
 			else:
 				_refresh_skill_tree()
 		if result_overlay.visible:
-			_update_result(7)
+			if local_view.visible:
+				_show_ending()
+			else:
+				_update_result(7)
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		_save_progress()
 
@@ -1309,13 +1352,26 @@ func _setup_parking() -> void:
 	move_child(parking_view, $VendingMachine.get_index())
 	parking_catalog = parking_view.create_catalog(_on_info_close_pressed)
 	info_overlay.add_child(parking_catalog)
-	stage_button = _parking_button(_change_stage)
+	local_view = STAGE_VIEW.new()
+	local_view.size = Vector2(1152, 648)
+	local_view.setup(session, shop_button)
+	local_view.action_requested.connect(_local_action)
+	local_view.purchase_requested.connect(_on_shop_button_pressed)
+	add_child(local_view)
+	move_child(local_view, $VendingMachine.get_index())
+	collection.size = Vector2(1152, 648)
+	info_overlay.add_child(collection)
+	stage_button = _parking_button(_change_stage.bind(-1))
+	next_button = _parking_button(_change_stage.bind(1))
+	next_button.theme_type_variation = &"PrimaryButton"
 	_refresh_stage_art()
 
 
 func _parking_button(action: Callable) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(140, 48)
+	button.custom_minimum_size = Vector2(224, 64)
+	button.add_theme_font_size_override("font_size", 20)
+	button.clip_text = true
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	button.pressed.connect(action)
 	add_child(button)
@@ -1325,27 +1381,106 @@ func _parking_button(action: Callable) -> Button:
 
 func _refresh_stage_art() -> void:
 	var in_parking := session.stage == "parking"
+	local_view.visible = session.stage in STAGES.SHELVES
+	collection.visible = local_view.visible
 	world_background.texture = PARKING_VIEW.BACKGROUND if in_parking else alley_background
-	$VendingMachine.visible = not in_parking
-	$QuestHud.visible = not in_parking
+	if local_view.visible:
+		world_background.texture = local_view.enter()
+	$VendingMachine.visible = session.stage == "alley"
 	var backpack: Button = $Navigation/AbilityButton
 	backpack.tooltip_text = tr("컵라면") if in_parking else tr("가방")
+	if local_view.visible:
+		backpack.tooltip_text = tr("도감")
 	backpack.accessibility_name = backpack.tooltip_text
-	$InfoOverlay/Card.visible = not in_parking
+	$InfoOverlay/Card.visible = session.stage == "alley"
 	parking_view.visible = in_parking
 	parking_catalog.visible = in_parking
-	stage_button.text = tr("첫 골목으로") if in_parking else tr("주차장으로")
+	_refresh_travel()
 	_position_coin_slot()
 
 
-func _change_stage() -> void:
+func _refresh_travel() -> void:
+	var index := STAGES.IDS.find(session.stage)
+	var destination := 1 if index == 0 else index - 1
+	stage_button.text = tr(STAGES.NAMES[destination])
+	if index <= 1:
+		stage_button.text = tr("첫 골목으로") if index else tr("주차장으로")
+	var following := index + 1
+	var show_next: bool = index > 0 and following < STAGES.IDS.size() and (
+		session.ROUTE.unlocked(session, STAGES.IDS[following])
+	)
+	if show_next:
+		next_button.text = tr(STAGES.NAMES[following]) + "  >"
+	if next_button.visible != show_next:
+		next_button.visible = show_next
+		_position_coin_slot()
+
+
+func _change_stage(direction: int = -1) -> void:
 	if get_tree().paused or stage_button.disabled:
 		return
-	var target := "alley" if session.stage == "parking" else "parking"
-	if session.change_stage(target):
+	var index := STAGES.IDS.find(session.stage)
+	var destination := 1 if index == 0 else index + direction
+	if destination < 0 or destination >= STAGES.IDS.size():
+		return
+	if session.change_stage(STAGES.IDS[destination]):
 		_refresh_stage_art()
 		facility_world.refresh()
 		_finish_action("")
+
+
+func _local_action(action: String, item: int) -> void:
+	if (get_tree().paused or info_overlay.visible or result_overlay.visible
+			or is_instance_valid(facilities_screen) or not local_view.visible):
+		return
+	if action == "select":
+		local_view.selected = item
+		local_view.rebuild()
+		_refresh_ui()
+		return
+	var before := session.money
+	if not session.stage_action(action, item):
+		return
+	if action == "serve":
+		_show_coin_reward(session.money - before, local_view.get_transform() * STAGE_VIEW.OUTLET)
+	if action == "order":
+		local_view.selected = session.ROUTE.order(session)[0]
+	if action == "place" and session.campaign.display == 15:
+		local_view.selected = STAGES.SOUVENIR
+	if action == "finish":
+		_show_ending()
+	$VendingInsert.play()
+	local_view.rebuild()
+	_finish_action("")
+
+
+func _buy_local() -> void:
+	var price := session.ROUTE.price(session, local_view.purchase_item())
+	if price > session.money:
+		ability_toast.call("present_shortage", price, price - session.money)
+		return
+	var item := session.buy_local(local_view.purchase_item())
+	if item < 0:
+		return
+	if session.stage in ["toys", "festival"]:
+		local_view.selected = item
+	if session.stage == "market" and session.campaign.order >= 0:
+		local_view.selected = session.ROUTE.order(session)[session.campaign.slices]
+	local_view.rebuild()
+	_finish_action("")
+	_start_purchase_effect(session.stage_buys[session.stage], item, "")
+
+
+func _show_ending() -> void:
+	$ResultOverlay/Card/Margin/Contents/Heading.text = "8 / 8"
+	result_title.text = tr("축제의 밤")
+	result_art.texture = STAGES.texture(STAGES.SOUVENIR)
+	$ResultOverlay/Card/Margin/Contents/Halo.modulate = get_theme_color("accent_color", "Label")
+	var minutes := int(session.stats.play_seconds / 60.0)
+	result_effect.text = "[center]%s[/center]" % (tr("%d시간 %d분") % [minutes / 60, minutes % 60])
+	close_button.text = tr("계속하기")
+	result_overlay.show()
+	close_button.grab_focus()
 
 
 func _open_parking_catalog() -> void:

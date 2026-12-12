@@ -13,7 +13,7 @@ clicker/
 │   │   ├── game_session.gd         # 실제 진행 변경의 단일 진입점
 │   │   ├── progress_state.gd       # 진행·게임 타이머 상태
 │   │   ├── economy/economy_rules.gd
-│   │   ├── progression/drink_rules.gd, quest_rules.gd
+│   │   ├── progression/drink_rules.gd, quest_rules.gd, stage_rules.gd
 │   │   ├── search/search_rules.gd
 │   │   └── automation/facility_rules.gd # 시설 차감·생산·수집 규칙
 │   ├── features/
@@ -32,7 +32,7 @@ clicker/
 │   │   ├── ui/design_view.gd       # 원본 메타데이터로 네이티브 UI 연결
 │   │   ├── ui/cursor_theme.gd      # 엔진 전역 커서
 │   │   └── formatting/amount_format.gd
-│   ├── data/                      # 음료·컵라면 카탈로그
+│   ├── data/                      # 음료·컵라면·장소별 상품 카탈로그
 │   └── integrations/
 │       ├── saves/progress_store.gd
 │       └── settings/preferences_store.gd # 기기별 설정 파일·오디오/창/로케일
@@ -40,6 +40,7 @@ clicker/
 │   ├── penpot/                    # 실제 화면이 참조하는 원본 그래픽·손님 파츠
 │   ├── drinks/
 │   ├── parking/                   # 주차장 배경·라면 자판기·상품 시트
+│   ├── stages/                    # 가판대부터 축제장까지 배경·자판기·상품 시트
 │   ├── i18n/                     # 한국어 원문 키와 4개 언어의 PO 번역
 │   └── fonts/                     # 글꼴·라이선스·출처
 ├── tests/

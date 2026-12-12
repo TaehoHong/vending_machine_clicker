@@ -8,7 +8,7 @@
 | --- | --- | --- | --- | --- |
 | 수색·피버 / 플레이어 | 반복 클릭과 즉시 보상 | src/game/game_session.gd, src/features/play/effects/search_*.gd, src/features/play/effects/punch_fever.gd | 경제 계산·일시정지·표현 | 일부 구현; 상세 수치·원문 차이는 기능 기획 |
 | 음료 구매·성장·해금 / 플레이어 | 구매를 통한 성장 | src/game/game_session.gd, src/data/drink_catalog.gd, src/features/drinks/drink_screen.gd | 골드·빈캔·저장·표현 | 구현 존재, Notion 전체 규칙과 동등하다고 보장하지 않음 |
-| 자판기·지역 확장 / 플레이어 | 다음 수집 목표로 진행 | game_session.parking_unlocked, features/play/ | 재화·진행·지역 기획 | 황금 음료로 첫 골목 완료와 주차장 해금 확인. 실제 맵 이동은 후속 확장 |
+| 자판기·지역 확장 / 플레이어 | 다음 수집 목표로 진행 | game_session.change_stage, progression/stage_rules.gd, features/play/ | 재화·진행·지역 기획 | 여덟 장소 왕복·첫 엔딩·이후 수집 구현. 초회 완주 시간은 플레이테스트로 검증 |
 | 자동 자판기·수집 자동화 / 플레이어 | 반복 성장의 확장 | src/game/automation/, src/features/facilities/ | 생산·드롭·진행 | 첫 골목의 자동 자판기·쓰레기통과 강화 제공. 오프라인 생산은 미확정 |
 | 저장·복원 / 플레이어 | 진행 보존과 PC 간 이어하기 | src/app/main.gd, src/game/game_session.gd; Steam 연동은 후속 | 진행 데이터·기존 저장 호환 | 로컬 구현; Steamworks 설정·복구는 기능 기획 |
 | 다국어·접근성 / 플레이어 | 지원 언어와 기기에서 플레이 | assets/i18n/, assets/fonts/, src/features/, preferences_store | 글꼴·레이아웃·공유 테마 | 5개 언어, 모션 감소, 키보드 탐색 제공 |

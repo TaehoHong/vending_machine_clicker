@@ -1,5 +1,6 @@
 extends SceneTree
 
+const STAGES = preload("res://src/data/stage_catalog.gd")
 const MENU = preload("res://src/features/main_menu/main_menu.tscn")
 const DRINKS = preload("res://src/features/drinks/drink_screen.tscn")
 const DATA = preload("res://src/data/drink_catalog.gd").DATA
@@ -48,6 +49,8 @@ func run_checks() -> void:
 		assert(drinks.detail_status.text == drinks.tr("빈캔이 %d개 부족합니다") % 3)
 		if locale != "ko":
 			assert(not drinks.detail_status.text.contains("빈캔"))
+			for key: String in STAGES.NAMES + STAGES.ITEMS + STAGES.TASTES + STAGES.THEMES:
+				assert(drinks.tr(key) != key, "%s: %s" % [locale, key])
 			for data: Dictionary in DATA:
 				for field: String in ["name", "description"]:
 					assert(drinks.tr(data[field]) != data[field], "%s: %s" % [locale, data[field]])

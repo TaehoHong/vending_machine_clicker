@@ -854,3 +854,150 @@ msgstr "前往第一條巷弄"
 
 msgid "주차장으로"
 msgstr "前往停車場"
+
+msgid "역 앞 가판대"
+msgstr "車站前的小賣部"
+
+msgid "동네 목욕탕"
+msgstr "街坊澡堂"
+
+msgid "야시장"
+msgstr "夜市"
+
+msgid "강변 휴게소"
+msgstr "河畔休息站"
+
+msgid "완구점"
+msgstr "玩具店"
+
+msgid "축제장"
+msgstr "慶典會場"
+
+msgid "잡지"
+msgstr "雜誌"
+
+msgid "피자"
+msgstr "披薩"
+
+msgid "피규어"
+msgstr "公仔"
+
+msgid "동전 명소"
+msgstr "撿幣寶地"
+
+msgid "자판기 상권"
+msgstr "販賣機商圈"
+
+msgid "달지 않은 음료"
+msgstr "不甜的飲料"
+
+msgid "시원한 탄산"
+msgstr "冰涼汽水"
+
+msgid "과일 음료"
+msgstr "水果飲料"
+
+msgid "마르게리타"
+msgstr "瑪格麗特"
+
+msgid "페퍼로니"
+msgstr "義式辣香腸"
+
+msgid "콘치즈"
+msgstr "玉米起司"
+
+msgid "바질"
+msgstr "羅勒"
+
+msgid "등산객"
+msgstr "登山客"
+
+msgid "자전거 손님"
+msgstr "單車客"
+
+msgid "음료병"
+msgstr "飲料瓶"
+
+msgid "라면 그릇"
+msgstr "拉麵碗"
+
+msgid "피자 조각"
+msgstr "披薩切片"
+
+msgid "축제 기념 피규어"
+msgstr "慶典紀念公仔"
+
+msgid "발행"
+msgstr "發行"
+
+msgid "추천"
+msgstr "推薦"
+
+msgid "영업 시작"
+msgstr "開始營業"
+
+msgid "진열"
+msgstr "上架"
+
+msgid "주문표"
+msgstr "訂單"
+
+msgid "계속하기"
+msgstr "繼續"
+
+msgid "목표 달성"
+msgstr "達成目標"
+
+msgid "진열장"
+msgstr "展示櫃"
+
+msgid "잡지 발행"
+msgstr "發行雜誌"
+
+msgid "음료 추천"
+msgstr "推薦飲料"
+
+msgid "주문 완성"
+msgstr "完成訂單"
+
+msgid "첫 매출"
+msgstr "首筆收入"
+
+msgid "수색 골드"
+msgstr "搜尋金幣"
+
+msgid "시설 매출"
+msgstr "設施營收"
+
+msgid "구매"
+msgstr "購買"
+
+msgid "왼쪽"
+msgstr "左"
+
+msgid "오른쪽"
+msgstr "右"
+
+msgid "축제의 밤"
+msgstr "慶典之夜"
+
+msgid "가운데 놓기"
+msgstr "放在中央"
+
+msgid "중복 2개 교환"
+msgstr "用2個重複品兌換"
+
+msgid "뽑기"
+msgstr "抽取"
+
+msgid "주문 %d"
+msgstr "訂單%d"
+
+msgid "도감"
+msgstr "圖鑑"
+
+msgid "피규어 진열"
+msgstr "展示公仔"
+
+msgid "중복 %d/2"
+msgstr "重複品%d/2"

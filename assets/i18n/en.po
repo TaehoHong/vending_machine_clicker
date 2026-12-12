@@ -854,3 +854,150 @@ msgstr "To first alley"
 
 msgid "주차장으로"
 msgstr "To parking lot"
+
+msgid "역 앞 가판대"
+msgstr "Station Kiosk"
+
+msgid "동네 목욕탕"
+msgstr "Bathhouse"
+
+msgid "야시장"
+msgstr "Night Market"
+
+msgid "강변 휴게소"
+msgstr "Riverside Stop"
+
+msgid "완구점"
+msgstr "Toy Shop"
+
+msgid "축제장"
+msgstr "Festival"
+
+msgid "잡지"
+msgstr "Magazine"
+
+msgid "피자"
+msgstr "Pizza"
+
+msgid "피규어"
+msgstr "Figurine"
+
+msgid "동전 명소"
+msgstr "Coin Hotspots"
+
+msgid "자판기 상권"
+msgstr "Vending District"
+
+msgid "달지 않은 음료"
+msgstr "Unsweetened"
+
+msgid "시원한 탄산"
+msgstr "Cold & Fizzy"
+
+msgid "과일 음료"
+msgstr "Fruit Drink"
+
+msgid "마르게리타"
+msgstr "Margherita"
+
+msgid "페퍼로니"
+msgstr "Pepperoni"
+
+msgid "콘치즈"
+msgstr "Cheesy Corn"
+
+msgid "바질"
+msgstr "Basil"
+
+msgid "등산객"
+msgstr "Hikers"
+
+msgid "자전거 손님"
+msgstr "Cyclists"
+
+msgid "음료병"
+msgstr "Drink Bottle"
+
+msgid "라면 그릇"
+msgstr "Ramen Bowl"
+
+msgid "피자 조각"
+msgstr "Pizza Slice"
+
+msgid "축제 기념 피규어"
+msgstr "Festival Figurine"
+
+msgid "발행"
+msgstr "Publish"
+
+msgid "추천"
+msgstr "Recommend"
+
+msgid "영업 시작"
+msgstr "Open Shop"
+
+msgid "진열"
+msgstr "Display"
+
+msgid "주문표"
+msgstr "Order Ticket"
+
+msgid "계속하기"
+msgstr "Continue"
+
+msgid "목표 달성"
+msgstr "Goal reached"
+
+msgid "진열장"
+msgstr "Showcase"
+
+msgid "잡지 발행"
+msgstr "Publish Issues"
+
+msgid "음료 추천"
+msgstr "Suggest Drinks"
+
+msgid "주문 완성"
+msgstr "Fill Orders"
+
+msgid "첫 매출"
+msgstr "First Sale"
+
+msgid "수색 골드"
+msgstr "Search Gold"
+
+msgid "시설 매출"
+msgstr "Facility Sales"
+
+msgid "구매"
+msgstr "Buy"
+
+msgid "왼쪽"
+msgstr "Left"
+
+msgid "오른쪽"
+msgstr "Right"
+
+msgid "축제의 밤"
+msgstr "Festival Night"
+
+msgid "가운데 놓기"
+msgstr "Place in Center"
+
+msgid "중복 2개 교환"
+msgstr "Trade 2 Extras"
+
+msgid "뽑기"
+msgstr "Draw"
+
+msgid "주문 %d"
+msgstr "Order %d"
+
+msgid "도감"
+msgstr "Catalog"
+
+msgid "피규어 진열"
+msgstr "Show Figurines"
+
+msgid "중복 %d/2"
+msgstr "Extras %d/2"
