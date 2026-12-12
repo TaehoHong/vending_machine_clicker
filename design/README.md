@@ -116,6 +116,19 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 - [주차장 메인](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a544ce7a72)과 05의 주차장 배경·가방 배치 보드는 [게임 배경](../assets/parking/background.png)을 쓴다. [주차장 구도](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a578b42c79)는 RAMEN 빈 본체와 컵라면 9종을 분리했다.
 - [역 앞 가판대부터](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a51c2377ec) [축제장까지](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5d5a3fd3b) 02의 [배경](../assets/stages/places.png)·[본체](../assets/stages/machines.png)·[상품](../assets/stages/items.png)은 게임과 같은 구획으로 잘라 쓰는 컴포넌트다. 01의 ‘배경·진열 구도’ 보드에서는 각 인스턴스와 수색 손을 분리해 배치를 확인할 수 있다. 조작 상태와 진행 패널은 이 구도 보드에서 제외했다.
 
+### 지역별 배경
+
+2026-12-12 [배경 아틀라스](../assets/stages/places.png)의 2열 3행과 [자판기](../assets/stages/machines.png) 위치는 그대로 둔다. Penpot 02에서 각 배경 메인의 원화 레이어 이름에 모티브가 된 도시를 적었다. 01의 연결 인스턴스에서 같은 구도를 확인한다. 아래 도시는 실제 지리를 재현하지 않고 풍경에 참고한 곳이다.
+
+| 장소 | 도시 | 화면에서 구별하는 단서 |
+| --- | --- | --- |
+| [역 앞 가판대](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a586d5a072) | 영국 런던 | 비 갠 석판길, 역의 철골 지붕과 빨간 이층버스 |
+| [동네 목욕탕](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a58f2a33f7) | 한국 부산 | [원통형 목욕탕 굴뚝](https://v.daum.net/v/20250805175640300), 민트색 타일과 비탈길 |
+| [야시장](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5bc307132) | 이탈리아 나폴리 | 줄무늬 차양 아래 피자 화덕과 철제 발코니 |
+| [강변 휴게소](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5c49fa8d7) | 스위스 루체른 | [카펠교와 물의 탑](https://www.luzern.com/en/poi/chapel-bridge), 설산과 자전거 |
+| [완구점](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5cd710907) | 독일 뉘른베르크 | 눈 쌓인 목조 상점과 호두까기 인형 |
+| [축제장](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5d5a3fd3b) | 멕시코 과나후아토 | 종이 장식과 노란 종탑, 언덕에 모인 색색의 집 |
+
 ## 미동기화·검수 대기
 
 2026-12-12 연결 복구 후 새 편집 탭에서 01의 구도 보드 일곱 개를 확인했다. 이전 연결 불가 시점에 남은 장소 이동·여섯 장소 조작 상태·도감·엔딩과 [주차장 가방 배치](#스테이지-2-주차장-시안)의 상세 상태, 음료·통계·모션 보드는 아직 아래 게임 동작과 대조해 반영해야 한다.
