@@ -129,6 +129,12 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 | [완구점](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5cd710907) | 독일 뉘른베르크 | 눈 쌓인 목조 상점과 호두까기 인형 |
 | [축제장](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5d5a3fd3b) | 멕시코 과나후아토 | 종이 장식과 노란 종탑, 언덕에 모인 색색의 집 |
 
+### 지역별 본체와 포장
+
+- [자판기 6종](../assets/stages/machines.png)은 [런던 역 시계](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a52e06002e)부터 부산의 민트색 타일, 나폴리의 줄무늬 차양, 루체른의 목조 지붕, 뉘른베르크의 호두까기 인형, 과나후아토의 해와 종이 장식 순이다. 본체 두 행의 선반과 투입창 높이를 각각 맞춘다.
+- [공용 상품 원화](../assets/stages/items.png)는 [런던 잡지](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5354870f5) 2종, 나폴리 화덕 피자 4종, 완구점과 축제장의 피규어 9종을 담는다. 축제 기념품은 날개 달린 고양이로 진열장과 엔딩에서 같은 그림을 쓴다.
+- [지역 포장](../assets/stages/local_goods.png)의 앞 두 줄은 [부산 음료 11종](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b20d503949), 아래 한 줄은 [루체른 컵라면 2종과 피자 4종](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15b20e8a97b1)이다. 02에서 각각 메인 컴포넌트로 관리하고 01의 지역별 구도에서 연결해 쓴다. 첫 골목 음료와 주차장 컵라면은 원래 그림을 유지한다.
+
 ## 미동기화·검수 대기
 
 2026-12-12 연결 복구 후 새 편집 탭에서 01의 구도 보드 일곱 개를 확인했다. 이전 연결 불가 시점에 남은 장소 이동·여섯 장소 조작 상태·도감·엔딩과 [주차장 가방 배치](#스테이지-2-주차장-시안)의 상세 상태, 음료·통계·모션 보드는 아직 아래 게임 동작과 대조해 반영해야 한다.

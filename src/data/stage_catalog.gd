@@ -45,14 +45,24 @@ static func item_name(item: int) -> String:
 	return ITEMS[item]
 
 
-static func texture(item: int) -> Texture2D:
-	if item >= RAMEN:
+static func texture(item: int, place: String = "") -> Texture2D:
+	var slot: int = SHELVES[place].find(item) if place in ["bath", "river"] else -1
+	if slot < 0 and item >= RAMEN:
 		return preload("res://src/data/ramen_catalog.gd").texture(item - RAMEN)
-	if item >= DRINK:
+	if slot < 0 and item >= DRINK:
 		return load(preload("res://src/data/drink_catalog.gd").DATA[item - DRINK].asset)
 	var atlas := AtlasTexture.new()
-	atlas.atlas = load("res://assets/stages/items.png")
-	var cell := atlas.atlas.get_size() / 4
-	atlas.region = Rect2(Vector2(item % 4, item >> 2) * cell, cell)
+	if slot >= 0:
+		# 지역 포장은 진열 순서대로 음료 두 줄, 강변 메뉴 한 줄이다.
+		atlas.atlas = preload("res://assets/stages/local_goods.png")
+		var x := 176 + 284 * (slot % 6)
+		if place == "river":
+			atlas.region = Rect2(x - 130, 594, 260, 280)
+		else:
+			atlas.region = Rect2(x - 90, 10 if slot < 6 else 300, 180, 280)
+	else:
+		atlas.atlas = preload("res://assets/stages/items.png")
+		var cell := atlas.atlas.get_size() / 4
+		atlas.region = Rect2(Vector2(item % 4, item >> 2) * cell, cell)
 	atlas.filter_clip = true
 	return atlas

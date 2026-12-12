@@ -802,7 +802,8 @@ func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -
 	coin.reduced = reduced
 	if local_view.visible:
 		local_view.configure_draw(coin, drink_index)
-		texture = STAGES.texture(drink_index)
+		texture = STAGES.texture(drink_index, session.stage)
+		drink.art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		drink.outlet = STAGE_VIEW.OUTLET
 		drink.is_cup = true
 		stage_button.disabled = true

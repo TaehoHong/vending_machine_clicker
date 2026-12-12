@@ -144,6 +144,13 @@ func run_checks() -> void:
 	screen._filter_products(6, true)
 	screen._filter_products(4, false)
 	check(screen.body.get_node("river").get_child_count() == 4, "Only river pizzas match")
+	var slices: Array[Node] = screen.body.get_node("river").find_children(
+		"*", "TextureRect", true, false
+	)
+	var river_slice: AtlasTexture = game.session.STAGES.texture(2, "river")
+	var shown: AtlasTexture = slices[0].texture
+	check(shown.atlas == river_slice.atlas and shown.region == river_slice.region,
+		"Filtered pizza artwork follows the selected location")
 	screen._filter_products(2, false)
 	check(screen.body.get_node("river").get_child_count() == 2, "Only river ramen match")
 	game.pause_menu.set_open(false)

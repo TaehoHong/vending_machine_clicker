@@ -130,13 +130,20 @@ func play_ui() -> bool:
 		await click(game.shop_button)
 	assert(state.campaign.issues == 2 and game.stage_button.disabled)
 	await travel(game, "bath")
+	assert(view.shelf[0].icon is AtlasTexture)
+	assert(view.shelf[0].icon != state.STAGES.texture(20, "alley"))
 	await capture("bath")
 	for index: int in [0, 2, 4]:
 		await click(view.shelf[index])
 		await click(view._controls.get_node("Buy"))
+		var art: TextureRect = game._purchase_effects.values().back().drink.art
+		assert(art.texture.atlas == view.shelf[index].icon.atlas)
+		assert(art.texture.region == view.shelf[index].icon.region)
+		assert(art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
 		await click(view._controls.get_node("recommend%d" % view.selected))
 	assert(state.campaign.taste == 3)
 	await travel(game, "market")
+	var naples_slice: AtlasTexture = view.shelf[1].icon
 	await capture("market")
 	for i in 3:
 		await click(view._controls.find_child("order1", true, false))
@@ -144,9 +151,14 @@ func play_ui() -> bool:
 		await click(game.shop_button)
 	assert(state.campaign.tickets == 3)
 	await travel(game, "river")
+	assert(view.shelf[3].icon.atlas != naples_slice.atlas)
+	assert(view.shelf[0].icon.atlas != state.STAGES.texture(40, "parking").atlas)
 	await click(view._controls.find_child("left40", true, false))
 	await click(view.shelf[3])
 	await click(view._controls.find_child("right3", true, false))
+	var rack_slice: AtlasTexture = view._controls.find_child("right3", true, false).icon
+	assert(rack_slice.atlas == view.shelf[3].icon.atlas)
+	assert(rack_slice.region == view.shelf[3].icon.region)
 	await capture("river")
 	await click(view._controls.get_node("serve0"))
 	await click(view._controls.get_node("serve1"))

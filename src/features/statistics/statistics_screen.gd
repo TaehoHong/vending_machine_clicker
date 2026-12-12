@@ -319,7 +319,7 @@ func _product_group(place: String) -> void:
 		var row := _columns(grid, 8)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.custom_minimum_size.y = 48
-		_icon(row, C.texture(item), Vector2(32 if C.category(item) == 0 else 48, 48))
+		_icon(row, C.texture(item, place), Vector2(32 if C.category(item) == 0 else 48, 48))
 		var name_label := _label(row, tr(C.item_name(item)))
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_label.clip_text = true

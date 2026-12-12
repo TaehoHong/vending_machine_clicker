@@ -20,6 +20,7 @@ var shelf: Array[Button] = []
 var selected := 0
 var _controls := VBoxContainer.new()
 var _lamp := TextureRect.new()
+var _lamp_y: int
 var _notes: Label
 var _meter: ProgressBar
 var _shop: Button
@@ -37,7 +38,6 @@ func setup(state: RefCounted, shop: Button) -> void:
 	cabinet.pivot_offset = Vector2(154, 436)
 	add_child(cabinet)
 	price.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	price.position = Vector2(50, 280)
 	price.size = Vector2(206, 36)
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	price.theme_type_variation = &"AccentLabel"
@@ -68,7 +68,7 @@ func _draw_focus() -> void:
 	if _shop.has_focus() or _shop.is_hovered() or _shop.is_pressed():
 		_shop.draw_rect(Rect2(Vector2.ZERO, _shop.size), get_theme_color("accent_color", "Label"),
 			false, 4 if _shop.is_pressed() else 2)
-	_lamp.position = Vector2(247, 226 if _shop.is_pressed() else 223)
+	_lamp.position = Vector2(247, _lamp_y + (3 if _shop.is_pressed() else 0))
 
 
 func _fit_board() -> void:
@@ -84,6 +84,10 @@ func _fit_board() -> void:
 func enter() -> Texture2D:
 	var index := C.IDS.find(session.stage) - 2
 	var column: int = [14, 439, 868][index % 3]
+	# 본체 원화의 위아래 행은 간판 높이에 따라 선반과 투입창 위치가 다르다.
+	var shelf_top := 140 if index < 3 else 135
+	price.position = Vector2(50, 293 if index < 3 else 289)
+	_lamp_y = 231 if index < 3 else 223
 	cabinet.texture = _slice(preload("res://assets/stages/machines.png"),
 		Rect2(column, 0 if index < 3 else 596, 425, 594))
 	var products: Array = C.SHELVES[session.stage]
@@ -104,8 +108,8 @@ func enter() -> Texture2D:
 			slot.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		slot.size = Vector2(floorf(180.0 / columns), 54)
-		slot.position = Vector2(49 + i % columns * slot.size.x, 129 if i < columns else 195)
-		slot.icon = C.texture(item)
+		slot.position = Vector2(49 + i % columns * slot.size.x, shelf_top + (0 if i < columns else 67))
+		slot.icon = C.texture(item, session.stage)
 		slot.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		for event: Signal in [slot.mouse_entered, slot.mouse_exited,
 				slot.focus_entered, slot.focus_exited]:
@@ -202,9 +206,11 @@ func _row() -> HBoxContainer:
 	return row
 
 
-func _picture(row: Control, item: int, dim: bool = false, width: int = 58) -> void:
+func _picture(
+	row: Control, item: int, dim: bool = false, width: int = 58, place: String = ""
+) -> void:
 	var icon := TextureRect.new()
-	icon.texture = C.texture(item)
+	icon.texture = C.texture(item, place)
 	icon.custom_minimum_size = Vector2(width, width)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -313,7 +319,7 @@ func rebuild() -> void:
 			for slot: String in ["left", "right"]:
 				var button := _button(rack, tr("왼쪽" if slot == "left" else "오른쪽"), slot, selected)
 				if p[slot] >= 0:
-					button.icon = C.texture(p[slot])
+					button.icon = C.texture(p[slot], session.stage)
 					button.expand_icon = true
 				button.disabled = RULES.count(session, selected) == 0 or p[slot] == selected
 			_product()
@@ -337,7 +343,7 @@ func rebuild() -> void:
 
 func _product() -> void:
 	var row := _row()
-	_picture(row, selected)
+	_picture(row, selected, false, 58, session.stage)
 	var name_label := Label.new()
 	name_label.theme_type_variation = &"MenuBody"
 	name_label.text = tr(C.item_name(selected)) + "  ×%d" % RULES.count(session, selected)

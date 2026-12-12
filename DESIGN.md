@@ -6,7 +6,7 @@
 
 수색 중에는 손과 동전, 구매 전에는 상품·가격·투입구, 구매 직후에는 배출 상품이 먼저 읽히게 한다. [Riot의 시각적 우선순위](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/)와 [Valve의 배경 단순화 사례](https://cdn.steamstatic.com/apps/valve/2007/NPAR07_IllustrativeRenderingInTeamFortress2.pdf#page=3)를 참고했다. 간판에 닿는 지붕선과 진열창에 이어지는 반복 무늬를 피한다. 장소를 알리는 소품은 가장자리에 두고 금색 강조와 움직임은 조작·보상에 남긴다. 흑백과 축소 보기에서도 본체와 바닥의 손이 구별되는지 확인한다.
 
-일본의 첫 골목·주차장 이후에는 [지역마다 다른 거리](design/README.md#지역별-배경)를 그린다. 왼쪽 진행 패널이 열린 상태에서도 지역을 알아볼 수 있게 건축물이나 생활 소품을 오른쪽에 둔다. 역 앞 가판대부터 축제장까지 자판기 윤곽과 조작 위치를 맞춘다. 큰 간판 그림과 본체 색으로 장소를 구분한다. [여덟 장소 배경](design/README.md#여덟-장소의-배경과-진열)과 [축제장 구도](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5d5a3fd3b)를 참고한다. 상품 선택은 테두리와 밑줄, 결제 가능 상태는 투입구의 동전으로 표시한다.
+일본의 첫 골목·주차장 이후에는 [지역마다 다른 거리](design/README.md#지역별-배경)를 그린다. 왼쪽 진행 패널이 열린 상태에서도 지역을 알아볼 수 있게 건축물이나 생활 소품을 오른쪽에 둔다. 역 앞 가판대부터 축제장까지 진열창·투입부·배출구의 순서를 유지하고, [지역별 간판 윤곽·본체 재료·상품 포장](design/README.md#지역별-본체와-포장)을 주변 건물에서 가져온다. 같은 장소에서는 진열·구매·배출·상품 통계가 같은 포장을 쓴다. 통합 진열장에는 수집품의 기본 그림을 표시한다. [여덟 장소 배경](design/README.md#여덟-장소의-배경과-진열)과 [축제장 구도](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&layout=layers&board-id=88ea9932-3cdd-80e0-8009-15a5d5a3fd3b)를 참고한다. 상품 선택은 테두리와 밑줄, 결제 가능 상태는 투입구의 동전으로 표시한다.
 
 2026-12-12 여덟 장소 배경과 진열 구도를 Penpot에 반영했다. 이전 작업의 [조작 상태·도감·엔딩 등 미동기화 항목](design/README.md#미동기화검수-대기)은 별도로 관리한다.
 
