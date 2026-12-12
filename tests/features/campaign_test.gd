@@ -56,14 +56,31 @@ func run_checks() -> void:
 	store.load_into(state)
 	assert(state.campaign.slices == 1 and state.buy_local(3) == 3)
 	assert(state.stage_action("order", 1))
-	assert(state.buy_local(3) == 3 and state.buy_local(4) == 4)
+	assert(state.campaign.slices == 1 and state.buy_local(3) == -1)
+	assert(state.buy_local(4) == 4)
 	assert(state.stage_action("order", 1))
-	assert(state.buy_local(4) == 4 and state.buy_local(5) == 5)
+	assert(state.campaign.slices == 1 and state.buy_local(5) == 5)
+	assert(state.stage_buys.market == 4 and state.stage_spent.market == 14000)
+	assert(state.ROUTE.count(state, 3) == 1 and state.ROUTE.count(state, 4) == 1)
 	assert(state.change_stage("river"))
 	assert(state.stage_action("left", 2) and not state.stage_action("serve", 0))
 	assert(state.buy_local(40) == 40 and state.stage_action("right", 40))
+	assert(not state.stage_action("serve", 0))
+	assert(state.stage_action("left", 3))
+	gold = state.money
 	assert(state.stage_action("serve", 0) and not state.stage_action("serve", 0))
-	assert(state.stage_action("serve", 1) and state.change_stage("toys"))
+	assert(not state.stage_action("serve", 1) and state.money == gold + 500)
+	assert(store.write(state) == OK)
+	state = SESSION.new()
+	store.load_into(state)
+	assert(state.ROUTE.progress(state, "river") == 1 and not state.change_stage("toys"))
+	assert(state.buy_local(41) == 41 and state.stage_action("left", 41))
+	assert(state.stage_action("serve", 1) and not state.change_stage("toys"))
+	assert(state.stage_action("right", 2) and state.stage_action("serve", 2))
+	assert(state.stage_action("left", 4) and state.stage_action("serve", 3))
+	assert(state.stage_action("right", 5) and state.stage_action("serve", 4))
+	assert(state.stage_action("left", 3) and state.stage_action("serve", 5))
+	assert(not state.stage_action("serve", 6) and state.change_stage("toys"))
 	state.money = 100000
 	var first := state.buy_local(6)
 	assert(state.stage_action("place", first) and not state.stage_action("place", first))
@@ -85,6 +102,14 @@ func run_checks() -> void:
 	assert(not state.stage_action("finish", 10))
 	assert(state.stage == "festival" and state.stage_action("finish", 14))
 	assert(not state.stage_action("finish", 14))
+	# 이전 버전의 두 팀 완료 기록으로도 축제장과 엔딩을 유지한다.
+	state.campaign.erase("river_orders")
+	state.campaign.served = 2
+	assert(store.write(state) == OK)
+	state = SESSION.new()
+	store.load_into(state)
+	assert(state.stage == "festival" and state.campaign.ending == 1)
+	assert(state.ROUTE.progress(state, "river") == 6)
 	assert(state.change_stage("alley") and state.change_stage("festival"))
 	assert(state.buy_local(10) >= 10 and state.ROUTE.count(state, 14) == 1)
 	DirAccess.remove_absolute(store.path)
@@ -101,6 +126,8 @@ func play_ui() -> bool:
 	state.acknowledge_parking()
 	state.ramen_counts = {"gold_ramen": 1, "egg_chicken": 1}
 	state.money = 180000
+	state.cans = 10
+	assert(state.purchase_facility("auto"))
 	assert(state.change_stage("parking"))
 	var game := FIXTURE.create_game(root, state)
 	var view := game.local_view
@@ -116,12 +143,7 @@ func play_ui() -> bool:
 		assert(view._controls.size.x <= view.board.size.x)
 	await capture("station")
 	view.shelf[1].grab_focus()
-	for down: bool in [true, false]:
-		var key := InputEventKey.new()
-		key.keycode = KEY_ENTER
-		key.pressed = down
-		root.push_input(key, true)
-		await process_frame
+	await press_key(KEY_ENTER)
 	assert(state.campaign.topic == 1 and not state.stage_buys.has("station"))
 	await click(view.shelf[0])
 	for i in 2:
@@ -145,11 +167,26 @@ func play_ui() -> bool:
 	await travel(game, "market")
 	var naples_slice: AtlasTexture = view.shelf[1].icon
 	await capture("market")
-	for i in 3:
+	await click(view._controls.find_child("order1", true, false))
+	await process_frame
+	var target := view._controls.get_node("Buy").get_global_rect() as Rect2
+	var repeat := target.position + target.size * Vector2(0.7, 0.5)
+	await tap(repeat)
+	await tap(repeat)
+	await process_frame
+	for choice in ["order0", "order1"]:
+		assert(not target.intersects(view._controls.find_child(choice, true, false).get_global_rect()))
+	await tap(repeat)
+	# 결제 중 Enter를 한 번 더 눌러도 다음 주문이 선택되지 않는다.
+	await press_key(KEY_ENTER)
+	await capture("market-repeat")
+	assert(state.campaign.order == -1 and state.stage_buys.market == 2)
+	await press_key(KEY_TAB)
+	assert(view._controls.find_child("order0", true, false).has_focus())
+	for i in 2:
 		await click(view._controls.find_child("order1", true, false))
 		await click(game.shop_button)
-		await click(game.shop_button)
-	assert(state.campaign.tickets == 3)
+	assert(state.campaign.tickets == 3 and state.stage_buys.market == 4)
 	await travel(game, "river")
 	assert(view.shelf[3].icon.atlas != naples_slice.atlas)
 	assert(view.shelf[0].icon.atlas != state.STAGES.texture(40, "parking").atlas)
@@ -161,8 +198,25 @@ func play_ui() -> bool:
 	assert(rack_slice.region == view.shelf[3].icon.region)
 	await capture("river")
 	await click(view._controls.get_node("serve0"))
+	assert(view._controls.get_node("serve1").disabled)
+	await click(view.shelf[1])
+	await click(view._controls.get_node("Buy"))
+	await click(view._controls.find_child("right41", true, false))
 	await click(view._controls.get_node("serve1"))
-	assert(state.campaign.served == 2)
+	await click(view.shelf[2])
+	await click(view._controls.get_node("Buy"))
+	await click(view._controls.find_child("left2", true, false))
+	await click(view._controls.get_node("serve2"))
+	await click(view.shelf[4])
+	await click(view._controls.find_child("right4", true, false))
+	await click(view._controls.get_node("serve3"))
+	await click(view.shelf[5])
+	await click(view._controls.find_child("left5", true, false))
+	await click(view._controls.get_node("serve4"))
+	await click(view.shelf[3])
+	await click(view._controls.find_child("right3", true, false))
+	await click(view._controls.get_node("serve5"))
+	assert(state.ROUTE.progress(state, "river") == 6)
 	root.get_node("Preferences").values.reduce_motion = true
 	for place: String in ["toys", "festival"]:
 		await travel(game, place)
@@ -185,8 +239,12 @@ func play_ui() -> bool:
 	await click(game.get_node("Navigation/AbilityButton"))
 	assert(game.info_overlay.visible)
 	await capture("collection")
+	var close := root.gui_get_focus_owner()
+	for reverse in [false, true]:
+		await press_key(KEY_TAB, reverse)
+		assert(root.gui_get_focus_owner() == close and game.collection.is_ancestor_of(close))
 	game._on_escape_requested()
-	assert(not game.info_overlay.visible)
+	assert(not game.info_overlay.visible and game.get_node("Navigation/AbilityButton").has_focus())
 	for i in range(7, 0, -1):
 		for effect: Dictionary in game._purchase_effects.values():
 			effect.animation.custom_step(3.0)
@@ -204,6 +262,16 @@ func travel(game: Control, place: String) -> void:
 	assert(game.next_button.visible and not game.next_button.disabled)
 	await click(game.next_button)
 	assert(game.session.stage == place)
+
+
+func press_key(code: Key, reverse: bool = false) -> void:
+	for down: bool in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.shift_pressed = reverse
+		key.pressed = down
+		root.push_input(key, true)
+		await process_frame
 
 
 func click(button: Button) -> void:

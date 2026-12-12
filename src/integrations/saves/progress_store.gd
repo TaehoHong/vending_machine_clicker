@@ -262,7 +262,7 @@ func _load_campaign(save: ConfigFile, state: RefCounted) -> void:
 	var limits := {
 		"topic": 1, "search_notes": state.ROUTE.NOTES[0], "sale_notes": state.ROUTE.NOTES[1],
 		"issues": 2, "taste": 3, "order": 1, "slices": 1, "tickets": 3, "left": 41,
-		"right": 41, "served": 2, "display": 15, "variants": 15,
+		"right": 41, "river_orders": state.ROUTE.goal("river"), "display": 15, "variants": 15,
 		"traded": 255, "ending": 1,
 	}
 	if data is Dictionary:
@@ -270,6 +270,10 @@ func _load_campaign(save: ConfigFile, state: RefCounted) -> void:
 			var value: Variant = data.get(key)
 			if value is int and value >= p[key] and value <= limits[key]:
 				p[key] = value
+		# 기존 저장은 완료한 손님 무리 수만 기록했다. 보상은 다시 지급하지 않는다.
+		var groups: Variant = data.get("served")
+		if not data.has("river_orders") and groups is int and groups in [1, 2]:
+			p.river_orders = groups * state.STAGES.ORDERS_PER_GROUP
 	if p.order < 0 or p.tickets == 3:
 		p.order = -1
 		p.slices = 0

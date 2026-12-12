@@ -78,6 +78,10 @@ func _fit_board() -> void:
 	var top := roundf(306 - board.size.y / 2)
 	if session.stage in ["toys", "festival"]:
 		top = 88
+	elif (session.stage == "market" and session.campaign.order < 0
+			and session.campaign.tickets < RULES.goal("market")):
+		# 완료 직후에도 구매를 누르던 자리는 비워 둔다.
+		top = 382 - board.size.y
 	board.position = Vector2(40, top)
 
 
@@ -101,14 +105,18 @@ func enter() -> Texture2D:
 		slot.queue_free()
 	shelf.clear()
 	var columns := ceili(products.size() / 2.0)
+	# 축제장도 한 테마의 두 후보를 같은 선반에 놓고 기념품은 아래 끝에 둔다.
+	var first_row := 2 if session.stage == "festival" else columns
 	for i in products.size():
 		var item: int = products[i]
 		var slot := Button.new()
 		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 			slot.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		slot.size = Vector2(floorf(180.0 / columns), 54)
-		slot.position = Vector2(49 + i % columns * slot.size.x, shelf_top + (0 if i < columns else 67))
+		var row_size := first_row if i < first_row else columns
+		slot.size = Vector2(floorf(180.0 / row_size), 54)
+		var col := i if i < first_row else i - first_row
+		slot.position = Vector2(49 + col * slot.size.x, shelf_top + (0 if i < first_row else 67))
 		slot.icon = C.texture(item, session.stage)
 		slot.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		for event: Signal in [slot.mouse_entered, slot.mouse_exited,
@@ -137,12 +145,17 @@ func _slice(sheet: Texture2D, region: Rect2) -> AtlasTexture:
 
 
 func _highlight(slot: Button, item: int) -> void:
-	var active := item == selected
-	if not slot.disabled and (active or slot.has_focus() or slot.is_hovered()):
-		var color := get_theme_color("font_color", "InfoTitle")
-		slot.draw_rect(Rect2(2, 1, slot.size.x - 4, 52), color, false, 4 if active else 2)
-		if active:
-			slot.draw_rect(Rect2(4, 45, slot.size.x - 8, 6), get_theme_color("accent_color", "Label"))
+	if slot.disabled:
+		return
+	var pair: bool = session.stage in ["toys", "festival"] and selected != C.SOUVENIR
+	var active := item == purchase_item()
+	var color := get_theme_color("font_color", "InfoTitle")
+	if active:
+		var width := slot.size.x * (2 if pair else 1)
+		slot.draw_rect(Rect2(2, 1, width - 4, 52), color, false, 4)
+		slot.draw_rect(Rect2(4, 45, width - 8, 6), get_theme_color("accent_color", "Label"))
+	if (not active or pair) and (slot.has_focus() or slot.is_hovered()):
+		slot.draw_rect(Rect2(4, 3, slot.size.x - 8, 48), color, false, 2)
 
 
 func select(item: int) -> void:
@@ -263,7 +276,7 @@ func rebuild() -> void:
 	var target := RULES.goal(place)
 	var title := _label(tr(C.NAMES[C.IDS.find(place)]), &"AccentLabel")
 	title.add_theme_font_size_override("font_size", 24)
-	var objective: String = ["잡지 발행", "음료 추천", "주문 완성", "첫 매출", "피규어 진열", "진열장"][
+	var objective: String = ["잡지 발행", "음료 추천", "주문 완성", "주문 완성", "피규어 진열", "진열장"][
 		C.IDS.find(place) - 2
 	]
 	_label("%s   %d / %d" % [tr(objective), done, target])
@@ -302,7 +315,7 @@ func rebuild() -> void:
 				for i in 2:
 					var pair: Array = C.ORDERS[p.tickets][i]
 					var row := _row()
-					_picture(row, pair[0])
+					_picture(row, pair[0], RULES.reuses_slice(session, i))
 					_picture(row, pair[1])
 					_button(row, tr("주문 %d") % (i + 1), "order", i)
 			else:
@@ -313,8 +326,10 @@ func rebuild() -> void:
 				_product()
 		"river":
 			if done < target:
-				var menu := "컵라면" if done == 0 else "피자"
-				_label(tr(C.VISITORS[done]) + " · " + tr(menu), &"AccentLabel")
+				_label(tr(C.VISITORS[floori(float(done) / C.ORDERS_PER_GROUP)]), &"AccentLabel")
+				var request := _row()
+				for item: int in C.RIVER_ORDERS[done]:
+					_picture(request, item, item in [p.left, p.right], 48, place)
 			var rack := _row()
 			for slot: String in ["left", "right"]:
 				var button := _button(rack, tr("왼쪽" if slot == "left" else "오른쪽"), slot, selected)
@@ -335,8 +350,14 @@ func rebuild() -> void:
 	_fit_board()
 	if not previous.is_empty():
 		var next := _controls.get_node_or_null(previous) as Button
-		if next and not next.disabled:
+		if place == "market" and p.order < 0:
+			# 다음 주문은 Tab이나 방향키로 옮긴 뒤 고른다. Enter 연타는 무시한다.
+			_controls.focus_mode = Control.FOCUS_CLICK
+			_controls.grab_focus()
+		elif next and not next.disabled:
 			next.grab_focus()
+		elif place == "market":
+			_controls.get_node("Buy").grab_focus()
 		else:
 			shelf[0].grab_focus()
 
@@ -440,4 +461,8 @@ func show_collection(canvas: Control, close: Callable) -> void:
 	back.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	back.pressed.connect(close)
 	frame.add_child(back)
+	back.focus_next = ^"."
+	back.focus_previous = ^"."
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		back.set_focus_neighbor(side, ^".")
 	back.grab_focus()

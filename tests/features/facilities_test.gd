@@ -169,6 +169,27 @@ func run_checks() -> void:
 	assert(is_equal_approx(still_drop.rotation, -PI * 0.5))
 	assert(still_drop.scale == Vector2(2, 2), "모션 감소에서도 두 배 크기로 정착해야 합니다.")
 	assert(still_drop.position.y > 450, "Reduced motion uses the same floor without falling")
+	# 이미 떨어진 캔도 장소를 따라 옮겨지고 하단 클릭이 다음 장소로 새지 않아야 한다.
+	game.session.extra_counts[7] = 1
+	game.session.acknowledge_parking()
+	game.session.ramen_counts["gold_ramen"] = 1
+	game.session.campaign.issues = 2
+	game._refresh_ui()
+	await tap(game.stage_button)
+	await tap(game.next_button)
+	assert(game.session.stage == "station" and game.next_button.visible)
+	var edge := still_drop.get_global_transform_with_canvas() * (still_drop.size * Vector2(0.05, 0.5))
+	var shadow := DESIGN.shape(game.facility_world, "접지 / 자동 자판기")
+	var ground := shadow.get_global_rect().get_center()
+	var stage_space: Transform2D = game.local_view.get_global_transform_with_canvas().affine_inverse()
+	assert(absf((stage_space * ground).y - 530) < 5, "The machine must rest on the pavement")
+	assert(absf((stage_space * edge).y - 530) < 5, "The can must follow the new pavement")
+	assert(edge.y < game.next_button.get_global_rect().position.y)
+	await tap(still_drop, Vector2(0.05, 0.5))
+	assert(game.session.stage == "station" and game.session.cans == 3)
+	await tap(game.stage_button)
+	await tap(game.stage_button)
+	assert(game.session.stage == "alley")
 	can_preferences.values.reduce_motion = can_reduced_before
 	RULES.state(game.session).drops.clear()
 	game.facility_world.refresh()

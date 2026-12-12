@@ -1007,7 +1007,7 @@ func _refresh_ui() -> void:
 
 
 func _on_menu_button_pressed() -> void:
-	if not result_overlay.visible:
+	if not result_overlay.visible and not info_overlay.visible:
 		pause_menu.set_open(true)
 
 
@@ -1359,7 +1359,7 @@ func _setup_parking() -> void:
 	local_view.action_requested.connect(_local_action)
 	local_view.purchase_requested.connect(_on_shop_button_pressed)
 	add_child(local_view)
-	move_child(local_view, $VendingMachine.get_index())
+	move_child(local_view, facility_world.get_index() + 1)
 	collection.size = Vector2(1152, 648)
 	info_overlay.add_child(collection)
 	stage_button = _parking_button(_change_stage.bind(-1))
@@ -1445,7 +1445,7 @@ func _local_action(action: String, item: int) -> void:
 	if action == "serve":
 		_show_coin_reward(session.money - before, local_view.get_transform() * STAGE_VIEW.OUTLET)
 	if action == "order":
-		local_view.selected = session.ROUTE.order(session)[0]
+		local_view.selected = session.ROUTE.order(session)[session.campaign.slices]
 	if action == "place" and session.campaign.display == 15:
 		local_view.selected = STAGES.SOUVENIR
 	if action == "finish":

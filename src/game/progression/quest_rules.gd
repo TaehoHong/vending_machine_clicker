@@ -4,7 +4,7 @@ const TUTORIAL: Array[String] = ["first_coin", "first_purchase", "first_unlock"]
 const SECOND_PURCHASE_REWARD := 30
 const BONUS_SEARCH_HINT := "자판기 밑을 수색해 오른 보상을 확인하세요"
 const TITLES: Dictionary = {
-	"first_coin": "자판기 밑 수색", "first_purchase": "첫 음료",
+	"first_coin": "동전 발견", "first_purchase": "첫 음료",
 	"first_unlock": "음료 해금", "rescue_can": "해금용 빈캔 받기",
 }
 

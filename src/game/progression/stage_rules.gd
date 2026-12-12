@@ -6,9 +6,9 @@ const C = preload("res://src/data/stage_catalog.gd")
 const DEFAULT := {
 	"topic": 0, "search_notes": 0, "sale_notes": 0, "issues": 0,
 	"taste": 0, "order": -1, "slices": 0, "tickets": 0,
-	"left": -1, "right": -1, "served": 0, "display": 0, "variants": 0, "traded": 0, "ending": 0,
+	"left": -1, "right": -1, "river_orders": 0, "display": 0, "variants": 0, "traded": 0, "ending": 0,
 }
-const GOALS := [2, 3, 3, 2, 2, 5]
+const GOALS := [2, 3, 3, 2 * C.ORDERS_PER_GROUP, 2, 5]
 const NOTES := [9500, 850]
 const PRICES := {
 	"station": 9200, "bath": 6800, "market": 3800,
@@ -24,7 +24,7 @@ static func progress(s: RefCounted, place: String) -> int:
 		"station": return p.issues
 		"bath": return p.taste
 		"market": return p.tickets
-		"river": return p.served
+		"river": return p.river_orders
 		"toys": return int(p.display & 1) + int((p.display >> 1) & 1)
 		"festival":
 			return progress(s, "toys") + int((p.display >> 2) & 1) + int((p.display >> 3) & 1) + p.ending
@@ -67,6 +67,13 @@ static func count(s: RefCounted, item: int) -> int:
 		# 도감은 남은 개수, 장소별 통계는 교환 전 누적 획득량이다.
 		total -= 2
 	return maxi(0, total)
+
+
+static func reuses_slice(s: RefCounted, choice: int) -> bool:
+	var tickets: int = s.campaign.tickets
+	# 주문표는 이전에 얻을 수 있는 맛이 항상 첫 칸에 온다.
+	return (tickets > 0 and tickets < C.ORDERS.size()
+		and count(s, C.ORDERS[tickets][choice][0]) > 0)
 
 
 static func order(s: RefCounted) -> Array:
@@ -138,11 +145,12 @@ static func can_recommend(s: RefCounted, item: int) -> bool:
 		and item - C.DRINK in C.MATCHES[taste] and count(s, item) > 0)
 
 
-static func can_serve(s: RefCounted, group: int) -> bool:
+static func can_serve(s: RefCounted, index: int) -> bool:
 	var p: Dictionary = s.campaign
-	var category := 1 if group == 0 else 3
-	return (group == p.served and group < 2
-		and (C.category(p.left) == category or C.category(p.right) == category))
+	if index != p.river_orders or index >= C.RIVER_ORDERS.size():
+		return false
+	var pair: Array = C.RIVER_ORDERS[index]
+	return pair[0] in [p.left, p.right] and pair[1] in [p.left, p.right]
 
 
 static func act(s: RefCounted, action: String, item: int) -> bool:
@@ -160,13 +168,16 @@ static func act(s: RefCounted, action: String, item: int) -> bool:
 			if action != "order" or item not in [0, 1] or p.tickets >= 3 or p.order >= 0:
 				return false
 			p.order = item
+			# 주문을 받을 때만 이전 주문의 보유분을 적용한다. 같은 주문의 첫 구매는 제외한다.
+			if reuses_slice(s, item):
+				p.slices = 1
 		"river":
 			if action in ["left", "right"]:
 				if item not in C.SHELVES.river or count(s, item) == 0 or p[action] == item:
 					return false
 				p[action] = item
 			elif action == "serve" and can_serve(s, item):
-				p.served += 1
+				p.river_orders += 1
 				s.money += 500
 				s.stats.gold_facility += 500
 			else:

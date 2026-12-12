@@ -20,6 +20,7 @@ var customer_flow: Node2D
 var drops: Dictionary = {}
 var _gold_effects: Dictionary[Control, int] = {}
 var _can_elapsed: float = 0.0
+var _local_stage := false
 
 func _ready() -> void:
 	customer_flow = preload("res://src/features/facilities/effects/customer_flow.gd").new()
@@ -172,6 +173,12 @@ func refresh() -> void:
 	var rules := preload("res://src/game/automation/facility_rules.gd")
 	var data: Dictionary = rules.state(session)
 	DESIGN.fit(self, get_viewport().get_visible_rect().size)
+	# 현지 보도 y=530. 기존 캔 바닥은 509, 설치물 그림자는 465 부근이다.
+	var local_stage: bool = session.stage in session.STAGES.SHELVES
+	if local_stage:
+		position.y += 21.0 * scale.y
+	if local_stage != _local_stage:
+		customer_flow.set_local_stage(local_stage)
 	for node: Node in get_children():
 		if not node is Control:
 			continue
@@ -181,6 +188,11 @@ func refresh() -> void:
 			child.visible = data.auto_owned
 		elif source_name.contains("쓰레기통"):
 			child.visible = data.trash_owned
+		else:
+			continue
+		if local_stage != _local_stage:
+			child.position.y += 44.0 if local_stage else -44.0
+	_local_stage = local_stage
 	var live: Array[int] = []
 	for drop: Dictionary in data.drops:
 		var id: int = drop.id

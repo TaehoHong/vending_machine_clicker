@@ -102,6 +102,10 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 - `node_2d.tscn`은 현재 실행 경로 밖이며 새 진입점의 정규 예시가 아니다.
 - `tools/build_scenes.py`는 이전 시안 미리보기다. 현재 앱의 빌드/설치/검증 단계로 실행하지 않는다.
 
+야시장의 `stage_rules.reuses_slice`는 주문을 선택할 때 이전 맛으로 첫 칸을 채운다. 보유 가능 메뉴를 `stage_catalog.ORDERS`의 앞 칸에 두며, 이미 결정한 주문은 저장한 `slices`로 복원한다. 강변은 `RIVER_ORDERS` 배열의 두 가지 메뉴를 순서 없이 비교한다. `progress_store._load_campaign`은 옛 `served` 한 팀을 `river_orders` 세 건으로 환산하며 골드를 재지급하지 않는다. `campaign_test.gd`는 주문 연타, Tab 이동, 도감 초점, 예전 엔딩 복원을 검사한다.
+
+현지 스테이지의 `facility_world.refresh`는 시설·손님·캔을 같은 보도 높이에 맞춘다. `play.gd`에서 시설 다음에 지역 본체와 조작판을 그린다. `customer_flow.set_local_stage`는 이동 중인 행인도 포함해 표시 순서를 전환한다. `facilities_test.gd`는 이동 전부터 남아 있던 빈캔의 가장자리 수령과 장소 이동 버튼 간격을 검사한다.
+
 ## 남은 경계
 
 PC 실행 파일은 export_presets.cfg에서 만들고, assets/i18n의 PO가 5개 언어의 실제 표시를 담당한다. Steam Cloud·모바일 인증·CI는 후속 작업이다. 관련 제품 기획은 Notion을 직접 확인하고, 현재 코드에서 미정 밸런스를 확정 기획으로 승격하지 않는다.

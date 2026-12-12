@@ -97,11 +97,19 @@ func play(auto: bool) -> void:
 	travel("market")
 	for i in 3:
 		assert(s.stage_action("order", int(auto)))
-		for slice: int in s.ROUTE.order(s):
+		for slice: int in s.ROUTE.order(s).slice(s.campaign.slices):
 			buy(slice)
 	travel("river")
-	assert(s.stage_action("left", 40) and s.stage_action("right", 3))
-	assert(s.stage_action("serve", 0) and s.stage_action("serve", 1))
+	for i in s.STAGES.RIVER_ORDERS.size():
+		var pair: Array = s.STAGES.RIVER_ORDERS[i]
+		for item: int in pair:
+			if not s.ROUTE.count(s, item):
+				buy(item)
+		if pair[0] != s.campaign.left:
+			assert(s.stage_action("left", pair[0]))
+		if pair[1] != s.campaign.right:
+			assert(s.stage_action("right", pair[1]))
+		assert(s.stage_action("serve", i))
 	travel("toys")
 	for theme: int in [6, 8]:
 		assert(s.stage_action("place", buy(theme)))
