@@ -12,9 +12,11 @@ var store: RefCounted
 var session: SESSION
 var view: Control
 var background_music: AudioStreamPlayer
+var quitting: bool = false
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	background_music = AudioStreamPlayer.new()
 	background_music.name = "BackgroundMusic"
 	background_music.stream = preload("res://assets/audio/neon_stroll_loop.wav")
@@ -57,7 +59,17 @@ func _save_game() -> void:
 	view.last_save_error = store.write(session)
 
 
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_CLOSE_REQUEST or quitting:
+		return
+	if session:
+		view.request_quit()
+	else:
+		_quit_game()
+
+
 func _quit_game() -> void:
+	quitting = true
 	get_viewport().gui_disable_input = true
 	background_music.stop()
 	view.queue_free()

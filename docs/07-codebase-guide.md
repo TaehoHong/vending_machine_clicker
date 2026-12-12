@@ -24,7 +24,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 
 | 영역 | 경로·진입점 | 책임·호출 방향 | 관련 검증 | Evidence paths |
 | --- | --- | --- | --- | --- |
-| 실행·연결 | src/app/main.tscn, main.gd `_ready`, `_start_game`, `_save_game` | 메뉴·Play·세션·저장 생성/연결, 백업·저장 결과 처리, 앱 수명의 BackgroundMusic 한 개를 Music 버스에서 연속 재생 | menu_test.gd | project.godot, src/app/ |
+| 실행·연결 | src/app/main.tscn, main.gd `_ready`, `_start_game`, `_save_game` | 메뉴·Play·세션·저장 생성/연결, 백업·저장 결과 처리, 앱 수명의 BackgroundMusic 한 개를 Music 버스에서 연속 재생. 창 닫기는 Play.request_quit의 저장 확인을 거쳐 _quit_game에서 음악 정리 | menu_test.gd | project.godot, src/app/ |
 | 메뉴 | src/features/main_menu/main_menu.tscn, main_menu.gd `_text_action`, `update_save_status` | 고정 3행 글자 메뉴, 저장 유무에 따른 비활성·초기/복귀 포커스, 시작/종료 signal·백업 재시도 | menu_test.gd | src/features/main_menu/, src/app/main.gd |
 | 실제 진행 | src/game/game_session.gd, progress_state.gd | 구매·수색·해금·퀘스트·피버 상태 변경; UI/I/O 없음 | gameplay, purchase_price, search, search_fever, punch_fever | src/game/, src/features/play/play.gd |
 | 가판대~축제장 | src/data/stage_catalog.gd, src/game/progression/stage_rules.gd, game_session.change_stage·stage_action·buy_local, src/features/play/stage_view.gd | stage_catalog의 장소 키와 상품 번호는 저장 계약이다. texture(item, place)는 부산·루체른의 SHELVES 순서로 local_goods.png를 자른다. 진열·배출은 현재 장소, 상품 통계는 집계 장소를 넘기며 통합 진열장은 장소를 생략한다. stage_rules가 이동 조건·취재·추천·주문·진열·교환·엔딩을 판정한다. play.gd는 입력과 저장을 연결하며 progress_store._load_campaign은 골드 라면 보유와 이전 장소 완료를 확인한다. | campaign, campaign_playthrough, statistics, localization | src/data/stage_catalog.gd, src/game/, src/features/play/, src/integrations/saves/progress_store.gd, assets/stages/ |
@@ -37,7 +37,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 | 기기 설정 | src/features/settings/, src/integrations/settings/preferences_store.gd | 원본 패널·슬라이더, settings.cfg 저장·오디오·창 모드·로케일 | settings_test.gd | project.godot, src/features/settings/, src/integrations/settings/ |
 | 원본 UI 연결 | src/shared/ui/design_view.gd | penpot_name 조회, Frame family/state 메타에 따른 네이티브 원본·같은 family의 상태 SVG 전환, 루트 크기별 fit(1152×648/1280×720)·176×64 버튼 바깥 6px 여백 | menu, drink_screen, facilities, settings | src/shared/ui/, src/features/ |
 | 누적 통계 | game_session.stats, automation/facility_rules.gd, progress_store.gd; features/statistics/statistics_screen.gd | 수입은 실제 지급, 지출은 성공 거래에 집계한다. 여덟 장소의 획득 종수는 상품별로 한 번, 구매와 지출은 결제 장소별로 센다. stage_items는 교환 전 누적 수량이다. spent_products는 전체 상품, spent_ramen은 주차장 지출이며 -1은 분리할 수 없는 이전 저장이다. 일시정지 메뉴가 세션을 통계 화면에 주입한다. | statistics_test.gd, progress_store_test.gd | src/game/, src/integrations/saves/, src/features/pause/, src/features/statistics/ |
-| 일시정지 | src/features/pause/pause_menu.tscn, pause_menu.gd `set_open` | ESC·포커스·pause, 저장/종료/ESC signal → Play | menu, punch_fever | src/features/pause/, src/features/play/play.gd |
+| 일시정지 | src/features/pause/pause_menu.tscn, pause_menu.gd `set_open`, `show_quit_failure` | ESC·포커스·pause, 저장/종료/ESC signal → Play | menu, punch_fever | src/features/pause/, src/features/play/play.gd |
 | 시각 효과 | src/features/play/effects/ | 세션의 결과를 표현, 별도 보상 지급 안 함 | coin_effect, drink_dispense, search_fever, punch_fever | src/features/play/effects/, src/features/play/play.gd |
 | 저장·호환 | src/integrations/saves/progress_store.gd `write`, `load_into`, `exists`, `backup` | 기존 ConfigFile 형식·정규화·검사·백업 | menu, purchase_price, progress_store | src/integrations/saves/, src/app/main.gd |
 | 카탈로그·에셋 | src/data/drink_catalog.gd.DATA, assets/ | 단일 상품 정의와 이미지/폰트; key·인덱스는 저장 계약 | vending_display | src/data/, assets/ |

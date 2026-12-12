@@ -252,8 +252,31 @@ func run_checks() -> void:
 		paused and game.pause_menu.status.text.contains("종료하지 않았습니다"),
 		"Failed save prevents quitting"
 	)
-	menu.store.path = test_path
 	game.pause_menu.resume_button.pressed.emit()
+	menu.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	check(
+		not auto_accept_quit and paused and game.pause_menu.overlay.visible
+		and game.pause_menu.status.text.contains("종료하지 않았습니다") and pause_music.playing,
+		"Closing the window keeps the game open and shows a failed save"
+	)
+	game.pause_menu.statistics_button.pressed.emit()
+	menu.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	check(
+		not game.pause_menu.statistics.visible and game.pause_menu.status.is_visible_in_tree()
+		and game.pause_menu.quit_button.has_focus(),
+		"Save failure returns from statistics to a visible retry action"
+	)
+	menu.store.path = test_path
+	game.session.money = 789
+	var saves := [0]
+	game.save_requested.connect(func(): saves[0] += 1)
+	menu.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	menu.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	check(
+		saves[0] == 1 and fresh.load(test_path) == OK and fresh.get_value("progress", "money") == 789
+		and not pause_music.playing and not paused,
+		"Repeated close requests save once on retry and stop music before exit"
+	)
 	menu.free()
 	DirAccess.remove_absolute(test_path)
 	DirAccess.remove_absolute(backup_path)

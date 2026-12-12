@@ -752,5 +752,5 @@ text = "닫기"
 [connection signal="pressed" from="ResultOverlay/Card/Margin/Contents/CloseButton" to="." method="_on_result_close_pressed"]
 [connection signal="unlock_requested" from="InfoOverlay/Card/SkillTree" to="." method="_on_unlock_drink_requested"]
 [connection signal="pressed" from="InfoOverlay/Card/CloseButton" to="." method="_on_info_close_pressed"]
-[connection signal="quit_requested" from="PauseMenu" to="." method="_on_pause_quit_requested"]
+[connection signal="quit_requested" from="PauseMenu" to="." method="request_quit"]
 [connection signal="save_requested" from="PauseMenu" to="." method="_on_pause_save_requested"]

@@ -84,6 +84,18 @@ func set_open(open: bool) -> void:
 		previous_focus.grab_focus()
 
 
+func show_quit_failure() -> void:
+	if is_instance_valid(settings):
+		settings.hide()
+	if is_instance_valid(statistics):
+		statistics.hide()
+	$Overlay/Design.show()
+	if not overlay.visible:
+		set_open(true)
+	quit_button.grab_focus()
+	show_save_status("저장하지 못해 종료하지 않았습니다. 다시 시도해주세요.", true)
+
+
 func show_save_status(message: String, failed: bool) -> void:
 	status.text = message.replace(" 다시 시도해주세요.", "\n다시 시도해주세요.") if failed else message
 	status.add_theme_color_override(

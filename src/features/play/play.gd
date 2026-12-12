@@ -1192,10 +1192,10 @@ func _on_pause_save_requested() -> void:
 	)
 
 
-func _on_pause_quit_requested() -> void:
+func request_quit() -> void:
 	_save_progress()
 	if last_save_error != OK:
-		pause_menu.show_save_status("저장하지 못해 종료하지 않았습니다. 다시 시도해주세요.", true)
+		pause_menu.show_quit_failure()
 		return
 	get_tree().paused = false
 	quit_requested.emit()
