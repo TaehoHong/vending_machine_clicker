@@ -187,10 +187,14 @@ func _summary() -> void:
 	for i in session.DRINK_DATA.size():
 		if session.drink_count(i) > 0:
 			species += 1
+	for item: Array in session.RAMEN.DATA:
+		if session.ramen_count(item[0]) > 0:
+			species += 1
 	var metrics := _columns(body, 32)
 	var total := _metric(metrics, "누적 획득 골드", AMOUNTS.format_gold(gold))
 	_exact_gold(total, gold)
-	_metric(metrics, "상품 구매 횟수", AMOUNTS.format_amount(session.purchase_count))
+	var purchases: int = session.purchase_count + session.ramen_purchases
+	_metric(metrics, "상품 구매 횟수", AMOUNTS.format_amount(purchases))
 	_metric(metrics, "획득 상품 종수", tr("%d종") % species)
 	var seconds := int(stats.play_seconds)
 	var elapsed := tr("%d시간 %d분") % [seconds / 3600, seconds / 60 % 60] if seconds >= 3600 else (
@@ -238,36 +242,57 @@ func _metric(parent: Control, title: String, value: String) -> Label:
 
 func _products() -> void:
 	var filters := _columns(body, 16)
-	_filter(filters, "스테이지", ["전체 스테이지", "첫 골목"], stage_filter,
-		func(index: int) -> void: stage_filter = index)
-	_filter(filters, "분류", ["전체 분류", "음료"], category_filter,
-		func(index: int) -> void: category_filter = index)
+	var stages := ["전체 스테이지", "첫 골목"]
+	var categories := ["전체 분류", "음료"]
+	if session.parking_unlocked():
+		stages.append("주차장")
+		categories.append("컵라면")
+	_filter(filters, "스테이지", stages, stage_filter, true)
+	_filter(filters, "분류", categories, category_filter, false)
+	for index in range(1, stages.size()):
+		if stage_filter in [0, index] and category_filter in [0, index]:
+			_product_group(index == 2)
+
+
+func _product_group(ramen: bool) -> void:
 	var machine := _columns(body, 16)
 	machine.custom_minimum_size.y = 32
-	_label(machine, tr("음료 자판기")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title := tr("컵라면") if ramen else tr("음료 자판기")
+	_label(machine, title).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label(machine, tr("구매 횟수"), &"MenuCaption")
-	_label(machine, AMOUNTS.format_amount(session.purchase_count))
+	var count: int = session.ramen_purchases if ramen else session.purchase_count
+	_label(machine, AMOUNTS.format_amount(count))
 	_label(machine, tr("지출 골드"), &"MenuCaption")
-	var spent: int = session.stats.spent_products
-	_exact_gold(_label(machine, AMOUNTS.format_gold(spent)), spent)
+	var spent: int = session.stats.spent_ramen
+	if spent < 0:
+		_label(machine, "—")
+	else:
+		if not ramen:
+			spent = session.stats.spent_products - spent
+		_exact_gold(_label(machine, AMOUNTS.format_gold(spent)), spent)
 	var grid := GridContainer.new()
-	grid.name = "Catalog"
+	grid.name = "RamenCatalog" if ramen else "Catalog"
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 24)
 	grid.add_theme_constant_override("v_separation", 8)
 	body.add_child(grid)
-	for i in session.DRINK_DATA.size():
-		var drink: Dictionary = session.DRINK_DATA[i]
+	var items: Array = session.RAMEN.DATA if ramen else session.DRINK_DATA
+	for i in items.size():
 		var row := _columns(grid, 8)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.custom_minimum_size.y = 48
-		_icon(row, load(drink.asset), Vector2(32, 48))
-		_label(row, tr(drink.name)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_label(row, AMOUNTS.format_amount(session.drink_count(i)))
+		if ramen:
+			_icon(row, session.RAMEN.texture(i), Vector2(48, 48))
+			_label(row, tr(items[i][1])).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_label(row, AMOUNTS.format_amount(session.ramen_count(items[i][0])))
+		else:
+			_icon(row, load(items[i].asset), Vector2(32, 48))
+			_label(row, tr(items[i].name)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_label(row, AMOUNTS.format_amount(session.drink_count(i)))
 
 
 func _filter(
-	parent: Control, title: String, choices: Array, chosen: int, select: Callable
+	parent: Control, title: String, choices: Array, chosen: int, stage: bool
 ) -> void:
 	var filter := OptionButton.new()
 	style_action(filter)
@@ -276,9 +301,22 @@ func _filter(
 	for choice: String in choices:
 		filter.add_item(tr(choice))
 	filter.select(chosen)
-	filter.disabled = session.purchase_count == 0
-	filter.item_selected.connect(select)
+	filter.disabled = session.purchase_count + session.ramen_purchases == 0
+	filter.item_selected.connect(_filter_products.bind(stage))
 	parent.add_child(filter)
+
+
+func _filter_products(index: int, stage: bool) -> void:
+	if stage:
+		stage_filter = index
+		if index != 0 and category_filter != index:
+			category_filter = 0
+	else:
+		category_filter = index
+		if index != 0 and stage_filter != index:
+			stage_filter = 0
+	_show_tab(1)
+	body.get_child(0).get_child(0 if stage else 1).grab_focus()
 
 
 func _icon(parent: Control, texture: Texture2D, area: Vector2) -> void:

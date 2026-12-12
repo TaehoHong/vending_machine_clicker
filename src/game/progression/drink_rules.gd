@@ -36,6 +36,10 @@ static func golden_chance(state: RefCounted) -> float:
 		return 0.0
 	if all_normal_enhancements_complete(state):
 		return 1.0
+	return melon_chance(state)
+
+
+static func melon_chance(state: RefCounted) -> float:
 	return minf(0.10, 0.001 + enhancement_count(state, 13) * 0.01)
 
 

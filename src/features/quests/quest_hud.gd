@@ -56,6 +56,8 @@ func refresh() -> void:
 		$Row/Surface.size.x = $Row.size.x
 		icon.texture = _goal_icon(current_id)
 		goal.text = tr(quest.title)
+		if quest.resource == "stamp":
+			goal.text = goal.text % quest.reward
 		count.text = "%d/%d" % [quest.progress, quest.target]
 		count.size.x = count.get_minimum_size().x
 		count.position.x = (220.0 if ready else 296.0) - count.size.x
@@ -88,6 +90,8 @@ func refresh() -> void:
 
 func _goal_icon(id: String) -> Texture2D:
 	match id:
+		"rescue_stamp":
+			return session.RAMEN.texture(0)
 		"can", "rescue_can":
 			return CAN
 		"first_purchase", "first_unlock":

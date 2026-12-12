@@ -85,6 +85,23 @@ func _initialize() -> void:
 		migrated.drinks == 13 and migrated.cans == 13 and migrated.purchase_count == 13,
 		"Missing cans and purchase count inherit reconstructed lifetime total"
 	)
+	legacy.set_value("progress", "extra_counts", {7: 1})
+	legacy.set_value("progress", "stage", "parking")
+	legacy.set_value("progress", "ramen_purchases", 2)
+	legacy.set_value("progress", "stats", {"spent_products": 302})
+	legacy.save(path)
+	store.load_into(migrated)
+	check(migrated.ramen_stamps == 2 and migrated.unlocked_ramen == ["hot_kimchi", "tempura_udon"]
+			and migrated.stats.spent_ramen == 202, "Legacy shelves, stamps and known spend migrate")
+	legacy.set_value("progress", "ramen_purchases", 11)
+	legacy.set_value("progress", "ramen_counts", {"gold_ramen": 1})
+	legacy.save(path)
+	store.load_into(migrated)
+	check(migrated.station_unlocked() and migrated.unlocked_ramen.size() == 7
+			and migrated.stats.spent_ramen == -1, "Keep completed stages and unknown split")
+	store.write(migrated)
+	store.load_into(migrated)
+	check(migrated.stats.spent_ramen == -1, "Unknown split stays unknown on reload")
 	_check_quest_recovery(store, path)
 	_check_tutorial_and_stats(store)
 	_check_early_progress_and_ending(store, path)
@@ -157,30 +174,46 @@ func _check_tutorial_and_stats(store: RefCounted) -> void:
 		"Spent materials remain in the acquisition total")
 	check(state.stats.spent_products == 100 and not state.claim_quest("first_unlock"),
 		"Only successful payments and claims count")
+	check(state.money == 45 and state.stats.gold_quest == 145 - earned,
+		"The first unlock pays only its immediate share")
 	state.advance(2.0, false)
 	state.facilities.alley.gold = 20
 	state.collect_facility_gold(10)
 	store.write(state)
+	state = SESSION.new()
 	store.load_into(state)
 	check(state.stats.play_seconds == 2.0 and not state.stats.partial,
 		"A new run keeps its complete history through reload")
 	check(state.stats.gold_facility == 10 and state.collect_facility_gold() == 10
 			and state.stats.gold_facility == 20,
 		"A restored pending payout enters statistics once at collection")
+	check(not state.purchase() and state.money == 65, "A failed purchase earns no bonus")
+	state.money = 102
+	check(state.purchase() and state.money == 30 and state.stats.gold_quest == 175 - earned,
+		"The second paid drink collects the remaining quest gold after a reload")
+	store.write(state)
+	state = SESSION.new()
+	store.load_into(state)
+	state.money = 105
+	check(state.purchase() and state.money == 0 and state.stats.gold_quest == 175 - earned,
+		"Later purchases do not repeat the bonus")
 
 
 func _check_early_progress_and_ending(store: RefCounted, path: String) -> void:
 	var state: RefCounted = SESSION.new()
-	state.money = 100
+	state.money = 202
 	state.cans = 5
-	check(state.unlock(2) and state.purchase(), "Actions can precede their tutorial steps")
+	check(state.unlock(2) and state.purchase() and state.purchase(),
+		"Actions can precede their tutorial steps")
 	while state.stats.search_wins == 0:
 		state.search()
 	var wallet: int = state.money
-	check(state.claim_quest("first_coin") and state.money == wallet,
+	check(state.claim_quest("first_coin") and state.money == wallet and state.stats.gold_quest == 0,
 		"A purchase completed before claiming the tutorial bypasses the top-up")
 	check(state.claim_quest("first_purchase") and state.claim_quest("first_unlock"),
 		"Earlier purchases and unlocks satisfy their own steps")
+	check(state.money == wallet + 75 and state.stats.gold_quest == 75,
+		"Claiming after two purchases grants both shares together")
 	check(not state.acknowledge_parking(), "Announcement cannot be consumed before collection")
 	state._apply_drink(7)
 	store.write(state)
@@ -196,6 +229,15 @@ func _check_early_progress_and_ending(store: RefCounted, path: String) -> void:
 	previous.save(path)
 	store.load_into(state)
 	check(state.parking_acknowledged, "Old completed saves do not replay the ending")
+	var old := ConfigFile.new()
+	old.set_value("progress", "legacy_quests", false)
+	old.set_value("progress", "tutorial_step", 3)
+	old.set_value("progress", "purchase_count", 1)
+	old.set_value("progress", "money", 102)
+	old.save(path)
+	store.load_into(state)
+	check(state.purchase() and state.money == 0,
+		"A save that already received all 75 gold has no deferred bonus")
 
 
 func _check_practice_opportunities(store: RefCounted) -> void:

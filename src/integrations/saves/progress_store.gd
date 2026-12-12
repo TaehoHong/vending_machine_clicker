@@ -55,11 +55,14 @@ func write(state: RefCounted) -> Error:
 		"can_quest_reward_claimed",
 		"legacy_quests",
 		"tutorial_step",
+		"second_purchase_reward_pending",
 		"bonus_search_practiced",
 		"fever_search_practiced",
 		"parking_acknowledged",
 		"stage",
 		"ramen_counts",
+		"ramen_stamps",
+		"unlocked_ramen",
 		"ramen_purchases",
 		"parking_clicks",
 		"parking_streak",
@@ -143,6 +146,11 @@ func load_into(state: RefCounted) -> void:
 	state.legacy_quests = save.get_value("progress", "legacy_quests", true) == true
 	var step: Variant = save.get_value("progress", "tutorial_step", 0)
 	state.tutorial_step = clampi(step, 0, state.QUESTS.TUTORIAL.size()) if step is int else 0
+	state.second_purchase_reward_pending = (
+		not state.legacy_quests and state.tutorial_step == state.QUESTS.TUTORIAL.size()
+		and state.purchase_count == 1
+		and save.get_value("progress", "second_purchase_reward_pending", false) == true
+	)
 	state.bonus_search_practiced = (
 		save.get_value("progress", "bonus_search_practiced",
 			state.legacy_quests and state.coin_bonus() > 0) == true
@@ -169,6 +177,17 @@ func load_into(state: RefCounted) -> void:
 				_:
 					if value is int:
 						state.stats[key] = maxi(value, 0)
+	if state.ramen_purchases > 0:
+		if not history is Dictionary or not history.has("spent_ramen"):
+			# 이전 합산 지출에서 구매 순번별 확정 가격만 분리한다.
+			for i in range(state.ramen_purchases):
+				var price: int = state.ECONOMY.current_draw_price(state, i)
+				if price > state.stats.spent_products - state.stats.spent_ramen:
+					state.stats.spent_ramen = -1
+					break
+				state.stats.spent_ramen += price
+		elif history.spent_ramen == -1 or state.stats.spent_ramen > state.stats.spent_products:
+			state.stats.spent_ramen = -1
 	var known: int = state.drinks + int(FACILITIES.state(state).collected_cans)
 	known += int(state.stats.quest_cans)
 	var prior: Variant = save.get_value("progress", "earlier_cans", maxi(0, state.cans - known))
@@ -190,6 +209,9 @@ func load_into(state: RefCounted) -> void:
 func _load_parking(save: ConfigFile, state: RefCounted) -> void:
 	state.stage = "alley"
 	state.ramen_counts.clear()
+	state.unlocked_ramen.clear()
+	state.ramen_stamps = 0
+	state.ramen_purchases = 0
 	if not state.parking_unlocked():
 		return
 	if save.get_value("progress", "stage", "alley") == "parking":
@@ -205,6 +227,18 @@ func _load_parking(save: ConfigFile, state: RefCounted) -> void:
 		var value: Variant = save.get_value("progress", key, 0)
 		if value is int:
 			state.set(key, clampi(value, 0, 1000000000))
+	var stamps: Variant = save.get_value("progress", "ramen_stamps", state.ramen_purchases)
+	if stamps is int:
+		state.ramen_stamps = clampi(stamps, 0, 1000000000)
+	var legacy := not save.has_section_key("progress", "unlocked_ramen")
+	var opened: Variant = save.get_value("progress", "unlocked_ramen", [])
+	for i in range(2, state.RAMEN.DATA.size()):
+		var key: String = state.RAMEN.DATA[i][0]
+		# 이전 자동 진열은 일반 1~6회, 골드 10회였다.
+		var threshold := 10 if key == state.RAMEN.GOLD else i - 1
+		if (state.ramen_count(key) > 0 or (opened is Array and key in opened)
+				or (legacy and state.ramen_purchases >= threshold)):
+			state.unlocked_ramen.append(key)
 	state.parking_streak = mini(state.parking_streak, 2)
 	state.parking_sale_remainder = mini(state.parking_sale_remainder, 4)
 	state.parking_after_miss = save.get_value("progress", "parking_after_miss", false) == true

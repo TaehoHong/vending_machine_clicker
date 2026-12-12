@@ -47,7 +47,7 @@ var machine_hit_tween: Tween
 var last_punch_point := Vector2.ZERO
 var punch_coin_phase: float = 0.0
 var parking_view: PARKING_VIEW
-var parking_catalog: PanelContainer
+var parking_catalog: Control
 var stage_button: Button
 var alley_background: Texture2D
 
@@ -544,7 +544,7 @@ func _claim_quest(quest_id: String) -> void:
 		and not session.quest_status("first_unlock").ready and session.cans >= DRINK_DATA[2].cost
 	):
 		$Navigation/AbilityButton.grab_focus()
-	if quest.reward <= 0:
+	if quest.reward <= 0 or quest.resource == "stamp":
 		return
 	var effect := preload("res://src/features/quests/reward_fx.gd").new()
 	effect.name = "QuestRewardFX"
@@ -562,7 +562,6 @@ func _setup_coin_slot() -> void:
 	# 비활성화 상태에도 기본 테마의 사각형이 나타나지 않도록 모두 투명 처리.
 	for state in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		shop_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_position_coin_slot()
 
 
 func _position_coin_slot() -> void:
@@ -579,6 +578,7 @@ func _position_coin_slot() -> void:
 	shop_button.position = machine_home + Vector2(216, 139) * factor
 	shop_button.size = Vector2(64, 63) * factor
 	if is_instance_valid(parking_view):
+		DESIGN.fit(parking_catalog, size)
 		parking_view.position = origin
 		parking_view.scale = Vector2.ONE * factor
 		stage_button.position = origin + Vector2(506, 584) * factor
@@ -626,6 +626,12 @@ func _update_purchase_machine() -> void:
 		coin.queue_redraw()
 	var machine: Control = $VendingMachine
 	var relative_scale := Vector2(pose.x, pose.y)
+	if session.stage == "parking":
+		var cabinet := parking_view.cabinet
+		cabinet.pivot_offset = cabinet.size * Vector2(0.5, 1.0)
+		cabinet.scale = relative_scale
+		cabinet.rotation = pose.z
+		return
 	var feet := Vector2(137.6, 398.0)
 	var foot_offset := feet - (relative_scale * feet).rotated(pose.z)
 	machine.position = machine_home + foot_offset * $Design.scale
@@ -741,12 +747,12 @@ func _buy_parking_ramen() -> void:
 	var key := session.buy_ramen()
 	if key.is_empty():
 		return
-	$VendingInsert.play()
-	for item: Array in session.RAMEN.DATA:
-		if item[0] == key:
-			ability_toast.call("present_latest", tr(item[1]), tr(item[2]))
-			break
 	_finish_action("")
+	for i in session.RAMEN.DATA.size():
+		if session.RAMEN.DATA[i][0] == key:
+			var bonus := tr("역 앞 가판대 해금") if key == session.RAMEN.GOLD else ""
+			_start_purchase_effect(session.ramen_purchases, i, bonus)
+			break
 
 
 func _purchase_bonus_label(drink_index: int, coin_bonus: int) -> String:
@@ -771,26 +777,36 @@ func _start_purchase_effect(purchase_id: int, drink_index: int, bonus: String) -
 		add_child(effect)
 		move_child(effect, ability_toast.get_index())
 	var reduced: bool = get_node("/root/Preferences").values.reduce_motion
-	var data: Dictionary = DRINK_DATA[drink_index]
+	var texture: Texture2D
 	var design: Control = $Design
 	var machine_offset := (machine_home - design.position) / design.scale
 	coin.position = design.position
 	coin.scale = design.scale
-	coin.target = machine_offset + Vector2(247.0, 181.0)
-	coin.machine = $VendingMachine
 	coin.reduced = reduced
-	coin.tint = Color(data.color)
-	coin.winner = data.display_slot
-	for index in DRINK_DATA.size():
-		if session.drink_unlocked(index):
-			var slot: int = DRINK_DATA[index].display_slot
-			coin.slots.append(slot)
-			coin.shelves[slot] = display_shadows[slot].get_rect().get_center()
-	coin.slots.sort()
-	drink.outlet = machine_offset + Vector2(136.0, 333.0)
+	if session.stage == "parking":
+		parking_view.configure_draw(coin, drink_index)
+		texture = session.RAMEN.texture(drink_index)
+		drink.outlet = PARKING_VIEW.MACHINE_RECT.position + Vector2(112, 272)
+		drink.is_cup = true
+		drink.is_gold = session.RAMEN.DATA[drink_index][0] == session.RAMEN.GOLD
+		stage_button.disabled = true
+	else:
+		var data: Dictionary = DRINK_DATA[drink_index]
+		texture = load(data.asset)
+		coin.target = machine_offset + Vector2(247.0, 181.0)
+		coin.machine = $VendingMachine
+		coin.tint = Color(data.color)
+		coin.winner = data.display_slot
+		for index in DRINK_DATA.size():
+			if session.drink_unlocked(index):
+				var slot: int = DRINK_DATA[index].display_slot
+				coin.slots.append(slot)
+				coin.shelves[slot] = display_shadows[slot].get_rect().get_center()
+		coin.slots.sort()
+		drink.outlet = machine_offset + Vector2(136.0, 333.0)
 	drink.destination = (ability_receipt_position() - design.position) / design.scale
 	drink.reduced = reduced
-	drink.configure(load(data.asset), coin.tint, bonus)
+	drink.configure(texture, coin.tint, bonus)
 	drink.fit(design)
 	resized.connect(drink.fit.bind(design))
 	for entry: Dictionary in _purchase_effects.values():
@@ -836,11 +852,14 @@ func _finish_purchase_effect(purchase_id: int) -> void:
 	if not _purchase_effects.has(purchase_id):
 		return
 	var entry: Dictionary = _purchase_effects[purchase_id]
+	_purchase_effects.erase(purchase_id)
+	if entry.coin.reduced:
+		_close_backpack_after_receipt()
 	entry.coin.hide()
 	entry.coin.queue_free()
-	_purchase_effects.erase(purchase_id)
 	_update_purchase_machine()
-	session.finish_purchase(purchase_id)
+	if session.stage == "alley":
+		session.finish_purchase(purchase_id)
 	_process(0)
 	_refresh_ui()
 
@@ -911,6 +930,12 @@ func _refresh_ui() -> void:
 	money_label.tooltip_text = ""
 	DESIGN.fit_text(money_label, 80)
 	var price: int = session.current_draw_price()
+	var in_parking := session.stage == "parking"
+	var empty := (
+		session.purchasable_ramen().is_empty() if in_parking
+		else session.purchasable_drinks().is_empty()
+	)
+	price_label.visible = not empty
 	price_label.text = AMOUNTS.format_gold(price)
 	DESIGN.fit_text(price_label, 56)
 	price_label.tooltip_text = "%s Gold" % AMOUNTS.format_amount(price)
@@ -925,7 +950,7 @@ func _refresh_ui() -> void:
 	_refresh_quests()
 	shop_button.disabled = (
 		result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
-		or session.purchasable_drinks().is_empty()
+		or empty
 		or session.punch_purchase_delay > 0
 	)
 	earn_button.disabled = (
@@ -939,18 +964,15 @@ func _refresh_ui() -> void:
 		not earn_button.disabled and session.punch_fever_remaining <= 0
 	)
 	if is_instance_valid(parking_view):
-		var in_parking := session.stage == "parking"
 		stage_button.visible = session.parking_unlocked() and session.parking_acknowledged
 		stage_button.disabled = (
 			result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
-			or session.inserting_coin or session.search_fever_remaining > 0
+			or not _purchase_effects.is_empty() or session.inserting_coin
+			or session.search_fever_remaining > 0
 			or session.punch_fever_remaining > 0 or session.punch_purchase_delay > 0
 		)
 		if in_parking:
-			shop_button.disabled = (
-				result_overlay.visible or info_overlay.visible or is_instance_valid(facilities_screen)
-			)
-			parking_view.refresh(AMOUNTS.format_gold(session.ramen_price()))
+			parking_view.refresh("" if empty else AMOUNTS.format_gold(session.ramen_price()))
 
 
 func _on_menu_button_pressed() -> void:
@@ -972,10 +994,9 @@ func _layout_quests() -> void:
 
 
 func _refresh_quests() -> void:
-	if session.stage == "parking":
-		$QuestHud.hide()
-		return
 	$QuestHud.refresh()
+	if session.stage == "parking":
+		parking_view.status_panel.visible = not $QuestHud.visible
 	_layout_quests()
 
 
@@ -1147,7 +1168,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_ui()
 		if info_overlay.visible:
-			_refresh_skill_tree()
+			if session.stage == "parking":
+				parking_view.refresh_catalog()
+			else:
+				_refresh_skill_tree()
 		if result_overlay.visible:
 			_update_result(7)
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
@@ -1277,15 +1301,14 @@ func _setup_parking() -> void:
 	alley_background = world_background.texture
 	parking_view = PARKING_VIEW.new()
 	parking_view.session = session
+	parking_view.purchase = shop_button
+	parking_view.unlock_requested.connect(_unlock_ramen)
 	add_child(parking_view)
+	var wallet := DESIGN.shape($Design, "재화 / 작은 어두운 프레임")
+	parking_view.status_panel.add_theme_stylebox_override("panel", wallet.get_theme_stylebox("panel"))
 	move_child(parking_view, $VendingMachine.get_index())
 	parking_catalog = parking_view.create_catalog(_on_info_close_pressed)
 	info_overlay.add_child(parking_catalog)
-	parking_catalog.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	parking_catalog.offset_left = -270
-	parking_catalog.offset_right = 270
-	parking_catalog.offset_top = -250
-	parking_catalog.offset_bottom = 250
 	stage_button = _parking_button(_change_stage)
 	_refresh_stage_art()
 
@@ -1330,4 +1353,13 @@ func _open_parking_catalog() -> void:
 		return
 	parking_view.refresh_catalog()
 	info_overlay.show()
+	parking_view.slots[parking_view.selected].grab_focus()
 	_refresh_ui()
+
+
+func _unlock_ramen(index: int) -> void:
+	if get_tree().paused or not info_overlay.visible or not session.unlock_ramen(index):
+		return
+	parking_view.refresh_catalog()
+	parking_view.slots[index].grab_focus()
+	_finish_action("")

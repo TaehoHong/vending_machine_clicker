@@ -229,7 +229,7 @@ func _check_onboarding() -> void:
 	game._on_info_close_pressed()
 	var before: int = game.session.money
 	await tap(hud.claim_button.get_global_rect().get_center())
-	check(game.session.money == before + 75 and hud.current_id.is_empty(),
+	check(game.session.money == before + 45 and hud.current_id.is_empty(),
 		"An independent drink unlock finishes the tutorial and pays once")
 	# 성장 실습은 다음 실제 수색까지 계속 보이고 클릭을 가로채지 않는다.
 	check(hud.visible and hud.claim_button.disabled, "A practice hint has no claim action")

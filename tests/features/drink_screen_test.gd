@@ -143,6 +143,8 @@ func run_checks() -> void:
 	assert(screen.detail_rule_rows[7].text == "+0.1%p")
 	await tap(screen.buttons[2])
 	assert(is_equal_approx(ion_art.modulate.a, 1.0), "Unlock immediately restores full opacity")
+	assert(not design.shape(screen.slot_states[2], "State / 해금됨").visible)
+	assert(design.shape(screen.slot_states[0], "State / 해금됨").visible)
 	await capture("unlocked-clear")
 	assert(game.session.ion_unlocked and game.session.cans == 13 and game.session.drinks == 0)
 	assert(not screen.buttons[2].is_visible_in_tree(), "Unlocked drinks have no purchase button")

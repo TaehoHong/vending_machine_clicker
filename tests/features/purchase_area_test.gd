@@ -110,6 +110,12 @@ func run_checks() -> void:
 	game.ability_toast.animation.pause()
 	game.ability_toast.animation.custom_step(2.0)
 	assert(not game.ability_toast.visible, "Ability receipt never queues an acquisition toast")
+	game.session.water_count = 10
+	game.session.green_tea_count = 10
+	game.session.money = 10000
+	game._refresh_ui()
+	assert(game.shop_button.disabled and not game.price_label.visible)
+	assert(not game.get_node("VendingMachine/ControlsArt")._purchase_enabled)
 	game.free()
 	await create_timer(0.15).timeout
 	print("Payment panel, inert display shelves, search and coin feedback checks passed.")

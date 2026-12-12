@@ -767,3 +767,90 @@ msgstr "默认晃动 · 已选"
 
 msgid "흔들림 줄이기 · 켬 · 선택됨"
 msgstr "减少晃动 · 已选"
+
+msgid "주문 도장 %d"
+msgstr "订单印章 %d"
+
+msgid "도장 %d개 받기"
+msgstr "领取%d枚印章"
+
+msgid "도장 %d개로 해금"
+msgstr "用%d枚印章解锁"
+
+msgid "추첨 확률 %s"
+msgstr "抽取概率 %s"
+
+msgid "컵라면"
+msgstr "杯面"
+
+msgid "골드 라면 확정"
+msgstr "必出黄金拉面"
+
+msgid "계란 치킨"
+msgstr "鸡蛋鸡肉面"
+
+msgid "수색 성공 골드 +2 · 최대 +10"
+msgstr "搜寻成功时金币+2（最多+10）"
+
+msgid "해물"
+msgstr "海鲜面"
+
+msgid "꽝 다음 수색 필요 클릭 −1 · 최대 −3"
+msgstr "落空后，下次搜寻所需点击次数−1（最多−3）"
+
+msgid "매운 김치"
+msgstr "辣泡菜面"
+
+msgid "3연속 성공 보너스 +20% · 최대 +60%"
+msgstr "连续成功3次的奖励+20%（最多+60%）"
+
+msgid "튀김우동"
+msgstr "天妇罗乌冬面"
+
+msgid "손님 방문 간격 −2%p · 최대 −10%"
+msgstr "顾客到访间隔缩短2个百分点（最多10%）"
+
+msgid "야키소바"
+msgstr "日式炒面"
+
+msgid "손님 2개 구매 확률 +3%p · 최대 15%"
+msgstr "顾客买2件的概率提高3个百分点（最高15%）"
+
+msgid "카레"
+msgstr "咖喱面"
+
+msgid "상품 1개 매출 +4%p · 최대 +20%"
+msgstr "每件商品的销售额提高4个百分点（最多20%）"
+
+msgid "치즈볶음면"
+msgstr "芝士炒面"
+
+msgid "5개 판매마다 개당 매출의 50% · 최대 150%"
+msgstr "每售出5件可获得单价的50%（最多150%）"
+
+msgid "초매운 대컵"
+msgstr "特辣大杯面"
+
+msgid "획득 시 8초간 수색 필요 클릭 절반"
+msgstr "获得后8秒内搜寻所需点击次数减半"
+
+msgid "골드 라면"
+msgstr "黄金拉面"
+
+msgid "최초 획득 시 역 앞 가판대 해금"
+msgstr "首次获得时解锁车站前的小卖部"
+
+msgid "주차장"
+msgstr "停车场"
+
+msgid "역 앞 가판대 해금"
+msgstr "车站前的小卖部已解锁"
+
+msgid "매운맛 피버 %d초"
+msgstr "辣味狂热 %d秒"
+
+msgid "첫 골목으로"
+msgstr "前往首条小巷"
+
+msgid "주차장으로"
+msgstr "前往停车场"

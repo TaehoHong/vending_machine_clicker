@@ -96,7 +96,7 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 
 ## 스테이지 2 주차장 시안
 
-[주차장 · 컵라면 가방 배치](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=345adf98-6b85-80be-8009-10e16c59aedf)는 `05 · 향후 에셋·공통 원본`의 배치 보드다. 가방은 편집 가능한 이미지 레이어이며 [기존 게임 원화](../src/shared/ui/icons/backpack_closed.png)를 사용한다. 게임에서는 첫 골목과 같은 위치·크기·버튼을 공유하고 주차장에서 컵라면 목록을 연다.
+[주차장 · 컵라면 가방 배치](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=6587dfe1-cdcc-8063-8008-cfe00be50226&layout=layers&board-id=345adf98-6b85-80be-8009-10e16c59aedf)는 `05 · 향후 에셋·공통 원본`의 배치 보드다. 가방은 편집 가능한 이미지 레이어이며 [기존 게임 원화](../src/shared/ui/icons/backpack_closed.png)를 사용한다. 게임에서는 첫 골목과 같은 위치·크기·버튼을 공유하고 주차장에서 컵라면 3×3 진열과 선택 상세를 연다.
 
 [컵라면 9종 원화](https://design.penpot.app/?screen=workspace&team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&layout=layers&board-id=834dfd1e-b0ee-80cb-8009-08f46837352b)는 `02 · 에셋`의 메인 컴포넌트다. 게임은 [런타임 에셋](../assets/parking/)에서 배경·빈 본체·상품 시트를 읽고, 진열 상품을 각 칸에 표시한다. 주차장 게임 HUD와 컵라면 능력 패널의 Penpot 편집 보드는 반영 대기다.
 
@@ -109,6 +109,11 @@ Penpot `02 · 에셋`에서 [닫힌 백팩](https://design.penpot.app/?screen=wo
 주차장 라멘 자판기는 [A안 · 적갈색 개방형 본체](stage-two-parking/terracotta.png)를 채택했다. [주차장 시안 보드](stage-two-parking/concepts.html)에서 첫 진열 2종과 전체 진열 12종을 확인할 수 있다. B안은 비교용이다. 각 [라멘 PNG](stage-two-parking/menu)는 투명 배경이며 자판기 본체와 별도로 편집·배치할 수 있다. 보드의 배치 단위는 1152×648이며 퀘스트·골드 수치는 화면 검토용이다.
 
 ## 미동기화·검수 대기
+
+2026-12-12 Penpot 플러그인에 연결된 세션이 없어 대상 파일 ID를 대조하거나 편집하지 못했다. [주차장 가방 배치](#스테이지-2-주차장-시안)와 같은 파일의 플레이·음료·통계·모션 보드에 아래 변경을 반영하고 저장 후 확인해야 한다.
+
+- `src/features/play/parking_view.gd`에서 `assets/parking/machine.png`와 `cups.png`를 월드와 가방에 같은 순서로 배치한다. 도장 잔액은 재화 프레임을 쓰고 잠금·해금 가능·선택·첫 획득을 구분한다. 투입부 호버·초점·누름과 후보 소진 상태를 포함한다.
+- `src/features/play/play.gd`와 `effects/drink_dispense_fx.gd`의 컵 배출·가방 수납·골드 라면 강조·모션 감소, `src/features/drinks/drink_screen.gd`의 첫 획득 체크, `src/features/quests/quest_hud.gd`의 부족 도장 수령, `src/features/statistics/statistics_screen.gd`의 두 자판기 필터와 지출 구분이 대상이다.
 
 2026-12-03 하단 아이콘 변경은 기본 플레이 보드에 반영했다. `03 · 현재 모션`의 기존 수납 키프레임은 새 아이콘 배치와 병 도착 좌표의 연속 검수가 남아 있다.
 

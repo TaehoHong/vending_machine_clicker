@@ -767,3 +767,90 @@ msgstr "通常の揺れ · 選択中"
 
 msgid "흔들림 줄이기 · 켬 · 선택됨"
 msgstr "揺れを抑える · 選択中"
+
+msgid "주문 도장 %d"
+msgstr "注文スタンプ %d"
+
+msgid "도장 %d개 받기"
+msgstr "スタンプ%d個を受け取る"
+
+msgid "도장 %d개로 해금"
+msgstr "スタンプ%d個で解放"
+
+msgid "추첨 확률 %s"
+msgstr "抽選確率 %s"
+
+msgid "컵라면"
+msgstr "カップ麺"
+
+msgid "골드 라면 확정"
+msgstr "ゴールドラーメン確定"
+
+msgid "계란 치킨"
+msgstr "チキンたまご"
+
+msgid "수색 성공 골드 +2 · 최대 +10"
+msgstr "探索成功時にゴールド+2（最大+10）"
+
+msgid "해물"
+msgstr "シーフード"
+
+msgid "꽝 다음 수색 필요 클릭 −1 · 최대 −3"
+msgstr "空振りの次の探索は必要クリック数−1（最大−3）"
+
+msgid "매운 김치"
+msgstr "辛口キムチ"
+
+msgid "3연속 성공 보너스 +20% · 최대 +60%"
+msgstr "3連続成功ボーナス+20%（最大+60%）"
+
+msgid "튀김우동"
+msgstr "天ぷらうどん"
+
+msgid "손님 방문 간격 −2%p · 최대 −10%"
+msgstr "来店間隔−2ポイント（最大−10%）"
+
+msgid "야키소바"
+msgstr "焼きそば"
+
+msgid "손님 2개 구매 확률 +3%p · 최대 15%"
+msgstr "2個購入の確率+3ポイント（最大15%）"
+
+msgid "카레"
+msgstr "カレー"
+
+msgid "상품 1개 매출 +4%p · 최대 +20%"
+msgstr "1個あたりの売上+4ポイント（最大+20%）"
+
+msgid "치즈볶음면"
+msgstr "チーズ焼きそば"
+
+msgid "5개 판매마다 개당 매출의 50% · 최대 150%"
+msgstr "5個売るごとに単価の50%を獲得（最大150%）"
+
+msgid "초매운 대컵"
+msgstr "激辛ビッグカップ"
+
+msgid "획득 시 8초간 수색 필요 클릭 절반"
+msgstr "獲得時、8秒間探索の必要クリック数が半減"
+
+msgid "골드 라면"
+msgstr "ゴールドラーメン"
+
+msgid "최초 획득 시 역 앞 가판대 해금"
+msgstr "初回獲得で駅前の売店を解放"
+
+msgid "주차장"
+msgstr "駐車場"
+
+msgid "역 앞 가판대 해금"
+msgstr "駅前の売店を解放"
+
+msgid "매운맛 피버 %d초"
+msgstr "激辛フィーバー %d秒"
+
+msgid "첫 골목으로"
+msgstr "最初の路地へ"
+
+msgid "주차장으로"
+msgstr "駐車場へ"

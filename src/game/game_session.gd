@@ -93,7 +93,35 @@ func ramen_level(key: String) -> int:
 
 
 func ramen_visible(item: Array) -> bool:
-	return ramen_purchases >= int(item[4])
+	return item[4] == 0 or item[0] in unlocked_ramen
+
+
+func unlock_ramen(index: int) -> bool:
+	if stage != "parking" or index < 0 or index >= RAMEN.DATA.size():
+		return false
+	var item: Array = RAMEN.DATA[index]
+	if ramen_visible(item) or ramen_stamps < item[4]:
+		return false
+	ramen_stamps -= item[4]
+	unlocked_ramen.append(item[0])
+	return true
+
+
+func gold_ramen_chance() -> float:
+	if RAMEN.GOLD not in unlocked_ramen or station_unlocked():
+		return 0.0
+	for item: Array in RAMEN.DATA:
+		if item[0] != RAMEN.GOLD and ramen_count(item[0]) < item[3]:
+			return DRINKS.melon_chance(self)
+	return 1.0
+
+
+func purchasable_ramen() -> Array[String]:
+	var pool: Array[String] = []
+	for item: Array in RAMEN.DATA:
+		if ramen_visible(item) and (item[0] == "extra_hot" or ramen_count(item[0]) < item[3]):
+			pool.append(item[0])
+	return pool
 
 
 func ramen_price() -> int:
@@ -103,16 +131,20 @@ func ramen_price() -> int:
 func buy_ramen() -> String:
 	if stage != "parking" or money < ramen_price():
 		return ""
-	var candidates: Array[String] = []
-	for item: Array in RAMEN.DATA:
-		if item[0] != RAMEN.GOLD and ramen_visible(item):
-			candidates.append(item[0])
-	var key: String = candidates.pick_random()
-	if ramen_purchases >= RAMEN.STAMP_TARGET and not station_unlocked():
-		key = RAMEN.GOLD
+	var candidates := purchasable_ramen()
+	if candidates.is_empty():
+		return ""
+	var chance := gold_ramen_chance()
+	var key := RAMEN.GOLD
+	if chance < 1.0 and randf() >= chance:
+		candidates.erase(RAMEN.GOLD)
+		key = "egg_chicken" if candidates.is_empty() else candidates.pick_random()
 	var price := ramen_price()
 	money -= price
 	stats.spent_products += price
+	if stats.spent_ramen >= 0:
+		stats.spent_ramen += price
+	ramen_stamps += 1
 	ramen_purchases += 1
 	ramen_counts[key] = ramen_count(key) + 1
 	if key == "extra_hot":
@@ -215,6 +247,7 @@ func purchase() -> bool:
 	money -= price
 	stats.spent_products += price
 	purchase_count += 1
+	QUESTS.on_drink_purchase(self)
 	last_drink = selected
 	_apply_drink(last_drink)
 	pending_purchases[purchase_count] = last_drink

@@ -92,6 +92,37 @@ func run_checks() -> void:
 	await press_escape()
 	check(paused and entry.has_focus(), "Records return focus to the pause entry")
 	game.pause_menu.set_open(false)
+	game.session.purchase_count = 104
+	game.session.ramen_purchases = 11
+	game.session.stats.spent_products = 1500
+	game.session.stats.spent_ramen = 1200
+	game.session.water_count = 1
+	game.session.green_tea_count = 1
+	game.session.ion_count = 1
+	for i in range(3, 15):
+		game.session.extra_counts[i] = 1
+	for i in 6:
+		game.session.ramen_counts[game.session.RAMEN.DATA[i][0]] = 1
+	game.pause_menu.set_open(true)
+	await click(entry)
+	var summary: Array[String] = []
+	for label: Label in screen.body.find_children("*", "Label", true, false):
+		summary.append(label.text)
+	check("115" in summary and "21종" in summary, "Both stages count toward purchases and species")
+	await click(screen.tabs[1])
+	var prices: Array[String] = []
+	for label: Label in screen.body.find_children("*", "Label", true, false):
+		prices.append(label.tooltip_text)
+	check("300 Gold" in prices and "1,200 Gold" in prices, "Machine spending is separated")
+	filters = screen.body.find_children("*", "OptionButton", true, false)
+	filters[0].item_selected.emit(2)
+	check(not screen.body.has_node("Catalog") and screen.body.has_node("RamenCatalog"),
+		"Parking filter shows only ramen")
+	filters = screen.body.find_children("*", "OptionButton", true, false)
+	filters[1].item_selected.emit(1)
+	check(screen.body.has_node("Catalog") and not screen.body.has_node("RamenCatalog"),
+		"Drink category restores the beverage catalog")
+	game.pause_menu.set_open(false)
 	game.queue_free()
 	await process_frame
 	print("Statistics checks: %d failures" % failures)

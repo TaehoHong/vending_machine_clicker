@@ -253,7 +253,7 @@ func _refresh_selection() -> void:
 			var locked := DESIGN.shape(badge, "State / 미해금")
 			var unlocked := DESIGN.shape(badge, "State / 해금됨")
 			locked.visible = not acquired
-			unlocked.visible = acquired
+			unlocked.visible = int(counts.get(i, 0)) > 0
 			DESIGN.shape(badge, "State / 선택").visible = selected_index == i
 	for i in buttons:
 		var acquired: bool = unlocked_indices.has(i)

@@ -8,10 +8,13 @@ var quest_reward_claimed: bool = false
 var can_quest_reward_claimed: bool = false
 var legacy_quests: bool = false
 var tutorial_step: int = 0
+var second_purchase_reward_pending: bool = false
 var bonus_search_practiced: bool = false
 var fever_search_practiced: bool = false
 var parking_acknowledged: bool = false
 var stage: String = "alley"
+var ramen_stamps: int = 0
+var unlocked_ramen: Array[String] = []
 var ramen_counts: Dictionary = {}
 var ramen_purchases: int = 0
 var parking_clicks: int = 0
@@ -24,7 +27,7 @@ var earlier_cans: int = 0
 const INITIAL_STATS: Dictionary = {
 	"partial": false, "play_seconds": 0.0,
 	"gold_search": 0, "gold_punch": 0, "gold_quest": 0, "gold_facility": 0,
-	"spent_products": 0, "spent_upgrades": 0,
+	"spent_products": 0, "spent_ramen": 0, "spent_upgrades": 0,
 	"search_clicks": 0, "search_results": 0, "search_wins": 0, "search_best": 0,
 	"punch_hits": 0, "punch_wins": 0, "punch_best": 0,
 	"manual_cans": 0, "auto_cans": 0, "spent_cans": 0, "quest_cans": 0,

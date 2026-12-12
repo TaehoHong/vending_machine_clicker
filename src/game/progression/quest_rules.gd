@@ -1,6 +1,7 @@
 extends RefCounted
 
 const TUTORIAL: Array[String] = ["first_coin", "first_purchase", "first_unlock"]
+const SECOND_PURCHASE_REWARD := 30
 const BONUS_SEARCH_HINT := "자판기 밑을 수색해 오른 보상을 확인하세요"
 const TITLES: Dictionary = {
 	"first_coin": "자판기 밑 수색", "first_purchase": "첫 음료",
@@ -31,8 +32,22 @@ static func rescue_cans(state: RefCounted) -> int:
 	return maxi(0, least - state.cans)
 
 
+static func rescue_stamps(state: RefCounted) -> int:
+	if not state.purchasable_ramen().is_empty():
+		return 0
+	var least := -1
+	for item: Array in state.RAMEN.DATA:
+		if not state.ramen_visible(item) and (least < 0 or item[4] < least):
+			least = item[4]
+	return maxi(0, least - state.ramen_stamps)
+
+
 static func ids(state: RefCounted) -> Array[String]:
 	var result: Array[String] = []
+	if state.stage == "parking":
+		if rescue_stamps(state) > 0:
+			result.append("rescue_stamp")
+		return result
 	if rescue_cans(state) > 0:
 		result.append("rescue_can")
 	result.append_array(state.QUEST_IDS if state.legacy_quests else TUTORIAL)
@@ -48,7 +63,14 @@ static func status(state: RefCounted, id: String) -> Dictionary:
 	var resource := "gold"
 	var claimed := false
 	var available := true
-	if id == "coin" or id == "can":
+	if state.stage == "parking":
+		if id != "rescue_stamp":
+			return {}
+		reward = rescue_stamps(state)
+		progress = int(reward > 0)
+		title = "도장 %d개 받기"
+		resource = "stamp"
+	elif id == "coin" or id == "can":
 		if not state.legacy_quests:
 			return {}
 		var is_can := id == "can"
@@ -77,7 +99,9 @@ static func status(state: RefCounted, id: String) -> Dictionary:
 				resource = "can"
 			"first_unlock":
 				progress = int(state.ion_unlocked or not state.unlocked_drinks.is_empty())
-				reward = 75
+				reward = 45
+				if state.purchase_count >= 2:
+					reward += SECOND_PURCHASE_REWARD
 	else:
 		return {}
 	return {
@@ -98,20 +122,37 @@ static func claim(state: RefCounted, id: String) -> bool:
 			if not state.quest_reward_claimed:
 				return false
 			state.can_quest_reward_claimed = true
+		"rescue_stamp":
+			state.ramen_stamps += int(quest.reward)
+			return true
 		"rescue_can":
 			pass
 		_:
 			state.tutorial_step += 1
+			if id == "first_unlock":
+				state.second_purchase_reward_pending = state.purchase_count == 1
 	if quest.resource == "can":
 		state.cans += int(quest.reward)
 		state.stats.quest_cans += int(quest.reward)
 	else:
-		state.money += int(quest.reward)
-		state.stats.gold_quest += int(quest.reward)
+		_grant_gold(state, quest.reward)
 	return true
 
 
+static func on_drink_purchase(state: RefCounted) -> void:
+	if state.second_purchase_reward_pending and state.purchase_count == 2:
+		state.second_purchase_reward_pending = false
+		_grant_gold(state, SECOND_PURCHASE_REWARD)
+
+
+static func _grant_gold(state: RefCounted, amount: int) -> void:
+	state.money += amount
+	state.stats.gold_quest += amount
+
+
 static func practice_hint(state: RefCounted, context: String) -> String:
+	if state.stage == "parking":
+		return ""
 	if state.legacy_quests:
 		if not (state.quest_reward_claimed and state.can_quest_reward_claimed):
 			return ""

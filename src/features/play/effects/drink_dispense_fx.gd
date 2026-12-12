@@ -11,6 +11,8 @@ var destination := Vector2.ZERO
 var art: TextureRect
 var elapsed: float = 0.0
 var center := Vector2.ZERO
+var is_cup := false
+var is_gold := false
 var reduced: bool = false
 var tint: Color = Color.WHITE
 var _gold: Color
@@ -104,7 +106,9 @@ func _pose_bottle(age: float, stationary: bool) -> void:
 		art_scale = lerpf(0.55, 0.12, smoothstep(0.1, 1.0, flight))
 		angle = lerpf(-1.61, 0.27, flight)
 	art.position = center - art.size * 0.5
-	art.rotation = angle
+	art.rotation = angle * 0.12 if is_cup else angle
+	if is_gold:
+		art_scale *= 1.4
 	art.scale = Vector2.ONE * art_scale
 	art.modulate.a = (
 		1.0 - smoothstep(REDUCED_ARRIVAL, REDUCED_ARRIVAL + 0.22, elapsed)
