@@ -1403,7 +1403,9 @@ func _refresh_stage_art() -> void:
 		preload("res://src/shared/ui/icons/can_icon.svg") if session.stage == "alley"
 		else preload("res://src/shared/ui/icons/stamp.svg")
 	)
-	$InfoOverlay/Card/SkillTree.set_stage(session, world_background.texture)
+	var view := parking_view if in_parking else local_view
+	var art := {} if session.stage == "alley" else view.catalog_art()
+	$InfoOverlay/Card/SkillTree.set_stage(session, world_background.texture, art)
 	_refresh_travel()
 	_position_coin_slot()
 

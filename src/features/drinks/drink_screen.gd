@@ -8,6 +8,8 @@ const RAMEN = preload("res://src/data/ramen_catalog.gd")
 const CAN = preload("res://src/shared/ui/icons/can_icon.svg")
 const STAMP = preload("res://src/shared/ui/icons/stamp.svg")
 const ORDER: Array[int] = [2,9,4,10,11,8,12,5,3,13,6,14,7]
+const CABINET_ORIGIN := Vector2(274, 40)
+const CABINET_HEIGHT := 573.0
 const DESIGN_SIZE = Vector2(1152,648)
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
 const FONT = preload("res://assets/fonts/Cafe24PROUP.ttf")
@@ -46,6 +48,9 @@ var _session: RefCounted
 var _place: String = "alley"
 var _catalog: Array[Dictionary] = DATA
 var _drink_art: Dictionary[int, Rect2] = {}
+var _cabinet := TextureRect.new()
+var _alley_position: Vector2
+var _grid: Rect2
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -67,6 +72,19 @@ func _ready() -> void:
 		canvas, "Clicker / World / Vending / 조작부 확대 · 진열 15종"
 	)
 	machine.name = "Machine"
+	_alley_position = machine.position
+	_cabinet.name = "StageCabinet"
+	_cabinet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cabinet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cabinet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cabinet.hide()
+	for row in 3:
+		var image := TextureRect.new()
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_cabinet.add_child(image)
+	machine.add_sibling(_cabinet)
+	machine.get_parent().move_child(_cabinet, machine.get_index())
 	for i in DATA.size():
 		var slot: int = DATA[i].display_slot
 		slot_states[i] = DESIGN.shape(machine, "진열 상태 / %02d" % (slot + 1))
@@ -101,6 +119,7 @@ func _ready() -> void:
 				_drink_art[i] = child.get_child(0).get_rect()
 				locked_opacity[i] = child.modulate.a
 				break
+	_grid = products[0].get_rect().merge(products[STAGES.DRINK_ORDER.back()].get_rect())
 	detail_panel = _panel(Rect2(680, 160, 400, 430), "DrinkDetail", &"InfoPanel")
 	detail_art = TextureRect.new()
 	detail_art.name = "DrinkArt"
@@ -171,7 +190,35 @@ func _index(drink: int) -> int:
 	return drink if _place == "alley" else DATA[drink].display_slot
 
 
-func set_stage(session: RefCounted, background: Texture2D) -> void:
+func _layout_cabinet(art: Dictionary) -> void:
+	var machine := products[0].get_parent() as Control
+	var alley := art.is_empty()
+	_cabinet.visible = not alley
+	DESIGN.shape(machine, "본체 / 조작부 확대 / 원본 연결").visible = alley
+	for child in machine.get_children():
+		if str(child.get_meta("penpot_name", "")).begins_with("접지 / "):
+			child.visible = alley
+	if alley:
+		machine.scale = Vector2.ONE
+		machine.position = _alley_position
+		return
+	var factor: float = CABINET_HEIGHT / art.size.y
+	_cabinet.texture = art.body
+	_cabinet.size = art.size
+	_cabinet.scale = Vector2.ONE * factor
+	_cabinet.position = CABINET_ORIGIN
+	var bounds: Rect2 = art.bounds
+	for i in _cabinet.get_child_count():
+		var row := _cabinet.get_child(i) as TextureRect
+		row.texture = art.row
+		row.size = Vector2(bounds.size.x, bounds.size.y / 3)
+		row.position = bounds.position + Vector2(0, row.size.y * i)
+	# 기존 15칸과 입력·선택 테두리를 한 좌표계로 옮긴다.
+	machine.scale = bounds.size * factor / _grid.size
+	machine.position = _cabinet.position + bounds.position * factor - _grid.position * machine.scale
+
+
+func set_stage(session: RefCounted, background: Texture2D, cabinet: Dictionary) -> void:
 	_session = session
 	if _place == session.stage:
 		return
@@ -186,6 +233,17 @@ func set_stage(session: RefCounted, background: Texture2D) -> void:
 				var key: int = STAGES.DRINK_ORDER[i] if alley else DATA[i].display_slot
 				controls[key] = old[i]
 	_place = session.stage
+	_layout_cabinet(cabinet)
+	# 3단 높이가 달라도 체크와 자물쇠의 원래 비율은 유지한다.
+	var grid_scale: Vector2 = products[0].get_parent().scale
+	for badge: Control in slot_states.values():
+		var check := DESIGN.shape(badge, "State / 해금됨")
+		var lock := DESIGN.shape(badge, "State / 미해금")
+		var bottom := check.position.y + check.size.y * check.scale.y
+		check.scale.y = grid_scale.x / grid_scale.y
+		lock.scale.y = lock.scale.x * check.scale.y
+		check.position.y = bottom - check.size.y * check.scale.y
+		lock.position = check.position
 	var page := DESIGN.shape(canvas, "음료와 능력")
 	DESIGN.shape(page, "일본풍 골목길 / image").texture = background
 	DESIGN.shape(page, "제목 / 음료와 능력").text = "음료와 능력" if alley else "상품과 능력"
@@ -201,13 +259,13 @@ func set_stage(session: RefCounted, background: Texture2D) -> void:
 			art.position = _drink_art[i].position
 			art.size = _drink_art[i].size
 		else:
-			# 지역 상품은 원화의 가로세로 비율을 유지하고 선반 하단에 맞춘다.
-			var slot_size := product_artwork[i].size
+			var box: Rect2 = cabinet.product
 			var source := art.texture.get_size()
-			var height := _drink_art[STAGES.DRINK_ORDER[i]].size.y
-			var scale_factor := minf(slot_size.x / source.x, height / source.y)
-			art.size = source * scale_factor
-			art.position = (slot_size - art.size) * Vector2(0.5, 1.0)
+			var fit := minf(box.size.x / source.x, box.size.y / source.y)
+			var ratio: Vector2 = _grid.size / cabinet.bounds.size
+			art.size = source * fit * ratio
+			var y: float = box.get_center().y - cabinet.bounds.position.y
+			art.position = Vector2(product_artwork[i].size.x / 2, y * ratio.y) - art.size / 2
 		_catalog.append(data)
 		products[i].accessibility_name = data.name
 	reset_selection()

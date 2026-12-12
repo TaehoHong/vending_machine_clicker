@@ -77,6 +77,15 @@ func _slice(sheet: Texture2D, region: Rect2) -> AtlasTexture:
 	return atlas
 
 
+# 능력창은 배출과 결제 노드 없이 같은 본체와 선반만 확대한다.
+func catalog_art() -> Dictionary:
+	return {
+		"body": cabinet.texture, "size": cabinet.size,
+		"row": _rows[0].texture, "bounds": _rows.front().get_rect().merge(_rows.back().get_rect()),
+		"product": shelf[0].get_rect(),
+	}
+
+
 func rebuild() -> void:
 	for slot in shelf.size():
 		shelf[slot].visible = session.stage_visible(slot)

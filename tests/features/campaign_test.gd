@@ -37,6 +37,7 @@ func run_checks() -> void:
 	game._refresh_ui()
 	await capture("alley-full")
 	await click(backpack)
+	var original_slot: Rect2 = bag.products[0].get_global_rect()
 	await capture("alley-bag")
 	game._on_escape_requested()
 	await click(game.stage_button)
@@ -71,7 +72,19 @@ func run_checks() -> void:
 		assert(state.money == balance - 523 and state.stage_material() == 5)
 		await click(backpack)
 		assert(game.info_overlay.visible and bag.products.size() == 15)
+		var body := bag.canvas.find_child("StageCabinet", true, false) as TextureRect
+		assert(body and body.is_visible_in_tree(), "능력창에 현재 지역 본체가 필요합니다")
+		assert(body.texture == view.cabinet.texture)
+		for i in 15:
+			var cell: Rect2 = bag.products[i].get_global_rect()
+			assert(cell.is_equal_approx(bag.slot_states[i].get_global_rect()))
+			var center: Vector2 = view.shelf[i].get_rect().get_center() / view.cabinet.size
+			var expected := body.get_global_rect().position + center * body.get_global_rect().size
+			assert(cell.has_point(expected) and body.get_global_rect().encloses(cell))
+			var icon: TextureRect = bag.product_artwork[i].get_child(0)
+			assert(icon.get_global_rect().get_center().distance_to(expected) < 2)
 		await click(bag.products[3])
+		assert(not body.get_global_rect().intersects(bag.detail_panel.get_global_rect()))
 		await capture(place + "-bag")
 		await click(bag.get_unlock_button(3))
 		assert(bag.products[3].has_focus() and state.stage_material() == 0)
@@ -122,6 +135,11 @@ func run_checks() -> void:
 		assert(not game.result_overlay.visible)
 		assert(game.shop_button.get_global_rect().is_equal_approx(payment))
 		assert(game.earn_button.get_global_rect().is_equal_approx(search))
+	await click(backpack)
+	assert(not bag.canvas.find_child("StageCabinet", true, false).is_visible_in_tree())
+	assert(original_slot.is_equal_approx(bag.products[0].get_global_rect()))
+	await click(bag.products[2])
+	assert(bag.selected_index == 2)
 	game.free()
 	await process_frame
 	print("Campaign checks passed.")
