@@ -6,6 +6,14 @@ const FIXTURE = preload("res://tests/support/game_fixture.gd")
 const SCREEN = preload("res://src/features/facilities/facilities_screen.tscn")
 const DESIGN = preload("res://src/shared/ui/design_view.gd")
 
+class SaleSession:
+	extends SESSION
+	var roll: float = 0.9
+
+	func facility_roll() -> float:
+		return roll
+
+
 func _initialize() -> void:
 	call_deferred("run_checks")
 	create_timer(20).timeout.connect(func() -> void: quit(1))
@@ -42,7 +50,8 @@ func run_checks() -> void:
 	await process_frame
 	assert(session.facilities == before and session.money == money and session.cans == cans)
 	preview.free()
-	var game = FIXTURE.create_game(root)
+	var sales := SaleSession.new()
+	var game = FIXTURE.create_game(root, sales)
 	game.session.money = 2200
 	game.session.cans = 25
 	game._open_facilities()
@@ -175,11 +184,23 @@ func run_checks() -> void:
 	game.session.ramen_counts["gold_ramen"] = 1
 	game.session.campaign.issues = 2
 	game._refresh_ui()
+	var alley_position := trash_body.get_global_rect().position
 	await tap(game.stage_button)
+	var parking_view: Control = game.parking_view
+	var parking_space := parking_view.get_global_transform_with_canvas().affine_inverse()
+	var shadow := DESIGN.shape(game.facility_world, "접지 / 자동 자판기")
+	var parking_ground: Vector2 = parking_space * shadow.get_global_rect().get_center()
+	assert(absf(parking_ground.y - 500) < 5, "자동 자판기는 주차장 노면에 닿아야 한다")
+	assert(parking_ground.x - 73 > 865, "자동 자판기가 주차 표지판을 가리면 안 된다")
+	var bin_base: Vector2 = parking_space * trash_body.get_global_rect().end
+	assert(absf(bin_base.y - 500) < 5, "쓰레기통이 주차장 울타리 위에 뜨면 안 된다")
+	var can_edge := still_drop.size * Vector2(0.5, 1)
+	var can_right := still_drop.get_global_transform_with_canvas() * can_edge
+	assert(can_right.x < trash_body.get_global_rect().position.x,
+		"가장 오른쪽까지 굴러간 캔도 휴지통과 떨어져야 한다")
 	await tap(game.next_button)
 	assert(game.session.stage == "station" and game.next_button.visible)
 	var edge := still_drop.get_global_transform_with_canvas() * (still_drop.size * Vector2(0.05, 0.5))
-	var shadow := DESIGN.shape(game.facility_world, "접지 / 자동 자판기")
 	var ground := shadow.get_global_rect().get_center()
 	var stage_space: Transform2D = game.local_view.get_global_transform_with_canvas().affine_inverse()
 	assert(absf((stage_space * ground).y - 530) < 5, "The machine must rest on the pavement")
@@ -188,8 +209,11 @@ func run_checks() -> void:
 	await tap(still_drop, Vector2(0.05, 0.5))
 	assert(game.session.stage == "station" and game.session.cans == 3)
 	await tap(game.stage_button)
+	var return_ground: Vector2 = parking_space * shadow.get_global_rect().get_center()
+	assert(return_ground.is_equal_approx(parking_ground))
 	await tap(game.stage_button)
 	assert(game.session.stage == "alley")
+	assert(trash_body.get_global_rect().position.is_equal_approx(alley_position))
 	can_preferences.values.reduce_motion = can_reduced_before
 	RULES.state(game.session).drops.clear()
 	game.facility_world.refresh()
@@ -200,9 +224,20 @@ func run_checks() -> void:
 			receipts.append(Vector2i(game.session.money, RULES.state(game.session).gold))
 	)
 	game.facility_world.advance(10.0)
+	var light := trash_body.get_node("CollectionLight") as ColorRect
+	assert(not light.is_visible_in_tree())
+	sales.roll = 0.0
+	can_preferences.values.reduce_motion = true
 	game.facility_world.advance(10.0)
+	assert(sales.cans == 4 and light.is_visible_in_tree(),
+		"실제 자동 수집 성공 시에만 투입구가 밝아져야 한다")
+	await process_frame
+	can_preferences.values.reduce_motion = can_reduced_before
+	sales.roll = 0.9
 	assert(game.session.money == 2000 and RULES.state(game.session).gold == 40)
 	var gold_effect: Control = game.facility_world.get_node("FacilityGoldEffect")
+	game.facility_world.advance(0.6)
+	assert(not light.visible, "수집 표시가 계속 남으면 안 된다")
 	await create_timer(0.8).timeout
 	assert(game.session.money == 2000 and not gold_effect.visible,
 		"예정된 지급 전에 잔액이나 골드 획득 표시가 올라가지 않아야 합니다.")

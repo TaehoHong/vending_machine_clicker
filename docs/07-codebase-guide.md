@@ -104,7 +104,7 @@ BGM은 `src/app/main.gd`의 `background_music`이 소유하고 `assets/audio/neo
 
 야시장의 `stage_rules.reuses_slice`는 주문을 선택할 때 이전 맛으로 첫 칸을 채운다. 보유 가능 메뉴를 `stage_catalog.ORDERS`의 앞 칸에 두며, 이미 결정한 주문은 저장한 `slices`로 복원한다. 강변은 `RIVER_ORDERS` 배열의 두 가지 메뉴를 순서 없이 비교한다. `progress_store._load_campaign`은 옛 `served` 한 팀을 `river_orders` 세 건으로 환산하며 골드를 재지급하지 않는다. `campaign_test.gd`는 주문 연타, Tab 이동, 도감 초점, 예전 엔딩 복원을 검사한다.
 
-현지 스테이지의 `facility_world.refresh`는 시설·손님·캔을 같은 보도 높이에 맞춘다. `play.gd`에서 시설 다음에 지역 본체와 조작판을 그린다. `customer_flow.set_local_stage`는 이동 중인 행인도 포함해 표시 순서를 전환한다. `facilities_test.gd`는 이동 전부터 남아 있던 빈캔의 가장자리 수령과 장소 이동 버튼 간격을 검사한다.
+`facility_world.refresh`는 `world_design.tscn`의 Machine·Bin에 각각 본체와 접지 그림자를 묶어 장소별 기준점에 놓는다. 주차장에서는 표지 오른쪽에 손님 정지점과 자판기를 함께 옮기고 Drops의 위치를 따로 맞춰 빈캔이 쓰레기통에 닿지 않게 한다. `advance`는 시설 규칙이 반환한 실제 수집량이 양수일 때만 투입구를 밝힌다. `play.gd`에서 시설 다음에 지역 본체와 조작판을 그린다. `customer_flow.set_local_stage`는 이동 중인 행인도 포함해 표시 순서를 전환한다. `facilities_test.gd`는 주차장 왕복 접지·표지와 빈캔 간격·가장자리 수령·수집 표시를, `campaign_test.gd`는 두 시설을 설치한 채 여덟 장소 이동을 검증한다.
 
 ## 남은 경계
 

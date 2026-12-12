@@ -32,6 +32,8 @@ HUD 정렬은 기본 게임 영역의 보이는 가장자리·버튼 사이 간�
 
 쓰레기통 아트는 02의 [공통 원본](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=78528b83-c102-8057-8008-cec032c8f181&board-id=eb1d83d1-2566-809d-8008-d4480ac50cd6), 설치 후 배치는 위 시설 보상 상태에서 확인한다.
 
+설치 전용 명암과 그림자는 01의 [주차장](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&board-id=88ea9932-3cdd-80e0-8009-15a578b42c79)부터 [강변 휴게소](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&board-id=88ea9932-3cdd-80e0-8009-15a5c49fa8d7) 등 장소별 배경·진열 구도에서 편집한다. [쓰레기통 자동 수집](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=55aeaacb-aa46-80be-8008-cdca4fa29ef0&board-id=6791ee97-44a2-80ee-8009-15d5f8425b67)은 첫 골목의 성공 상태다. 02의 두 공통 원본 연결과 구매·강화 밝기를 유지한다. 게임의 설치 레이어는 `src/features/facilities/world_design.tscn`, 위치와 수집 표시는 같은 폴더의 `facility_world.gd`에 있다.
+
 | 원본 | 용도 |
 | --- | --- |
 | [00 · 디자인 시스템](https://design.penpot.app/#/workspace?team-id=ce180602-f36b-8035-8008-cda23f0a1b46&file-id=cd444aaf-0d8c-801b-8008-cda246e18650&page-id=490e660f-738c-80e7-8008-d0f0d410a6b5&layout=layers) | 공유 색상·폰트와 인스턴스 견본 |

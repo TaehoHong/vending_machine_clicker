@@ -28,7 +28,10 @@ metadata/penpot_name = "시안 / 플레이 / 자동 자판기·쓰레기통 설�
 metadata/penpot_id = "50762640-c848-806c-8008-d8c7ba42a837"
 clip_contents = true
 
-[node name="Shape2" type="TextureRect" parent="."]
+[node name="Machine" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Shape2" type="TextureRect" parent="Machine"]
 layout_mode = 0
 offset_left = 790.7
 offset_top = 458
@@ -41,7 +44,7 @@ texture = ExtResource("r0")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape3" type="Control" parent="."]
+[node name="Body" type="Control" parent="Machine"]
 layout_mode = 0
 offset_left = 752
 offset_top = 196
@@ -51,7 +54,7 @@ mouse_filter = 2
 metadata/penpot_name = "시설 / 자동 자판기 / 설치 · 02 인스턴스"
 metadata/penpot_id = "50762640-c848-806c-8008-d8c7bb93c607"
 
-[node name="Shape4" type="TextureRect" parent="Shape3"]
+[node name="Artwork" type="TextureRect" parent="Machine/Body"]
 layout_mode = 0
 offset_left = -1.65806
 offset_top = -10.02406
@@ -65,7 +68,14 @@ expand_mode = 1
 stretch_mode = 0
 texture_filter = 1
 
-[node name="Shape5" type="TextureRect" parent="Shape3"]
+[node name="TerminalShade" type="ColorRect" parent="Machine/Body"]
+offset_left = 143.0
+offset_top = 74.0
+offset_right = 171.0
+offset_bottom = 192.0
+mouse_filter = 2
+
+[node name="Shape5" type="TextureRect" parent="Machine/Body"]
 layout_mode = 0
 offset_left = 289.53704
 offset_top = 733.65741
@@ -79,7 +89,7 @@ texture = ExtResource("r2")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape6" type="TextureRect" parent="Shape3"]
+[node name="Shape6" type="TextureRect" parent="Machine/Body"]
 layout_mode = 0
 offset_left = 441.66667
 offset_top = 382.77778
@@ -93,7 +103,7 @@ texture = ExtResource("r3")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape7" type="TextureRect" parent="Shape3"]
+[node name="Shape7" type="TextureRect" parent="Machine/Body"]
 layout_mode = 0
 offset_left = 441.66667
 offset_top = 549.62963
@@ -107,7 +117,10 @@ texture = ExtResource("r4")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape8" type="TextureRect" parent="."]
+[node name="Bin" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Shape8" type="TextureRect" parent="Bin"]
 layout_mode = 0
 offset_left = 992
 offset_top = 462
@@ -120,7 +133,7 @@ texture = ExtResource("r5")
 expand_mode = 1
 stretch_mode = 0
 
-[node name="Shape9" type="Control" parent="."]
+[node name="Body" type="Control" parent="Bin"]
 layout_mode = 0
 offset_left = 988
 offset_top = 352
@@ -131,7 +144,7 @@ metadata/penpot_name = "시설 / 쓰레기통 / 설치 · 02 인스턴스"
 metadata/penpot_id = "50762640-c848-806c-8008-d8ca5e81e0f6"
 clip_contents = true
 
-[node name="Shape10" type="TextureRect" parent="Shape9"]
+[node name="Shape10" type="TextureRect" parent="Bin/Body"]
 layout_mode = 0
 offset_left = -12.76618
 offset_top = -3.86014
@@ -144,3 +157,14 @@ texture = ExtResource("r6")
 expand_mode = 1
 stretch_mode = 0
 texture_filter = 1
+
+[node name="CollectionLight" type="ColorRect" parent="Bin/Body"]
+visible = false
+offset_left = 16.0
+offset_top = 33.0
+offset_right = 48.0
+offset_bottom = 38.0
+mouse_filter = 2
+
+[node name="Drops" type="Control" parent="."]
+mouse_filter = 2

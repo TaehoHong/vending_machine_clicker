@@ -71,7 +71,7 @@ func _spawn(cycles_ahead: int = 0) -> Dictionary:
 
 
 func _exit_x(direction: int) -> float:
-	return RIGHT_X if direction > 0 else LEFT_X
+	return (RIGHT_X if direction > 0 else LEFT_X) - position.x
 
 
 func _arrival_lead(direction: int) -> float:

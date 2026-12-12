@@ -126,13 +126,15 @@ func play_ui() -> bool:
 	state.acknowledge_parking()
 	state.ramen_counts = {"gold_ramen": 1, "egg_chicken": 1}
 	state.money = 180000
-	state.cans = 10
+	state.cans = 25
 	assert(state.purchase_facility("auto"))
+	assert(state.purchase_facility("trash"))
 	assert(state.change_stage("parking"))
 	var game := FIXTURE.create_game(root, state)
 	var view := game.local_view
 	game.get_node("VendingInsert").stream = null
 	game.get_node("VendingDraw").stream = null
+	await capture("parking-facilities")
 	await click(game.next_button)
 	assert(state.stage == "station")
 	assert(not game.stage_button.get_global_rect().intersects(game.earn_button.get_global_rect()))
@@ -250,6 +252,7 @@ func play_ui() -> bool:
 			effect.animation.custom_step(3.0)
 		await click(game.stage_button)
 		assert(state.stage == state.STAGES.IDS[i - 1])
+	await capture("alley-facilities")
 	game.free()
 	await process_frame
 	return true

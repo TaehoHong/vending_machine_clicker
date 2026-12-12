@@ -14,18 +14,31 @@ const GOLD_DEPOSIT_SECONDS: float = 2.0
 const CAN_FALL_SECONDS: float = 0.58
 const CAN_BOUNCE_END: float = 0.84
 const CAN_SETTLE_SECONDS: float = 1.10
+# 첫 골목 원본 기준. 주차 표지 오른쪽에 설치하고 화분·화덕·자전거는 비워 둔다.
+const BIN_SHIFT := {
+	"alley": -269, "parking": 84, "bath": 86, "market": 84, "river": -272, "festival": -272,
+}
 
 var session: RefCounted
 var customer_flow: Node2D
 var drops: Dictionary = {}
 var _gold_effects: Dictionary[Control, int] = {}
 var _can_elapsed: float = 0.0
+var _collection_until: float = 0.0
 var _local_stage := false
 
+@onready var _light: ColorRect = $Bin/Body/CollectionLight
+
+
 func _ready() -> void:
+	$Machine/Body/Artwork.self_modulate = Color.WHITE.lerp(
+		get_theme_color("secondary_color", "Label"), 0.65)
+	$Machine/Body/TerminalShade.color = Color(get_theme_color("font_outline_color", "Label"), 0.32)
+	_light.color = get_theme_color("font_color", "AccentLabel")
 	customer_flow = preload("res://src/features/facilities/effects/customer_flow.gd").new()
 	customer_flow.session = session
 	add_child(customer_flow)
+	move_child(customer_flow, $Drops.get_index())
 	refresh()
 
 
@@ -33,6 +46,9 @@ func advance(delta: float) -> void:
 	_can_elapsed += delta
 	var event: Dictionary = session.advance_facilities(delta)
 	refresh()
+	if event.collected > 0:
+		_collection_until = _can_elapsed + 0.5
+	_light.visible = _can_elapsed < _collection_until
 	if event.produced > 0:
 		_start_gold_effect(event.produced)
 		customer_flow.produced()
@@ -40,9 +56,13 @@ func advance(delta: float) -> void:
 		changed.emit()
 
 
+func _gold_origin() -> Vector2:
+	var body: Control = $Machine/Body
+	return $Machine.position + body.position + body.size * Vector2(0.5, 0.57)
+
+
 func _start_gold_effect(amount: int) -> void:
-	var machine := DESIGN.shape(self, "시설 / 자동 자판기 / 설치 · 02 인스턴스")
-	var origin := machine.position + machine.size * Vector2(0.5, 0.57)
+	var origin := _gold_origin()
 	var receipt := _effect(&"FacilityGoldEffect", origin)
 	receipt.hide()
 	_gold_effects[receipt] = amount
@@ -71,6 +91,7 @@ func _finish_gold_effect(receipt: Control) -> void:
 	coin.position = Vector2(label.position.x - 26, -12)
 	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	receipt.add_child(coin)
+	receipt.position = _gold_origin()
 	receipt.show()
 	_animate_receipt(receipt, 22.0, 0.84, 0.34)
 	_burst(receipt.position, label.get_theme_color("font_color"), 10, 100.0, 0.39)
@@ -82,7 +103,7 @@ func _collect_can(id: int, item: Button) -> void:
 	var amount: int = session.collect_facility_item(id)
 	if amount <= 0:
 		return
-	var point := item.position + item.pivot_offset
+	var point: Vector2 = $Drops.position + item.position + item.pivot_offset
 	var receipt := _effect(&"FacilityCanReceipt", point + Vector2(6, -29))
 	var label := _add_amount(receipt, amount, &"SecondaryLabel", 23, Vector2.ZERO)
 	_animate_receipt(receipt, 20.0, 0.40, 0.23)
@@ -173,26 +194,25 @@ func refresh() -> void:
 	var rules := preload("res://src/game/automation/facility_rules.gd")
 	var data: Dictionary = rules.state(session)
 	DESIGN.fit(self, get_viewport().get_visible_rect().size)
-	# 현지 보도 y=530. 기존 캔 바닥은 509, 설치물 그림자는 465 부근이다.
+	# 골목의 그림자 중심은 465, 주차장 노면은 500, 현지 보도는 530이다.
 	var local_stage: bool = session.stage in session.STAGES.SHELVES
 	if local_stage:
 		position.y += 21.0 * scale.y
 	if local_stage != _local_stage:
 		customer_flow.set_local_stage(local_stage)
-	for node: Node in get_children():
-		if not node is Control:
-			continue
-		var child: Control = node
-		var source_name: String = child.get_meta("penpot_name", "")
-		if source_name.contains("자동 자판기"):
-			child.visible = data.auto_owned
-		elif source_name.contains("쓰레기통"):
-			child.visible = data.trash_owned
-		else:
-			continue
-		if local_stage != _local_stage:
-			child.position.y += 44.0 if local_stage else -44.0
 	_local_stage = local_stage
+	var offset_y := 44.0 if local_stage else 0.0
+	var offset_x := 0.0
+	if session.stage == "parking":
+		offset_y = 35.0
+		offset_x = 96.0
+	$Machine.position = Vector2(offset_x, offset_y)
+	$Bin.position = Vector2(BIN_SHIFT.get(session.stage, 0), offset_y)
+	$Machine.visible = data.auto_owned
+	$Bin.visible = data.trash_owned
+	customer_flow.position.x = offset_x
+	# 주차장은 오른쪽 끝의 휴지통 앞까지 클릭 영역이 뻗지 않도록 배출구 중앙에서 굴린다.
+	$Drops.position.x = 72.0 if session.stage == "parking" else 0.0
 	var live: Array[int] = []
 	for drop: Dictionary in data.drops:
 		var id: int = drop.id
@@ -207,7 +227,7 @@ func refresh() -> void:
 			item.set_meta("born_at", _can_elapsed)
 			for state in ["normal", "hover", "pressed", "focus"]:
 				item.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-			add_child(item)
+			$Drops.add_child(item)
 			item.draw.connect(_draw_can.bind(item))
 			item.pressed.connect(_collect_can.bind(id, item))
 			_animate_can_drop(item)
@@ -281,7 +301,7 @@ func _animate_can_drop(item: Button) -> void:
 
 func _on_can_land(point: Vector2) -> void:
 	var dust := get_theme_color("font_color", "AccentLabel").darkened(0.26)
-	_burst(point, dust, 8, 90.0, 0.24)
+	_burst($Drops.position + point, dust, 8, 90.0, 0.24)
 	_play_effect_sound(LANDING_SOUND)
 
 
